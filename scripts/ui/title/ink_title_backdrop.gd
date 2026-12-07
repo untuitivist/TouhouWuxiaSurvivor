@@ -129,9 +129,6 @@ func _draw() -> void:
 		_draw_mountain_ridge(vp, 0.87, 0.045, 4.9, 3.1, Color(0.020, 0.030, 0.042, 0.96))
 		for stalk in _bamboo_stalks:
 			_draw_bamboo_stalk(vp, stalk)
-	else:
-		# Subtle dark ink gradient on the left edge so menu buttons stay readable over any key art.
-		draw_rect(Rect2(0.0, 0.0, vp.x * 0.38, vp.y), Color(0.03, 0.045, 0.06, 0.36), true)
 
 	# Ambient leaves & fireflies stay active over both reference backdrop and final key art.
 	for leaf in _leaves:

@@ -1,9 +1,12 @@
 extends Control
 
-## Formal Title Screen entry (Stage 1.0: Ink-wash Wuxia Title Menu).
-## Hosts InkTitleBackdrop, asymmetric ink-seal menu, CharacterSelectOverlay,
-## LoreCodexOverlay, SettingsOverlay, global FPS/F3 diagnostics, and F11 confirm bar.
+## Direction-C Frameless Sumi-e Title Screen:
+## - Full-bleed hand-painted ink-wash key art (assets/title/title_bg.png)
+## - Calligraphy brush title (MaShanZheng) + vermilion seal stamp
+## - Frameless dry-brush menu items (zero rectangular web buttons)
+## - Hosts Stage CharacterSelectOverlay, Antiquarian Book LoreCodexOverlay, and SettingsOverlay.
 
+var _title_layer: MarginContainer
 var _backdrop: InkTitleBackdrop
 var _settings_overlay: SettingsOverlay
 var _codex_overlay: LoreCodexOverlay
@@ -48,17 +51,17 @@ func _process(_delta: float) -> void:
 
 
 func _build_ui() -> void:
-	# 1. Animated ink-wash backdrop (auto-swaps to assets/title/title_bg.png when provided)
+	# 1. Full-bleed ink-wash backdrop (loads assets/title/title_bg.png automatically)
 	_backdrop = InkTitleBackdrop.new()
 	add_child(_backdrop)
 
-	# 1b. Optional foreground key-art character illustration slot on the right half
+	# 1b. Optional foreground key-art illustration slot on the right half
 	var hero_art_path := "res://assets/title/title_hero.png"
 	if ResourceLoader.exists(hero_art_path):
 		var hero_rect := TextureRect.new()
-		hero_rect.anchor_left = 0.42
+		hero_rect.anchor_left = 0.44
 		hero_rect.anchor_right = 1.0
-		hero_rect.anchor_top = 0.04
+		hero_rect.anchor_top = 0.05
 		hero_rect.anchor_bottom = 1.0
 		hero_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hero_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -66,56 +69,56 @@ func _build_ui() -> void:
 		hero_rect.texture = load(hero_art_path) as Texture2D
 		add_child(hero_rect)
 
-	# 2. Safe-margined foreground layout (asymmetric left menu, right open for moon & torii)
-	var outer := MarginContainer.new()
-	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	outer.add_theme_constant_override("margin_left", 96)
-	outer.add_theme_constant_override("margin_right", 56)
-	outer.add_theme_constant_override("margin_top", 48)
-	outer.add_theme_constant_override("margin_bottom", 34)
-	add_child(outer)
+	# 2. Safe-margined foreground layout (asymmetric left calligraphy lockup & frameless menu)
+	_title_layer = MarginContainer.new()
+	_title_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_title_layer.add_theme_constant_override("margin_left", 98)
+	_title_layer.add_theme_constant_override("margin_right", 48)
+	_title_layer.add_theme_constant_override("margin_top", 44)
+	_title_layer.add_theme_constant_override("margin_bottom", 28)
+	add_child(_title_layer)
 
 	var frame_vbox := VBoxContainer.new()
-	outer.add_child(frame_vbox)
+	_title_layer.add_child(frame_vbox)
 
 	var top_spacer := Control.new()
 	top_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	top_spacer.size_flags_stretch_ratio = 0.85
+	top_spacer.size_flags_stretch_ratio = 0.82
 	frame_vbox.add_child(top_spacer)
 
-	# Left-aligned title lockup & menu stack
 	var menu_column := VBoxContainer.new()
-	menu_column.custom_minimum_size = Vector2(380, 0)
+	menu_column.custom_minimum_size = Vector2(420, 0)
 	menu_column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	menu_column.add_theme_constant_override("separation", 24)
+	menu_column.add_theme_constant_override("separation", 20)
 	frame_vbox.add_child(menu_column)
 
-	# Title lockup: auto-loads assets/title/title_logo.png when provided; falls back to ink typography + seal
+	# Title lockup: MaShanZheng calligraphy + vermilion seal stamp
 	var logo_path := "res://assets/title/title_logo.png"
 	if ResourceLoader.exists(logo_path):
 		var logo_rect := TextureRect.new()
-		logo_rect.custom_minimum_size = Vector2(360, 120)
+		logo_rect.custom_minimum_size = Vector2(380, 128)
 		logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		logo_rect.texture = load(logo_path) as Texture2D
 		menu_column.add_child(logo_rect)
 	else:
 		var title_row := HBoxContainer.new()
-		title_row.add_theme_constant_override("separation", 16)
+		title_row.add_theme_constant_override("separation", 18)
 		title_row.alignment = BoxContainer.ALIGNMENT_BEGIN
 		menu_column.add_child(title_row)
 
 		var title_lbl := Label.new()
 		title_lbl.text = "幻想武林"
-		title_lbl.add_theme_font_size_override("font_size", 56)
-		title_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-		title_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.07, 1.0))
+		InkTheme.apply_title_font(title_lbl, 76)
+		title_lbl.add_theme_color_override("font_color", Color(0.95, 0.91, 0.83, 1.0))
+		title_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.06, 1.0))
 		title_lbl.add_theme_constant_override("outline_size", 6)
-		title_lbl.add_theme_color_override("font_shadow_color", Color(0.42, 0.28, 0.10, 0.7))
-		title_lbl.add_theme_constant_override("shadow_offset_x", 2)
-		title_lbl.add_theme_constant_override("shadow_offset_y", 4)
+		title_lbl.add_theme_color_override("font_shadow_color", Color(0.02, 0.02, 0.03, 0.85))
+		title_lbl.add_theme_constant_override("shadow_offset_x", 3)
+		title_lbl.add_theme_constant_override("shadow_offset_y", 5)
 		title_row.add_child(title_lbl)
 
+		# Vertical-style compact vermilion chop seal ("残卷异闻")
 		var seal := PanelContainer.new()
 		seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		seal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -123,43 +126,57 @@ func _build_ui() -> void:
 		title_row.add_child(seal)
 
 		var seal_lbl := Label.new()
-		seal_lbl.text = "残卷异闻"
-		seal_lbl.add_theme_font_size_override("font_size", 18)
+		seal_lbl.text = "残卷\n异闻"
+		seal_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		InkTheme.apply_pixel_font(seal_lbl, 16)
 		seal_lbl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86, 1.0))
 		seal_lbl.add_theme_color_override("font_outline_color", Color(0.24, 0.05, 0.06, 0.95))
-		seal_lbl.add_theme_constant_override("outline_size", 2)
+		seal_lbl.add_theme_constant_override("outline_size", 1)
 		seal.add_child(seal_lbl)
 
-	# Pixel gold-ornamented divider
-	menu_column.add_child(InkTheme.make_divider(268.0))
+	# Delicate thin cinnabar-gold ink line (zero chunky chrome)
+	var ink_line := ColorRect.new()
+	ink_line.custom_minimum_size = Vector2(240, 2)
+	ink_line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ink_line.color = Color(0.76, 0.56, 0.28, 0.72)
+	menu_column.add_child(ink_line)
 
-	# Menu buttons
+	# Frameless floating brush-stroke menu
 	var btn_stack := VBoxContainer.new()
-	btn_stack.custom_minimum_size = Vector2(248, 0)
+	btn_stack.custom_minimum_size = Vector2(268, 0)
 	btn_stack.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	btn_stack.add_theme_constant_override("separation", 12)
+	btn_stack.add_theme_constant_override("separation", 8)
 	menu_column.add_child(btn_stack)
 
-	_start_btn = _make_menu_button("入阵试剑", true)
-	_start_btn.pressed.connect(func() -> void: _select_overlay.open_select())
+	_start_btn = _make_frameless_button("入阵试剑", true)
+	_start_btn.pressed.connect(func() -> void:
+		_title_layer.visible = false
+		_select_overlay.open_select()
+	)
 	btn_stack.add_child(_start_btn)
 
-	var codex_btn := _make_menu_button("残卷录", false)
-	codex_btn.pressed.connect(func() -> void: _codex_overlay.open_codex(0))
+	var codex_btn := _make_frameless_button("残卷录", false)
+	codex_btn.pressed.connect(func() -> void:
+		_title_layer.visible = false
+		_codex_overlay.open_codex(0)
+	)
 	btn_stack.add_child(codex_btn)
 
-	var settings_btn := _make_menu_button("游戏设置", false)
-	settings_btn.pressed.connect(func() -> void: _settings_overlay.open_settings(0))
+	var settings_btn := _make_frameless_button("游戏设置", false)
+	settings_btn.pressed.connect(func() -> void:
+		_title_layer.visible = false
+		_settings_overlay.open_settings(0)
+	)
 	btn_stack.add_child(settings_btn)
 
 	if PlatformInfo.is_desktop():
-		var quit_btn := _make_menu_button("退出江湖", false)
+		var quit_btn := _make_frameless_button("退出江湖", false)
 		quit_btn.pressed.connect(func() -> void: get_tree().quit())
 		btn_stack.add_child(quit_btn)
 
 	var bottom_spacer := Control.new()
 	bottom_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bottom_spacer.size_flags_stretch_ratio = 1.15
+	bottom_spacer.size_flags_stretch_ratio = 1.18
 	frame_vbox.add_child(bottom_spacer)
 
 	# Footer bar
@@ -168,14 +185,14 @@ func _build_ui() -> void:
 
 	_bottom_hint_label = Label.new()
 	_bottom_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bottom_hint_label.add_theme_font_size_override("font_size", 14)
+	InkTheme.apply_pixel_font(_bottom_hint_label, 12)
 	_bottom_hint_label.add_theme_color_override("font_color", InkTheme.GOLD)
 	footer.add_child(_bottom_hint_label)
 
 	var ver_lbl := Label.new()
 	ver_lbl.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.1.0"))
-	ver_lbl.add_theme_font_size_override("font_size", 13)
-	ver_lbl.add_theme_color_override("font_color", Color(0.68, 0.72, 0.76, 0.78))
+	InkTheme.apply_pixel_font(ver_lbl, 12)
+	ver_lbl.add_theme_color_override("font_color", Color(0.72, 0.69, 0.64, 0.72))
 	footer.add_child(ver_lbl)
 
 	# 3. Top-left FPS / F3 diagnostic labels
@@ -184,13 +201,13 @@ func _build_ui() -> void:
 	add_child(top_left)
 
 	_fps_label = Label.new()
-	_fps_label.add_theme_font_size_override("font_size", 15)
+	InkTheme.apply_pixel_font(_fps_label, 16)
 	_fps_label.add_theme_color_override("font_color", InkTheme.GOLD)
 	top_left.add_child(_fps_label)
 
 	_debug_label = Label.new()
 	_debug_label.visible = false
-	_debug_label.add_theme_font_size_override("font_size", 14)
+	InkTheme.apply_pixel_font(_debug_label, 12)
 	_debug_label.add_theme_color_override("font_color", InkTheme.PAPER)
 	top_left.add_child(_debug_label)
 
@@ -240,13 +257,12 @@ func _build_ui() -> void:
 	add_child(_settings_overlay)
 
 
-func _make_menu_button(label_text: String, accent: bool) -> Button:
+func _make_frameless_button(label_text: String, primary: bool) -> Button:
 	var btn := Button.new()
 	btn.text = label_text
-	btn.custom_minimum_size = Vector2(248, 46)
-	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.add_theme_font_size_override("font_size", 18)
-	InkTheme.style_button(btn, accent)
+	btn.custom_minimum_size = Vector2(260, 44)
+	InkTheme.apply_pixel_font(btn, 24)
+	InkTheme.style_frameless_menu_button(btn, primary)
 	return btn
 
 
@@ -259,6 +275,8 @@ func _refresh_hud() -> void:
 
 
 func _restore_title_focus() -> void:
+	if is_instance_valid(_title_layer):
+		_title_layer.visible = true
 	if is_instance_valid(_start_btn):
 		_start_btn.call_deferred("grab_focus")
 
@@ -275,6 +293,7 @@ func _on_start_run_requested(character_id: String) -> void:
 func _on_pause_requested() -> void:
 	if _settings_overlay.visible or _codex_overlay.visible or _select_overlay.visible:
 		return
+	_title_layer.visible = false
 	_settings_overlay.open_settings(0)
 
 

@@ -20,14 +20,19 @@ func _ready() -> void:
 	# 1. Formal ink-wash Title Screen
 	await _snap("01_title_screen.png")
 
-	# 2. Character Select overlay
+	# 2. Character Select Stage (Youmu + Reimu)
+	main._title_layer.visible = false
 	main._select_overlay.open_select()
-	await _wait_frames(4)
+	await _wait_frames(5)
 	await _snap("02_character_select.png")
+	main._select_overlay._switch_character(1)
+	await _wait_frames(5)
+	await _snap("02b_character_select_reimu.png")
 	main._select_overlay.close_select()
 	await _wait_frames(2)
 
 	# 3. Lore Codex overlay (use isolated in-memory progress path so real save is untouched)
+	main._title_layer.visible = false
 	var codex: LoreCodexOverlay = main._codex_overlay
 	codex.open_codex(0)
 	codex.progress.load_progress("user://_capture_codex_tmp.json")
@@ -64,6 +69,7 @@ func _ready() -> void:
 	await _wait_frames(2)
 
 	# 4-9. Settings tabs
+	main._title_layer.visible = false
 	var overlay: SettingsOverlay = main._settings_overlay
 	var shots := [
 		{"tab": 0, "sub": -1, "dev": "kbm", "file": "04_settings_gameplay.png"},

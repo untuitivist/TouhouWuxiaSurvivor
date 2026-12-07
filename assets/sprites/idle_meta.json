@@ -1,0 +1,12 @@
+{
+  "youmu": {
+    "frame_count": 8,
+    "frame_w": 119,
+    "frame_h": 89
+  },
+  "reimu": {
+    "frame_count": 10,
+    "frame_w": 109,
+    "frame_h": 111
+  }
+}

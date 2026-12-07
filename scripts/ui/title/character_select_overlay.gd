@@ -1,39 +1,77 @@
 class_name CharacterSelectOverlay
 extends Control
 
-## Pre-run character selection overlay ("入阵试剑": 魂魄妖梦 / 博丽灵梦).
-## Emits start_requested(character_id) for seamless transition into Stage 1 Battle scene.
+## Direction-C Full-Screen Theatrical Stage Character Select ("入阵试剑").
+## Zero side-by-side SaaS boxes:
+## - Left stage: full-height break-out TH10.5 portrait + live animated TH10.5 pixel idle sprite
+## - Right stage: frameless calligraphy nameplate, vermilion rule, and 3 canonical TH10.5 pixel skill cards
+## - Bottom bar: lacquered bamboo nameplate slips to switch characters + launch button.
 
 signal closed
 signal start_requested(character_id: String)
+
+const IDLE_META_PATH := "res://assets/sprites/idle_meta.json"
+const IDLE_FPS := 8.0
 
 const ROSTER: Array[Dictionary] = [
 	{
 		"id": "youmu",
 		"name": "魂魄妖梦",
-		"title": "白玉剑宗 · 双剑客",
-		"accent": Color(0.45, 0.76, 0.67, 1.0),
+		"sect": "白玉剑宗 · 双剑客",
+		"seal_word": "剑",
+		"accent": Color(0.45, 0.78, 0.68, 1.0),
 		"portrait": "res://assets/portraits/youmu_portrait.png",
-		"style": "近中程劈弹 / 疾风居合",
-		"skills": "楼观斩（劈弹生剑意） · 白楼居合 · 半灵协同",
-		"rival": "关底名宿：博丽灵梦",
+		"idle_strip": "res://assets/sprites/youmu_idle_strip.png",
+		"style": "近中程劈弹  ·  疾风居合",
+		"quote": "「楼观可斩形、斩气，亦可斩漫天暗器。」",
+		"skills": [
+			{"name": "楼观斩", "tag": "劈弹生剑意", "icon": "res://assets/codex/tech_youmu_louguan.png"},
+			{"name": "白楼居合", "tag": "拔刀墨剑痕", "icon": "res://assets/codex/tech_youmu_hakurou.png"},
+			{"name": "半灵协同", "tag": "双影合击斩", "icon": "res://assets/codex/tech_youmu_myon.png"},
+		],
+		"rival": "关底守关名宿：博丽灵梦",
 	},
 	{
 		"id": "reimu",
 		"name": "博丽灵梦",
-		"title": "博丽古观 · 守山巫女",
-		"accent": Color(0.81, 0.25, 0.22, 1.0),
+		"sect": "博丽古观 · 守山巫女",
+		"seal_word": "札",
+		"accent": Color(0.86, 0.30, 0.26, 1.0),
 		"portrait": "res://assets/portraits/reimu_portrait.png",
-		"style": "游斗控场 / 阵法化劲",
-		"skills": "灵札飞渡 · 阴阳双玉（化劲消弹） · 封魔结界",
-		"rival": "关底名宿：魂魄妖梦",
+		"idle_strip": "res://assets/sprites/reimu_idle_strip.png",
+		"style": "游斗控场  ·  阵法化劲",
+		"quote": "「规矩乱了，便该下山以御札结界收拾干净。」",
+		"skills": [
+			{"name": "灵札飞渡", "tag": "高频追魂札", "icon": "res://assets/codex/tech_reimu_ofuda.png"},
+			{"name": "阴阳双玉", "tag": "化劲消弹震", "icon": "res://assets/codex/tech_reimu_yinyang.png"},
+			{"name": "封魔结界", "tag": "缓弹擦弹池", "icon": "res://assets/codex/tech_reimu_barrier.png"},
+		],
+		"rival": "关底守关名宿：魂魄妖梦",
 	},
 ]
 
 var _selected_idx: int = 0
-var _card_buttons: Array[Button] = []
-var _start_btn: Button
+var _idle_meta: Dictionary = {}
+var _idle_atlas: AtlasTexture = null
+var _idle_frames: int = 1
+var _idle_fw: int = 100
+var _idle_fh: int = 100
+var _idle_timer: float = 0.0
+var _idle_frame_idx: int = 0
+
+var _stage_glow: ColorRect
+var _portrait_rect: TextureRect
+var _sprite_rect: TextureRect
+var _name_label: Label
+var _sect_label: Label
+var _style_label: Label
+var _quote_label: Label
+var _rival_label: Label
+var _accent_rule: ColorRect
+var _skills_row: HBoxContainer
 var _notice_label: Label
+var _slip_buttons: Array[Button] = []
+var _start_btn: Button
 
 
 func _ready() -> void:
@@ -42,13 +80,25 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = InkTheme.build_theme()
 	visible = false
-	_build_shell()
+	_load_idle_meta()
+	_build_stage()
+
+
+func _process(delta: float) -> void:
+	if not visible or _idle_atlas == null or _idle_frames <= 1:
+		return
+	_idle_timer += delta
+	var step := 1.0 / IDLE_FPS
+	if _idle_timer >= step:
+		_idle_timer -= step
+		_idle_frame_idx = (_idle_frame_idx + 1) % _idle_frames
+		_idle_atlas.region = Rect2(_idle_frame_idx * _idle_fw, 0, _idle_fw, _idle_fh)
 
 
 func open_select() -> void:
 	visible = true
 	_notice_label.text = ""
-	_refresh_selection()
+	_refresh_stage()
 	_start_btn.call_deferred("grab_focus")
 
 
@@ -66,172 +116,344 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventJoypadButton:
 		var jb := event as InputEventJoypadButton
-		if jb.pressed and jb.button_index == JOY_BUTTON_B:
-			close_select()
-			get_viewport().set_input_as_handled()
-			return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		close_select()
-		get_viewport().set_input_as_handled()
+		if jb.pressed:
+			if jb.button_index == JOY_BUTTON_B:
+				close_select()
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_LEFT_SHOULDER:
+				_switch_character(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+				_switch_character(1)
+				get_viewport().set_input_as_handled()
+				return
+	if event is InputEventKey:
+		var ke := event as InputEventKey
+		if ke.pressed and not ke.echo:
+			if ke.physical_keycode == KEY_ESCAPE:
+				close_select()
+				get_viewport().set_input_as_handled()
+			elif ke.physical_keycode == KEY_LEFT or ke.physical_keycode == KEY_A:
+				_switch_character(-1)
+				get_viewport().set_input_as_handled()
+			elif ke.physical_keycode == KEY_RIGHT or ke.physical_keycode == KEY_D:
+				_switch_character(1)
+				get_viewport().set_input_as_handled()
 
 
-func _build_shell() -> void:
+func _switch_character(delta: int) -> void:
+	_selected_idx = posmod(_selected_idx + delta, ROSTER.size())
+	_notice_label.text = ""
+	_refresh_stage()
+
+
+func _load_idle_meta() -> void:
+	if not FileAccess.file_exists(IDLE_META_PATH):
+		return
+	var f := FileAccess.open(IDLE_META_PATH, FileAccess.READ)
+	if f == null:
+		return
+	var json := JSON.new()
+	if json.parse(f.get_as_text()) == OK and json.data is Dictionary:
+		_idle_meta = json.data
+	f.close()
+
+
+func _build_stage() -> void:
+	# Deep sumi-e night curtain over the title landscape (keeps subtle mood, zero modal box!)
 	var backdrop := ColorRect.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
-	backdrop.color = Color(0.02, 0.03, 0.04, 0.84)
+	backdrop.color = Color(0.032, 0.038, 0.052, 0.90)
 	add_child(backdrop)
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	# Subtle colored diagonal ink aura band behind character portrait on left half
+	_stage_glow = ColorRect.new()
+	_stage_glow.anchor_left = 0.0
+	_stage_glow.anchor_right = 0.52
+	_stage_glow.anchor_top = 0.0
+	_stage_glow.anchor_bottom = 1.0
+	_stage_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage_glow.color = Color(0.10, 0.18, 0.16, 0.28)
+	add_child(_stage_glow)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(860, 0)
-	panel.add_theme_stylebox_override("panel", InkTheme.make_panel(InkTheme.BG_INK, InkTheme.BORDER_PAPER, 8, 28, 22))
-	center.add_child(panel)
+	# Full-screen margined theatrical stage
+	var outer := MarginContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.add_theme_constant_override("margin_left", 64)
+	outer.add_theme_constant_override("margin_right", 64)
+	outer.add_theme_constant_override("margin_top", 32)
+	outer.add_theme_constant_override("margin_bottom", 30)
+	add_child(outer)
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 18)
-	panel.add_child(vbox)
+	var root_v := VBoxContainer.new()
+	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_v.add_theme_constant_override("separation", 14)
+	outer.add_child(root_v)
 
+	# Top header bar (frameless calligraphy title + frameless back)
 	var header := HBoxContainer.new()
-	vbox.add_child(header)
+	root_v.add_child(header)
 
-	var title := Label.new()
-	title.text = "入阵试剑"
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", InkTheme.PAPER)
-	header.add_child(title)
+	var title_box := HBoxContainer.new()
+	title_box.add_theme_constant_override("separation", 16)
+	header.add_child(title_box)
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
+	var title_lbl := Label.new()
+	title_lbl.text = "入阵试剑"
+	InkTheme.apply_title_font(title_lbl, 44)
+	title_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
+	title_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 1.0))
+	title_lbl.add_theme_constant_override("outline_size", 4)
+	title_box.add_child(title_lbl)
 
-	var close_btn := Button.new()
-	close_btn.text = "返回 (Esc)"
-	InkTheme.style_button(close_btn, true)
-	close_btn.pressed.connect(close_select)
-	header.add_child(close_btn)
+	var sub_hdr := Label.new()
+	sub_hdr.text = "择一人踏入古夜江湖"
+	sub_hdr.size_flags_vertical = Control.SIZE_SHRINK_END
+	InkTheme.apply_pixel_font(sub_hdr, 16)
+	sub_hdr.add_theme_color_override("font_color", Color(0.70, 0.66, 0.58, 0.88))
+	title_box.add_child(sub_hdr)
 
-	var cards_row := HBoxContainer.new()
-	cards_row.add_theme_constant_override("separation", 16)
-	vbox.add_child(cards_row)
+	var h_spacer := Control.new()
+	h_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(h_spacer)
 
-	_card_buttons.clear()
-	for i in ROSTER.size():
-		var c: Dictionary = ROSTER[i]
-		var card_panel := PanelContainer.new()
-		card_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card_panel.add_theme_stylebox_override("panel", InkTheme.make_panel(InkTheme.CARD_INK, c["accent"], 6, 18, 16))
-		cards_row.add_child(card_panel)
+	var back_btn := Button.new()
+	back_btn.text = "返回 (Esc)"
+	InkTheme.apply_pixel_font(back_btn, 16)
+	InkTheme.style_frameless_menu_button(back_btn, false)
+	back_btn.pressed.connect(close_select)
+	header.add_child(back_btn)
 
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 10)
-		card_panel.add_child(cv)
+	# Center stage: Left portrait + animated pixel sprite | Right frameless dossier
+	var stage_row := HBoxContainer.new()
+	stage_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage_row.add_theme_constant_override("separation", 32)
+	root_v.add_child(stage_row)
 
-		# Portrait / Key-art slot (auto-loads assets/portraits/<id>_portrait.png when present)
-		cv.add_child(_build_portrait_slot(c))
+	# Left showcase area (break-out portrait + living TH10.5 idle pixel sprite)
+	var showcase := Control.new()
+	showcase.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	showcase.size_flags_stretch_ratio = 1.05
+	stage_row.add_child(showcase)
 
-		var name_lbl := Label.new()
-		name_lbl.text = "%s  ·  %s" % [c["name"], c["title"]]
-		name_lbl.add_theme_font_size_override("font_size", 20)
-		name_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-		cv.add_child(name_lbl)
+	_portrait_rect = TextureRect.new()
+	_portrait_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait_rect.offset_left = -16
+	_portrait_rect.offset_top = -6
+	_portrait_rect.offset_right = 12
+	_portrait_rect.offset_bottom = 14
+	_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	showcase.add_child(_portrait_rect)
 
-		var style_lbl := Label.new()
-		style_lbl.text = c["style"]
-		style_lbl.add_theme_font_size_override("font_size", 15)
-		style_lbl.add_theme_color_override("font_color", c["accent"])
-		cv.add_child(style_lbl)
+	# Live animated TH10.5 pixel idle sprite standing beside the portrait (no redundant caption)
+	var sprite_pedestal := VBoxContainer.new()
+	sprite_pedestal.anchor_left = 0.64
+	sprite_pedestal.anchor_right = 0.98
+	sprite_pedestal.anchor_top = 0.56
+	sprite_pedestal.anchor_bottom = 0.98
+	sprite_pedestal.alignment = BoxContainer.ALIGNMENT_END
+	showcase.add_child(sprite_pedestal)
 
-		var skills_lbl := Label.new()
-		skills_lbl.text = c["skills"]
-		skills_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		skills_lbl.add_theme_font_size_override("font_size", 14)
-		skills_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-		cv.add_child(skills_lbl)
+	_sprite_rect = TextureRect.new()
+	_sprite_rect.custom_minimum_size = Vector2(210, 180)
+	_sprite_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sprite_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite_pedestal.add_child(_sprite_rect)
 
-		var rival_lbl := Label.new()
-		rival_lbl.text = c["rival"]
-		rival_lbl.add_theme_font_size_override("font_size", 13)
-		rival_lbl.add_theme_color_override("font_color", InkTheme.MUTED)
-		cv.add_child(rival_lbl)
+	# Right frameless dossier column
+	var right_col := VBoxContainer.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_col.size_flags_stretch_ratio = 0.95
+	right_col.add_theme_constant_override("separation", 14)
+	stage_row.add_child(right_col)
 
-		var pick_btn := Button.new()
-		pick_btn.text = "择此身入阵"
-		pick_btn.pressed.connect(func() -> void:
-			_selected_idx = i
-			_notice_label.text = ""
-			_refresh_selection()
-		)
-		cv.add_child(pick_btn)
-		_card_buttons.append(pick_btn)
+	_sect_label = Label.new()
+	InkTheme.apply_pixel_font(_sect_label, 16)
+	right_col.add_child(_sect_label)
 
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 14)
-	vbox.add_child(footer)
+	_name_label = Label.new()
+	InkTheme.apply_title_font(_name_label, 62)
+	_name_label.add_theme_color_override("font_color", InkTheme.PAPER)
+	_name_label.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 1.0))
+	_name_label.add_theme_constant_override("outline_size", 5)
+	right_col.add_child(_name_label)
+
+	_accent_rule = ColorRect.new()
+	_accent_rule.custom_minimum_size = Vector2(360, 2)
+	_accent_rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	right_col.add_child(_accent_rule)
+
+	_style_label = Label.new()
+	InkTheme.apply_pixel_font(_style_label, 16)
+	_style_label.add_theme_color_override("font_color", InkTheme.GOLD)
+	right_col.add_child(_style_label)
+
+	_quote_label = Label.new()
+	_quote_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	InkTheme.apply_pixel_font(_quote_label, 16)
+	_quote_label.add_theme_color_override("font_color", Color(0.86, 0.83, 0.77, 0.92))
+	right_col.add_child(_quote_label)
+
+	# Three canonical TH10.5 pixel skill cards (compact horizontal showcase, zero heavy outer card!)
+	var skill_hdr := Label.new()
+	skill_hdr.text = "初始三招"
+	InkTheme.apply_pixel_font(skill_hdr, 12)
+	skill_hdr.add_theme_color_override("font_color", Color(0.68, 0.65, 0.60, 0.9))
+	right_col.add_child(skill_hdr)
+
+	_skills_row = HBoxContainer.new()
+	_skills_row.add_theme_constant_override("separation", 18)
+	right_col.add_child(_skills_row)
+
+	_rival_label = Label.new()
+	InkTheme.apply_pixel_font(_rival_label, 12)
+	_rival_label.add_theme_color_override("font_color", Color(0.84, 0.50, 0.45, 0.92))
+	right_col.add_child(_rival_label)
 
 	_notice_label = Label.new()
-	_notice_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_notice_label.add_theme_font_size_override("font_size", 14)
+	InkTheme.apply_pixel_font(_notice_label, 16)
 	_notice_label.add_theme_color_override("font_color", InkTheme.GOLD)
-	footer.add_child(_notice_label)
+	right_col.add_child(_notice_label)
+
+	# Bottom bar: bamboo character switcher slips on left | launch seal button on right
+	var bottom_row := HBoxContainer.new()
+	bottom_row.add_theme_constant_override("separation", 14)
+	root_v.add_child(bottom_row)
+
+	var slip_label := Label.new()
+	slip_label.text = "择侠："
+	slip_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	InkTheme.apply_pixel_font(slip_label, 16)
+	slip_label.add_theme_color_override("font_color", InkTheme.MUTED)
+	bottom_row.add_child(slip_label)
+
+	_slip_buttons.clear()
+	for i in ROSTER.size():
+		var c: Dictionary = ROSTER[i]
+		var slip := Button.new()
+		slip.text = "%s · %s" % [str(c["seal_word"]), str(c["name"])]
+		slip.custom_minimum_size = Vector2(168, 42)
+		InkTheme.apply_pixel_font(slip, 16)
+		slip.pressed.connect(func() -> void:
+			_selected_idx = i
+			_notice_label.text = ""
+			_refresh_stage()
+		)
+		bottom_row.add_child(slip)
+		_slip_buttons.append(slip)
+
+	var b_spacer := Control.new()
+	b_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom_row.add_child(b_spacer)
 
 	_start_btn = Button.new()
-	_start_btn.custom_minimum_size = Vector2(180, 44)
+	_start_btn.custom_minimum_size = Vector2(228, 48)
+	InkTheme.apply_pixel_font(_start_btn, 16)
 	InkTheme.style_button(_start_btn, true)
 	_start_btn.pressed.connect(func() -> void:
-		start_requested.emit(ROSTER[_selected_idx]["id"])
+		start_requested.emit(str(ROSTER[_selected_idx]["id"]))
 	)
-	footer.add_child(_start_btn)
+	bottom_row.add_child(_start_btn)
 
 
-func _build_portrait_slot(c: Dictionary) -> Control:
-	var frame := PanelContainer.new()
-	frame.custom_minimum_size = Vector2(0, 210)
-	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+func _refresh_stage() -> void:
+	var c: Dictionary = ROSTER[_selected_idx]
 	var accent: Color = c["accent"]
-	frame.add_theme_stylebox_override("panel", InkTheme.make_pixel_box("card_lacquer.png", 8, 6, 6))
 
-	var path: String = c["portrait"]
-	if ResourceLoader.exists(path):
-		var tex := TextureRect.new()
-		tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tex.texture = load(path) as Texture2D
-		frame.add_child(tex)
-		return frame
+	_stage_glow.color = Color(accent.r * 0.22, accent.g * 0.22, accent.b * 0.22, 0.24)
+	_accent_rule.color = Color(accent, 0.85)
+	_sect_label.text = str(c["sect"])
+	_sect_label.add_theme_color_override("font_color", accent)
+	_name_label.text = str(c["name"])
+	_style_label.text = str(c["style"])
+	_quote_label.text = str(c["quote"])
+	_rival_label.text = str(c["rival"])
+	_start_btn.text = "以%s踏入夜境" % str(c["name"])
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(center)
+	# Load break-out TH10.5 portrait
+	var portrait_path := str(c["portrait"])
+	if ResourceLoader.exists(portrait_path):
+		_portrait_rect.texture = load(portrait_path) as Texture2D
+	else:
+		_portrait_rect.texture = null
 
-	var ph_box := VBoxContainer.new()
-	ph_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	ph_box.add_theme_constant_override("separation", 6)
-	center.add_child(ph_box)
+	# Setup live animated TH10.5 pixel idle sprite
+	_setup_idle_sprite(str(c["id"]), str(c["idle_strip"]))
 
-	var tag := Label.new()
-	tag.text = "[ %s · 立绘占位 ]" % c["name"]
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tag.add_theme_font_size_override("font_size", 16)
-	tag.add_theme_color_override("font_color", Color(accent, 0.9))
-	ph_box.add_child(tag)
+	# Rebuild 3 skill cards
+	for child in _skills_row.get_children():
+		child.queue_free()
+	var skills: Variant = c.get("skills", [])
+	if skills is Array:
+		for sk in skills:
+			if not (sk is Dictionary):
+				continue
+			var sv := VBoxContainer.new()
+			sv.custom_minimum_size = Vector2(134, 0)
+			sv.add_theme_constant_override("separation", 5)
+			_skills_row.add_child(sv)
 
-	var spec := Label.new()
-	spec.text = "%s\n建议尺寸 640×420 或 512×640 PNG" % path.replace("res://", "")
-	spec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	spec.add_theme_font_size_override("font_size", 12)
-	spec.add_theme_color_override("font_color", InkTheme.MUTED)
-	ph_box.add_child(spec)
-	return frame
+			var icon_box := HBoxContainer.new()
+			icon_box.add_theme_constant_override("separation", 10)
+			sv.add_child(icon_box)
+
+			var ipath := str(sk.get("icon", ""))
+			if ipath != "" and ResourceLoader.exists(ipath):
+				var itr := TextureRect.new()
+				itr.custom_minimum_size = Vector2(46, 68)
+				itr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				itr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				itr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				itr.texture = load(ipath) as Texture2D
+				icon_box.add_child(itr)
+
+			var txt_v := VBoxContainer.new()
+			txt_v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			txt_v.add_theme_constant_override("separation", 4)
+			icon_box.add_child(txt_v)
+
+			var sn := Label.new()
+			sn.text = str(sk.get("name", ""))
+			InkTheme.apply_pixel_font(sn, 16)
+			sn.add_theme_color_override("font_color", InkTheme.PAPER)
+			txt_v.add_child(sn)
+
+			var st := Label.new()
+			st.text = str(sk.get("tag", ""))
+			InkTheme.apply_pixel_font(st, 12)
+			st.add_theme_color_override("font_color", accent)
+			txt_v.add_child(st)
+
+	# Refresh bottom bamboo slips
+	for i in _slip_buttons.size():
+		InkTheme.style_bamboo_slip(_slip_buttons[i], i == _selected_idx)
 
 
-func _refresh_selection() -> void:
-	for i in _card_buttons.size():
-		var picked := (i == _selected_idx)
-		_card_buttons[i].text = "已选定" if picked else "择此身入阵"
-		InkTheme.style_button(_card_buttons[i], false, picked)
-	_start_btn.text = "以%s踏入夜境" % ROSTER[_selected_idx]["name"]
+func _setup_idle_sprite(cid: String, strip_path: String) -> void:
+	_idle_atlas = null
+	_idle_timer = 0.0
+	_idle_frame_idx = 0
+	if not ResourceLoader.exists(strip_path):
+		_sprite_rect.texture = null
+		return
+	var strip_tex := load(strip_path) as Texture2D
+	if strip_tex == null:
+		_sprite_rect.texture = null
+		return
+	var info: Dictionary = _idle_meta.get(cid, {})
+	_idle_frames = maxi(1, int(info.get("frame_count", 1)))
+	_idle_fw = maxi(1, int(info.get("frame_w", strip_tex.get_width())))
+	_idle_fh = maxi(1, int(info.get("frame_h", strip_tex.get_height())))
+	_idle_atlas = AtlasTexture.new()
+	_idle_atlas.atlas = strip_tex
+	_idle_atlas.region = Rect2(0, 0, _idle_fw, _idle_fh)
+	_sprite_rect.texture = _idle_atlas

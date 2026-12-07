@@ -215,7 +215,7 @@ func _build_shell() -> void:
 
 	var title := Label.new()
 	title.text = "游戏设置"
-	title.add_theme_font_size_override("font_size", 26)
+	InkTheme.apply_title_font(title, 34)
 	title.add_theme_color_override("font_color", InkTheme.PAPER)
 	header.add_child(title)
 

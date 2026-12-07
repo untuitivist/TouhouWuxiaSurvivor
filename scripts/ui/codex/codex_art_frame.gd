@@ -1,11 +1,11 @@
 class_name CodexArtFrame
 extends PanelContainer
 
-## Clipped fixed-size artwork frame for "残卷录" cards (80x80) and detail view (240x216).
-## Never lets raw texture dimensions expand parent layouts.
-## Supports hot-swap PNG art slots, clean calligraphic seal fallback, and undiscovered silhouettes.
+## Clipped fixed-size artwork mount for "残卷录" antiquarian rice-paper book.
+## Enforces strict clipping so raw texture sizes never expand parent layouts.
+## Supports real TH10.5 portraits/pixel cards, woodblock ink-rubbing fallback, and vermilion "未遇" seals.
 
-var _frame_size: Vector2 = Vector2(80, 80)
+var _frame_size: Vector2 = Vector2(48, 48)
 
 
 static func create(entry: Dictionary, discovered: bool, cracked: bool, frame_size: Vector2, is_detail: bool = false) -> CodexArtFrame:
@@ -26,8 +26,21 @@ func setup(entry: Dictionary, discovered: bool, cracked: bool, is_detail: bool =
 	for child in get_children():
 		child.queue_free()
 
-	var box_file := "confirm_banner.png" if (cracked and discovered) else "card_lacquer.png"
-	add_theme_stylebox_override("panel", InkTheme.make_pixel_box(box_file, 8, 4, 4))
+	# Warm antique paper mounting frame with crisp vermilion or dark-ink hairline border
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.95, 0.90, 0.80, 1.0) if discovered else Color(0.84, 0.78, 0.67, 1.0)
+	if cracked and discovered:
+		sb.bg_color = Color(0.94, 0.84, 0.79, 1.0)
+		sb.border_color = InkTheme.BOOK_VERMILION
+		sb.set_border_width_all(2)
+	else:
+		sb.border_color = Color(0.56, 0.25, 0.20, 0.78) if is_detail else Color(0.48, 0.38, 0.28, 0.72)
+		sb.set_border_width_all(2 if is_detail else 1)
+	sb.content_margin_left = 3 if is_detail else 2
+	sb.content_margin_right = 3 if is_detail else 2
+	sb.content_margin_top = 3 if is_detail else 2
+	sb.content_margin_bottom = 3 if is_detail else 2
+	add_theme_stylebox_override("panel", sb)
 
 	var inner := Control.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,10 +49,8 @@ func setup(entry: Dictionary, discovered: bool, cracked: bool, is_detail: bool =
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(inner)
 
-	var accent := CodexCatalog.get_accent_color(entry)
-
 	if not discovered:
-		_build_silhouette(inner, is_detail)
+		_build_unseen_rubbing(inner, is_detail)
 		return
 
 	var tex := CodexCatalog.get_preview_texture(entry)
@@ -47,20 +58,23 @@ func setup(entry: Dictionary, discovered: bool, cracked: bool, is_detail: bool =
 		var tr := TextureRect.new()
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		# Use KEEP_ASPECT_CENTERED for detail cards/portraits so full artwork stays cleanly framed;
+		# KEEP_ASPECT_COVERED for small thumbnails so they fill cleanly without ugly gaps.
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if is_detail else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tr.texture = tex
 		inner.add_child(tr)
 		return
 
-	_build_calligraphy_placeholder(inner, entry, accent, cracked, is_detail)
+	_build_woodblock_seal(inner, entry, cracked, is_detail)
 
 
-func _build_silhouette(inner: Control, is_detail: bool) -> void:
+func _build_unseen_rubbing(inner: Control, is_detail: bool) -> void:
 	var bg := ColorRect.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.035, 0.045, 0.070, 0.96)
+	bg.color = Color(0.79, 0.73, 0.62, 1.0)
 	inner.add_child(bg)
 
 	var center := CenterContainer.new()
@@ -71,54 +85,38 @@ func _build_silhouette(inner: Control, is_detail: bool) -> void:
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6 if is_detail else 2)
+	v.add_theme_constant_override("separation", 6 if is_detail else 0)
 	center.add_child(v)
 
-	var q := Label.new()
-	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	q.text = "？"
-	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	q.add_theme_font_size_override("font_size", 46 if is_detail else 20)
-	q.add_theme_color_override("font_color", Color(0.32, 0.37, 0.46, 0.85))
-	v.add_child(q)
+	if is_detail:
+		var q := Label.new()
+		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		q.text = "？"
+		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		InkTheme.apply_title_font(q, 52)
+		q.add_theme_color_override("font_color", Color(0.32, 0.26, 0.20, 0.65))
+		v.add_child(q)
 
 	var seal := PanelContainer.new()
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	seal.add_theme_stylebox_override("panel", InkTheme.make_pixel_box("seal_vermilion.png", 6, 10 if is_detail else 7, 4 if is_detail else 3))
+	seal.add_theme_stylebox_override("panel", InkTheme.make_pixel_box("seal_vermilion.png", 6, 10 if is_detail else 4, 4 if is_detail else 2))
 	v.add_child(seal)
 
 	var sl := Label.new()
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sl.text = "未 遇" if is_detail else "未遇"
-	sl.add_theme_font_size_override("font_size", 13 if is_detail else 10)
+	InkTheme.apply_pixel_font(sl, 16 if is_detail else 12)
 	sl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86, 1.0))
 	seal.add_child(sl)
 
 
-func _build_calligraphy_placeholder(inner: Control, entry: Dictionary, accent: Color, cracked: bool, is_detail: bool) -> void:
+func _build_woodblock_seal(inner: Control, entry: Dictionary, cracked: bool, is_detail: bool) -> void:
 	var bg := ColorRect.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(accent.r * 0.14 + 0.04, accent.g * 0.14 + 0.05, accent.b * 0.14 + 0.08, 0.95)
-	if cracked:
-		bg.color = Color(0.18, 0.06, 0.07, 0.96)
+	bg.color = Color(0.91, 0.80, 0.75, 1.0) if cracked else Color(0.89, 0.84, 0.73, 1.0)
 	inner.add_child(bg)
-
-	# Subtle inner accent rim
-	var rim := Panel.new()
-	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	rim.offset_left = 4
-	rim.offset_top = 4
-	rim.offset_right = -4
-	rim.offset_bottom = -4
-	var rim_sb := StyleBoxFlat.new()
-	rim_sb.bg_color = Color(0, 0, 0, 0)
-	rim_sb.border_color = Color(InkTheme.VERMILION, 0.72) if cracked else Color(accent, 0.55)
-	rim_sb.set_border_width_all(1)
-	rim.add_theme_stylebox_override("panel", rim_sb)
-	inner.add_child(rim)
 
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,24 +126,22 @@ func _build_calligraphy_placeholder(inner: Control, entry: Dictionary, accent: C
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 8 if is_detail else 2)
+	v.add_theme_constant_override("separation", 6 if is_detail else 0)
 	center.add_child(v)
 
 	var mono := Label.new()
 	mono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mono.text = str(entry.get("monogram", "卷"))
 	mono.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mono.add_theme_font_size_override("font_size", 56 if is_detail else 30)
-	mono.add_theme_color_override("font_color", InkTheme.GOLD if cracked else Color(accent.r * 0.45 + 0.55, accent.g * 0.45 + 0.55, accent.b * 0.45 + 0.55, 0.96))
-	mono.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.07, 0.95))
-	mono.add_theme_constant_override("outline_size", 3 if is_detail else 2)
+	InkTheme.apply_title_font(mono, 54 if is_detail else 26)
+	mono.add_theme_color_override("font_color", InkTheme.BOOK_VERMILION if cracked else InkTheme.BOOK_INK)
 	v.add_child(mono)
 
 	if is_detail:
 		var cat_lbl := Label.new()
 		cat_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cat_lbl.text = "%s · 插图占位" % CodexCatalog.get_category_label(str(entry.get("category", "")))
+		cat_lbl.text = "%s · 残拓" % CodexCatalog.get_category_label(str(entry.get("category", "")))
 		cat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cat_lbl.add_theme_font_size_override("font_size", 12)
-		cat_lbl.add_theme_color_override("font_color", InkTheme.MUTED)
+		InkTheme.apply_pixel_font(cat_lbl, 12)
+		cat_lbl.add_theme_color_override("font_color", InkTheme.BOOK_MUTED)
 		v.add_child(cat_lbl)
