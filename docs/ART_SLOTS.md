@@ -11,7 +11,7 @@
 | **开始菜单书法标题图（可选）** | `assets/title/title_logo.png` | `720×240` 透明底 PNG | 苍劲水墨毛笔字「幻想武林」配朱红小印「残卷异闻」；不放时自动使用程序排版 |
 | **魂魄妖梦 · 选角与 Cut-in 立绘** | `assets/portraits/youmu_portrait.png` | `640×420`（半身横幅）或 `512×640`（竖立绘） | 白玉剑客双剑拔刀意境，玉青色调，人物视觉重心偏中上（支持 `KEEP_ASPECT_COVERED` 自动裁切） |
 | **博丽灵梦 · 选角与 Cut-in 立绘** | `assets/portraits/reimu_portrait.png` | `640×420` 或 `512×640` | 博丽古观巫女执札立姿，朱红与宣纸白主调，人物视觉重心偏中上 |
-| **残卷录插图（可选）** | `assets/lore/<id>.png` | `256×256`（1:1 方形水墨小品） | 在 `data/lore/fragments.json` 对应条目增加 `"illustration": "res://assets/lore/xxx.png"` 即自动左显 |
+| **残卷录条目柄图（可选）** | `assets/codex/<id>.png` | `240×216`（或 `512×512` 方形水墨柄图） | 按 `data/codex/entries.json` 的 `id` 放图即热替换（卡片自动裁剪至 `80×80`、详情裁剪至 `240×216`）；`hero_*` / `boss_*` 无图时自动回退至 `assets/portraits/` 立绘，其余回退至水墨印章占位 |
 
 ## 2. 战斗与演出资产（WP-A 衔接）
 

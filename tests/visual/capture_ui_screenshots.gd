@@ -2,7 +2,8 @@ extends Control
 
 ## Real-renderer UI screenshot capture harness.
 ## Run with: godot --path . --windowed --resolution 1280x720 res://tests/visual/capture_ui_screenshots.tscn
-## Saves Title Screen, Character Select, Lore Codex, and Settings tabs under artifacts/ui_screenshots/.
+## Saves Title Screen, Character Select, Lore Codex (grid/categories/detail/crack), and Settings tabs
+## under artifacts/ui_screenshots/.
 
 const OUT_DIR := "res://artifacts/ui_screenshots"
 
@@ -26,11 +27,40 @@ func _ready() -> void:
 	main._select_overlay.close_select()
 	await _wait_frames(2)
 
-	# 3. Lore Codex overlay (fragments.json)
-	main._codex_overlay.open_codex(0)
+	# 3. Lore Codex overlay (use isolated in-memory progress path so real save is untouched)
+	var codex: LoreCodexOverlay = main._codex_overlay
+	codex.open_codex(0)
+	codex.progress.load_progress("user://_capture_codex_tmp.json")
+	codex._render_current_view(false)
 	await _wait_frames(4)
-	await _snap("03_lore_codex.png")
-	main._codex_overlay.close_codex()
+	await _snap("03_lore_codex_grid.png")
+
+	# 3b. Ultimates category (6 decoupled multi-trigger ultimates)
+	codex.select_category(CodexCatalog.CAT_ULTIMATE)
+	await _wait_frames(4)
+	await _snap("03b_lore_codex_ultimates.png")
+
+	# 3c. Enemies category (mix of discovered + undiscovered silhouette cards)
+	codex.select_category(CodexCatalog.CAT_ENEMY)
+	await _wait_frames(4)
+	await _snap("03c_lore_codex_enemies.png")
+
+	# 3d. Detail view (surface anti-spoiler state: NO crack note shown)
+	codex.select_category(CodexCatalog.CAT_ULTIMATE)
+	codex.open_entry_by_id("ult_youmu_eternal")
+	await _wait_frames(4)
+	await _snap("03d_lore_codex_detail_surface.png")
+
+	# 3e. Detail view (post-crack state: crimson 裂隙注记 + 真名 + 出处对照 revealed)
+	codex.progress.mark_cracked("ult_youmu_eternal", false)
+	codex._render_current_view(false)
+	await _wait_frames(4)
+	await _snap("03e_lore_codex_detail_cracked.png")
+
+	codex.close_codex()
+	var tmp_prog := ProjectSettings.globalize_path("user://_capture_codex_tmp.json")
+	if FileAccess.file_exists("user://_capture_codex_tmp.json"):
+		DirAccess.remove_absolute(tmp_prog)
 	await _wait_frames(2)
 
 	# 4-9. Settings tabs
@@ -49,7 +79,7 @@ func _ready() -> void:
 		await _wait_frames(4)
 		await _snap(s["file"])
 
-	print("CAPTURED_9_SCREENSHOTS_OK")
+	print("CAPTURED_13_SCREENSHOTS_OK")
 	get_tree().quit(0)
 
 
