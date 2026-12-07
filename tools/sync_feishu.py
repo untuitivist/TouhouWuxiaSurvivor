@@ -111,6 +111,7 @@ def list_all_records(cfg: dict, table_key: str, fields: list[str]) -> list[dict]
         "ndjson",
         "--output",
         out_rel,
+        "--overwrite",
     ]
     for f in fields:
         args.extend(["--field-id", f])
