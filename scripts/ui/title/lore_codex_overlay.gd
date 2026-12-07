@@ -222,12 +222,28 @@ func _build_book_shell() -> void:
 
 	# Protruding right-edge paper/silk bookmarks (placed BEHIND the book's right edge shadow!)
 	_bookmark_col = VBoxContainer.new()
-	_bookmark_col.position = Vector2(1098, 44)
-	_bookmark_col.custom_minimum_size = Vector2(114, 520)
-	_bookmark_col.add_theme_constant_override("separation", 8)
+	_bookmark_col.position = Vector2(1098, 30)
+	_bookmark_col.custom_minimum_size = Vector2(114, 560)
+	_bookmark_col.add_theme_constant_override("separation", 6)
 	book_assembly.add_child(_bookmark_col)
 
-	# Open aged rice-paper thread-bound book image (1120x620 crisp 2x pixel art)
+	# Open aged rice-paper thread-bound book image (with clean paper fallback when UI textures are stripped)
+	var book_tex := InkTheme.get_gufeng_texture("codex_book_spread.png")
+	if book_tex == null:
+		var paper_fallback := ColorRect.new()
+		paper_fallback.position = Vector2(34, 24)
+		paper_fallback.size = Vector2(1052, 578)
+		paper_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paper_fallback.color = Color(0.92, 0.88, 0.78, 1.0)
+		book_assembly.add_child(paper_fallback)
+
+		var spine := ColorRect.new()
+		spine.position = Vector2(556, 24)
+		spine.size = Vector2(8, 578)
+		spine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spine.color = Color(0.76, 0.70, 0.58, 1.0)
+		book_assembly.add_child(spine)
+
 	var book_bg := TextureRect.new()
 	book_bg.position = Vector2(0, 3)
 	book_bg.size = Vector2(1120, 620)
@@ -235,7 +251,7 @@ func _build_book_shell() -> void:
 	book_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	book_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	book_bg.stretch_mode = TextureRect.STRETCH_SCALE
-	book_bg.texture = InkTheme.get_gufeng_texture("codex_book_spread.png")
+	book_bg.texture = book_tex
 	book_assembly.add_child(book_bg)
 
 	# 3. LEFT PAGE (cleanly inset inside left vermilion border: x 76..518, y 64..558)
@@ -655,6 +671,8 @@ func _render_right_page() -> void:
 
 	var meta_kicker := Label.new()
 	var owner_str := str(entry.get("owner", "")).strip_edges()
+	if owner_str == "":
+		owner_str = CodexCatalog.get_faction_name(str(entry.get("faction_id", "")))
 	meta_kicker.text = "%s  ·  %s" % [cat_label, owner_str] if (discovered and owner_str != "") else cat_label
 	InkTheme.apply_pixel_font(meta_kicker, 12)
 	meta_kicker.add_theme_color_override("font_color", InkTheme.BOOK_VERMILION if discovered else InkTheme.BOOK_MUTED)
@@ -726,7 +744,9 @@ func _render_right_page() -> void:
 		# Section 1: Gameplay rules projection
 		var sec1_title := "【武学实录】"
 		var cat_id := str(entry.get("category", ""))
-		if cat_id == CodexCatalog.CAT_ENEMY:
+		if cat_id == CodexCatalog.CAT_FACTION:
+			sec1_title = "【势力考略】"
+		elif cat_id == CodexCatalog.CAT_ENEMY:
 			sec1_title = "【异妖特征】"
 		elif cat_id == CodexCatalog.CAT_STELE:
 			sec1_title = "【残碑纪要】"
@@ -743,6 +763,30 @@ func _render_right_page() -> void:
 				InkTheme.apply_pixel_font(ml, 16)
 				ml.add_theme_color_override("font_color", InkTheme.BOOK_INK)
 				_right_content.add_child(ml)
+
+		# Section 1.5: Linked roster & arts for Faction entries (respects anti-spoiler!)
+		if cat_id == CodexCatalog.CAT_FACTION:
+			var linked := CodexCatalog.get_entries_by_faction(str(entry.get("id", "")))
+			if not linked.is_empty():
+				_add_book_section("【门下与关涉名录】", InkTheme.BOOK_VERMILION)
+				var roster_lines: Array[String] = []
+				for le in linked:
+					var lcat := str(le.get("category", ""))
+					if lcat != CodexCatalog.CAT_HERO and lcat != CodexCatalog.CAT_ENEMY:
+						continue
+					var ldisc := progress.is_discovered(le)
+					var lname := str(le.get("name", "")) if ldisc else "？？？"
+					var lsub := str(le.get("subtitle", "")) if ldisc else "夜境未遇 · 传闻残影"
+					roster_lines.append("· %s（%s）" % [lname, lsub])
+				if roster_lines.is_empty():
+					roster_lines.append("· 暂未录得门下人物。")
+				for rl in roster_lines:
+					var rlbl := Label.new()
+					rlbl.text = rl
+					rlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					InkTheme.apply_pixel_font(rlbl, 16)
+					rlbl.add_theme_color_override("font_color", InkTheme.BOOK_INK)
+					_right_content.add_child(rlbl)
 
 		# Section 2: Surface Wuxia flavor lore
 		var surf := str(entry.get("surface_lore", "")).strip_edges()

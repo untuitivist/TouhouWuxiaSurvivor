@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 func _test_catalog_projection() -> void:
 	CodexCatalog.reload()
 	var all_entries := CodexCatalog.get_all_entries()
-	_assert(all_entries.size() >= 25, "At least 25 codex entries loaded (got %d)" % all_entries.size())
+	_assert(all_entries.size() >= 56, "At least 56 codex entries loaded (got %d)" % all_entries.size())
 
 	var seen_ids: Dictionary = {}
 	for e in all_entries:
@@ -43,9 +43,10 @@ func _test_catalog_projection() -> void:
 		seen_ids[eid] = true
 
 	var cats := CodexCatalog.get_available_categories()
-	_assert(cats.size() == 7, "All 6 categories + ALL available (got %d)" % cats.size())
+	_assert(cats.size() == 8, "All 7 categories + ALL available (got %d)" % cats.size())
 
 	for cid in [
+		CodexCatalog.CAT_FACTION,
 		CodexCatalog.CAT_HERO,
 		CodexCatalog.CAT_TECHNIQUE,
 		CodexCatalog.CAT_INNER_ART,
@@ -56,12 +57,41 @@ func _test_catalog_projection() -> void:
 		var list := CodexCatalog.get_entries_by_category(cid)
 		_assert(not list.is_empty(), "Category %s has entries" % cid)
 
+	# Verify 11 independent factions, zero '&' merged names, and valid faction_id foreign keys
+	var factions := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_FACTION)
+	_assert(factions.size() == 11, "11 independent factions cataloged (got %d)" % factions.size())
+	for f in factions:
+		var fname := str(f.get("name", ""))
+		_assert(not fname.contains("&"), "Faction name has no '&': " + fname)
+	for e in all_entries:
+		var fid := str(e.get("faction_id", ""))
+		if fid != "":
+			_assert(not CodexCatalog.get_faction_entry(fid).is_empty(), "Valid faction_id %s on %s" % [fid, str(e.get("id", ""))])
+
+	# Verify all 2026 Popularity Poll Top 10 characters are cataloged and linked to their factions
+	for top10_id in [
+		"hero_koishi", "hero_marisa", "hero_reimu", "boss_flandre", "boss_remilia",
+		"hero_sakuya", "hero_youmu", "boss_satori", "hero_mokou", "enemy_cirno",
+	]:
+		var te := CodexCatalog.get_entry(top10_id)
+		_assert(not te.is_empty(), "2026 Top 10 entry exists: " + top10_id)
+		_assert(str(te.get("faction_id", "")) != "", "2026 Top 10 entry has faction_id: " + top10_id)
+
+	# Solo wanderers are independent factions; Chireiden & Scarlet link multiple members
+	_assert(CodexCatalog.get_entries_by_faction("faction_marisa_solo").size() == 1, "Marisa solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_mokou_solo").size() == 1, "Mokou solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_chireiden").size() >= 3, "Chireiden links Koishi + Satori + Stele")
+	_assert(CodexCatalog.get_entries_by_faction("faction_scarlet").size() >= 5, "Scarlet links Flandre/Remilia/Sakuya/Meiling/Patchouli")
+
 	# Verify lore merging from fragments.json
 	var louguan := CodexCatalog.get_entry("tech_youmu_louguan")
 	_assert(str(louguan.get("crack_note", "")).contains("切莫劈开天空"), "tech_youmu_louguan merged crack_hint from fragments.json")
 
 	var stele := CodexCatalog.get_entry("stele_hakurei_gate")
 	_assert(str(stele.get("surface_lore", "")).contains("三百载"), "stele_hakurei_gate merged surface_text from fragments.json")
+
+	var well_stele := CodexCatalog.get_entry("stele_chireiden_seal")
+	_assert(str(well_stele.get("crack_note", "")).contains("姐姐说外头今天忽然变成江湖了"), "stele_chireiden_seal merged crack_hint from fragments.json")
 
 	# Verify decoupled multi-trigger ultimates carry explicit trigger_label
 	var ults := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_ULTIMATE)
@@ -136,10 +166,18 @@ func _test_overlay_navigation_state() -> void:
 	var opened := overlay.open_entry_by_id("art_counter_breath")
 	_assert(opened and overlay.get_view_mode() == LoreCodexOverlay.VIEW_DETAIL, "Opened detail view by ID")
 	_assert(overlay.get_selected_entry_id() == "art_counter_breath", "Selected entry ID tracked")
+	var detail_page := overlay.get_current_page()
+	_assert(detail_page >= 1, "art_counter_breath resolves onto a non-zero page (got %d)" % detail_page)
 
 	overlay._handle_back_action()
 	_assert(overlay.visible and overlay.get_view_mode() == LoreCodexOverlay.VIEW_GRID, "First back returns Detail -> Grid without closing overlay")
-	_assert(overlay.get_current_page() == 1, "Returning from detail preserved exact page")
+	_assert(overlay.get_current_page() == detail_page, "Returning from detail preserved exact page")
+
+	# Switch to Faction category and inspect Chireiden roster linkage
+	overlay.select_category(CodexCatalog.CAT_FACTION)
+	_assert(overlay.get_active_category_id() == CodexCatalog.CAT_FACTION and overlay.get_current_page() == 0, "Category switch opens Faction tab at page 0")
+	_assert(overlay.open_entry_by_id("faction_chireiden"), "Opened Chireiden faction dossier cleanly")
+	overlay._handle_back_action()
 
 	# Switch to Ultimates category
 	overlay.select_category(CodexCatalog.CAT_ULTIMATE)

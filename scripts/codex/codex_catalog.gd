@@ -10,6 +10,7 @@ const ENTRIES_PATH := "res://data/codex/entries.json"
 const LORE_PATH := "res://data/lore/fragments.json"
 
 const CAT_ALL := "all"
+const CAT_FACTION := "faction"
 const CAT_HERO := "hero"
 const CAT_TECHNIQUE := "technique"
 const CAT_INNER_ART := "inner_art"
@@ -19,6 +20,7 @@ const CAT_STELE := "stele"
 
 const CATEGORIES: Array[Dictionary] = [
 	{"id": CAT_ALL, "label": "全部"},
+	{"id": CAT_FACTION, "label": "势力"},
 	{"id": CAT_HERO, "label": "侠客"},
 	{"id": CAT_TECHNIQUE, "label": "招式"},
 	{"id": CAT_INNER_ART, "label": "心法"},
@@ -119,6 +121,33 @@ static func get_entry(entry_id: String) -> Dictionary:
 	if _by_id_cache.has(entry_id):
 		return _by_id_cache[entry_id]
 	return {}
+
+
+static func get_faction_entry(faction_id: String) -> Dictionary:
+	if faction_id == "":
+		return {}
+	var f := get_entry(faction_id)
+	if str(f.get("category", "")) == CAT_FACTION:
+		return f
+	return {}
+
+
+static func get_faction_name(faction_id: String) -> String:
+	var f := get_faction_entry(faction_id)
+	return str(f.get("name", ""))
+
+
+static func get_entries_by_faction(faction_id: String) -> Array[Dictionary]:
+	ensure_loaded()
+	var out: Array[Dictionary] = []
+	if faction_id == "":
+		return out
+	for e in _entries_cache:
+		if str(e.get("category", "")) == CAT_FACTION:
+			continue
+		if str(e.get("faction_id", "")) == faction_id:
+			out.append(e)
+	return out
 
 
 static func get_available_categories() -> Array[Dictionary]:
@@ -234,6 +263,7 @@ static func _normalize_entry(entry: Dictionary) -> void:
 	entry["name"] = str(entry.get("name", entry["id"]))
 	entry["subtitle"] = str(entry.get("subtitle", ""))
 	entry["badge"] = str(entry.get("badge", get_category_label(entry["category"])))
+	entry["faction_id"] = str(entry.get("faction_id", "")).strip_edges()
 	entry["owner"] = str(entry.get("owner", ""))
 	entry["trigger_label"] = str(entry.get("trigger_label", ""))
 	entry["unlock_mode"] = str(entry.get("unlock_mode", "default"))
