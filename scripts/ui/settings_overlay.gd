@@ -7,11 +7,10 @@ extends Control
 
 signal closed
 
-const TABS: Array[String] = ["声音", "画面", "键鼠", "手柄", "触控"]
+const TABS: Array[String] = ["游玩", "声音", "画面", "键鼠", "手柄", "触控"]
 const RESET_ICON_PATH := "res://assets/icons/reset_arrow.svg"
 
 var _reset_icon: Texture2D
-
 var _active_tab: int = 0
 var _tab_buttons: Array[Button] = []
 var _content_box: VBoxContainer
@@ -20,10 +19,13 @@ var _confirm_banner: PanelContainer
 var _confirm_label: Label
 
 # Draft desktop video fields (applied only on explicit click + 15s confirm)
+var _draft_monitor: int = 0
 var _draft_mode: int = 0
 var _draft_res: Vector2i = Vector2i(1280, 720)
 var _draft_vsync: bool = true
 var _draft_fps: int = 60
+
+var _confirming_reset_all: bool = false
 
 # Active binding capture state
 var _capture_kind: String = "" # "" | "kbm" | "gamepad"
@@ -41,6 +43,10 @@ func _ready() -> void:
 	_build_shell()
 	Settings.video_confirm_updated.connect(_on_video_confirm_updated)
 	Settings.settings_changed.connect(_on_settings_changed)
+	InputRig.device_changed.connect(func(_d: String) -> void:
+		if visible and _capture_kind == "":
+			_update_nav_hint()
+	)
 
 
 func open_settings(initial_tab: int = 0) -> void:
@@ -50,6 +56,7 @@ func open_settings(initial_tab: int = 0) -> void:
 	visible = true
 	_rebuild_tab()
 	_update_confirm_banner()
+	_focus_active_tab()
 
 
 func close_settings() -> void:
@@ -64,6 +71,21 @@ func _input(event: InputEvent) -> void:
 	if _capture_kind != "":
 		_handle_capture_event(event)
 		return
+	if event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		if jb.pressed:
+			if jb.button_index == JOY_BUTTON_B:
+				close_settings()
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_LEFT_SHOULDER:
+				_switch_tab(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if jb.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+				_switch_tab(1)
+				get_viewport().set_input_as_handled()
+				return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 		close_settings()
 		get_viewport().set_input_as_handled()
@@ -170,11 +192,22 @@ func _build_shell() -> void:
 	_content_box.add_theme_constant_override("separation", 12)
 	scroll.add_child(_content_box)
 
-	# Footer status line
+	# Footer bar (status + version)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 12)
+	root_vbox.add_child(footer)
+
 	_status_label = Label.new()
+	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_label.add_theme_font_size_override("font_size", 14)
 	_status_label.add_theme_color_override("font_color", InkTheme.GOLD)
-	root_vbox.add_child(_status_label)
+	footer.add_child(_status_label)
+
+	var ver_lbl := Label.new()
+	ver_lbl.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", "0.1.0"))
+	ver_lbl.add_theme_font_size_override("font_size", 13)
+	ver_lbl.add_theme_color_override("font_color", InkTheme.MUTED)
+	footer.add_child(ver_lbl)
 
 
 func _rebuild_tab() -> void:
@@ -183,14 +216,92 @@ func _rebuild_tab() -> void:
 	for child in _content_box.get_children():
 		child.queue_free()
 	if _capture_kind == "":
-		_status_label.text = Settings.load_warning
+		_update_nav_hint()
 
 	match _active_tab:
-		0: _build_audio_tab()
-		1: _build_video_tab()
-		2: _build_kbm_tab()
-		3: _build_gamepad_tab()
-		4: _build_touch_tab()
+		0: _build_gameplay_tab()
+		1: _build_audio_tab()
+		2: _build_video_tab()
+		3: _build_kbm_tab()
+		4: _build_gamepad_tab()
+		5: _build_touch_tab()
+
+
+func _build_gameplay_tab() -> void:
+	_add_slider_row("己方招式特效透明度", Settings.player_vfx_opacity, 0.30, 1.0, 0.05, func(v: float) -> void:
+		Settings.player_vfx_opacity = v
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("始终显示判定点", Settings.always_show_hitbox, func(on: bool) -> void:
+		Settings.always_show_hitbox = on
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("显示伤害数字", Settings.show_damage_numbers, func(on: bool) -> void:
+		Settings.show_damage_numbers = on
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_choice_row("凝神触发方式", ["按住生效", "点按切换"], 1 if Settings.focus_toggle_mode else 0, func(idx: int) -> void:
+		Settings.focus_toggle_mode = (idx == 1)
+		InputRig.clear_transient_state()
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	var shake_idx := Settings.SHAKE_LEVELS.find(Settings.screen_shake)
+	if shake_idx < 0:
+		shake_idx = 2
+	_add_choice_row("震屏强度", ["关闭", "适中 (50%)", "标准 (100%)"], shake_idx, func(idx: int) -> void:
+		Settings.screen_shake = Settings.SHAKE_LEVELS[idx]
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("减少强闪与裂隙特效", Settings.reduced_motion, func(on: bool) -> void:
+		Settings.reduced_motion = on
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("窗口失焦自动暂停", Settings.pause_on_focus_loss, func(on: bool) -> void:
+		Settings.pause_on_focus_loss = on
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_choice_row("界面语言", ["简体中文", "English (预留)"], 1 if Settings.language == "en" else 0, func(idx: int) -> void:
+		Settings.language = "en" if idx == 1 else "zh"
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+
+	var reset_row := HBoxContainer.new()
+	reset_row.add_theme_constant_override("separation", 12)
+	_content_box.add_child(reset_row)
+
+	var gp_reset := Button.new()
+	gp_reset.text = "恢复游玩默认"
+	InkTheme.style_button(gp_reset)
+	gp_reset.pressed.connect(func() -> void:
+		_confirming_reset_all = false
+		Settings.reset_gameplay_defaults()
+		_rebuild_tab()
+	)
+	reset_row.add_child(gp_reset)
+
+	var all_reset := Button.new()
+	all_reset.text = "再次点击确认清空全部自定义设置" if _confirming_reset_all else "恢复全部默认设置"
+	InkTheme.style_button(all_reset, _confirming_reset_all)
+	all_reset.pressed.connect(func() -> void:
+		if not _confirming_reset_all:
+			_confirming_reset_all = true
+			_rebuild_tab()
+			return
+		_confirming_reset_all = false
+		Settings.reset_all_defaults()
+		_sync_video_draft()
+		_status_label.text = "已恢复全部默认设置。"
+		_rebuild_tab()
+	)
+	reset_row.add_child(all_reset)
 
 
 func _build_audio_tab() -> void:
@@ -219,6 +330,10 @@ func _build_audio_tab() -> void:
 		Settings.apply_audio()
 		Settings.save_profile()
 	)
+	_add_toggle_row("后台自动静音", Settings.mute_on_focus_loss, func(on: bool) -> void:
+		Settings.mute_on_focus_loss = on
+		Settings.save_profile()
+	)
 	_add_reset_row("恢复声音默认", func() -> void:
 		Settings.reset_audio_defaults()
 		_rebuild_tab()
@@ -227,6 +342,15 @@ func _build_audio_tab() -> void:
 
 func _build_video_tab() -> void:
 	if PlatformInfo.can_resize_window():
+		var screen_count := DisplayServer.get_screen_count()
+		if screen_count > 1:
+			var mon_labels: Array[String] = []
+			for i in screen_count:
+				var sz := DisplayServer.screen_get_size(i)
+				mon_labels.append("显示器 %d (%d×%d)" % [i + 1, sz.x, sz.y])
+			_add_choice_row("显示器", mon_labels, clampi(_draft_monitor, 0, screen_count - 1), func(idx: int) -> void:
+				_draft_monitor = idx
+			)
 		_add_choice_row("显示模式", ["窗口", "无边框最大化", "全屏"], _draft_mode, func(idx: int) -> void:
 			_draft_mode = idx
 		)
@@ -281,7 +405,7 @@ func _build_video_tab() -> void:
 		apply_btn.text = "应用画面更改（15秒确认）"
 		InkTheme.style_button(apply_btn, true)
 		apply_btn.pressed.connect(func() -> void:
-			Settings.apply_video_with_confirm(_draft_mode, _draft_res, _draft_vsync, _draft_fps)
+			Settings.apply_video_with_confirm(_draft_mode, _draft_res, _draft_vsync, _draft_fps, _draft_monitor)
 		)
 		action_row.add_child(apply_btn)
 
@@ -607,7 +731,29 @@ func _add_reset_row(label_text: String, callback: Callable) -> void:
 	row.add_child(btn)
 
 
+func _switch_tab(delta: int) -> void:
+	_cancel_capture()
+	_active_tab = posmod(_active_tab + delta, TABS.size())
+	_rebuild_tab()
+	_focus_active_tab()
+
+
+func _focus_active_tab() -> void:
+	if _active_tab >= 0 and _active_tab < _tab_buttons.size():
+		_tab_buttons[_active_tab].call_deferred("grab_focus")
+
+
+func _update_nav_hint() -> void:
+	if Settings.load_warning != "":
+		_status_label.text = Settings.load_warning
+	elif InputRig.active_device == "gamepad":
+		_status_label.text = "[摇杆/十字键] 移动光标  ·  [A] 确认  ·  [B] 返回  ·  [LB/RB] 切页签"
+	else:
+		_status_label.text = ""
+
+
 func _sync_video_draft() -> void:
+	_draft_monitor = Settings.monitor_index
 	_draft_mode = Settings.window_mode
 	_draft_res = Settings.resolution
 	_draft_vsync = Settings.vsync
@@ -627,5 +773,5 @@ func _update_confirm_banner() -> void:
 
 
 func _on_settings_changed() -> void:
-	if visible and _active_tab == 1 and not Settings.has_pending_video_confirm():
+	if visible and _active_tab == 2 and not Settings.has_pending_video_confirm():
 		_sync_video_draft()

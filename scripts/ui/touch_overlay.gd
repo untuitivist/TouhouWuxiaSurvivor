@@ -142,7 +142,10 @@ func _input(event: InputEvent) -> void:
 			return
 		if pos.distance_to(_focus_center) <= _btn_radius * 1.1 and _focus_pointer < 0:
 			_focus_pointer = touch.index
-			InputRig.touch_focus_held = true
+			if Settings.focus_toggle_mode:
+				InputRig.toggle_touch_focus()
+			else:
+				InputRig.touch_focus_held = true
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
@@ -201,7 +204,7 @@ func _draw() -> void:
 
 	# Action buttons
 	_draw_action_disc(_dash_center, _btn_radius, "闪身", COLOR_VERMILION if _dash_pointer >= 0 else COLOR_GOLD, alpha, font, font_size)
-	_draw_action_disc(_focus_center, _btn_radius * 0.88, "凝神", COLOR_JADE if _focus_pointer >= 0 else COLOR_PAPER, alpha, font, font_size - 1)
+	_draw_action_disc(_focus_center, _btn_radius * 0.88, "凝神", COLOR_JADE if InputRig.is_focusing() else COLOR_PAPER, alpha, font, font_size - 1)
 	var spell_col := COLOR_VERMILION if spell_ready else Color(0.55, 0.58, 0.62, 1.0)
 	_draw_action_disc(_spell_center, _btn_radius * 0.92, "绝学", spell_col, alpha, font, font_size - 1)
 

@@ -355,6 +355,49 @@ static func apply_to_input_map(kbm_bindings: Dictionary, pad_bindings: Dictionar
 		else:
 			_pad_hints[aid] = "未绑定"
 
+	apply_ui_gamepad_navigation(dz)
+
+
+static func apply_ui_gamepad_navigation(deadzone: float = 0.22) -> void:
+	# Ensure standard console UI navigation (A=confirm, B=back, Left Stick + D-Pad=move cursor).
+	var dz := clampf(deadzone, 0.15, 0.5)
+	_ensure_ui_joy_button("ui_accept", JOY_BUTTON_A)
+	_ensure_ui_joy_button("ui_cancel", JOY_BUTTON_B)
+	_ensure_ui_joy_button("ui_up", JOY_BUTTON_DPAD_UP)
+	_ensure_ui_joy_button("ui_down", JOY_BUTTON_DPAD_DOWN)
+	_ensure_ui_joy_button("ui_left", JOY_BUTTON_DPAD_LEFT)
+	_ensure_ui_joy_button("ui_right", JOY_BUTTON_DPAD_RIGHT)
+	_ensure_ui_joy_axis("ui_up", JOY_AXIS_LEFT_Y, -1.0, dz)
+	_ensure_ui_joy_axis("ui_down", JOY_AXIS_LEFT_Y, 1.0, dz)
+	_ensure_ui_joy_axis("ui_left", JOY_AXIS_LEFT_X, -1.0, dz)
+	_ensure_ui_joy_axis("ui_right", JOY_AXIS_LEFT_X, 1.0, dz)
+
+
+static func _ensure_ui_joy_button(action_name: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == button:
+			return
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = button
+	InputMap.action_add_event(action_name, jb)
+
+
+static func _ensure_ui_joy_axis(action_name: String, axis: JoyAxis, axis_sign: float, deadzone: float) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	InputMap.action_set_deadzone(action_name, maxf(deadzone, 0.35))
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadMotion:
+			var jm := ev as InputEventJoypadMotion
+			if jm.axis == axis and signf(jm.axis_value) == signf(axis_sign):
+				return
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = axis
+	motion.axis_value = axis_sign
+	InputMap.action_add_event(action_name, motion)
+
 
 static func get_hint(action_id: String, device: String = "kbm", both: bool = false) -> String:
 	if device == "gamepad":

@@ -7,7 +7,7 @@ config_version=5
 
 config/name="幻想武林 · 残卷异闻"
 config/description="东方 × 武侠 × 弹幕幸存者（纯 GDScript 三端适配）"
-config/version="0.1.0-stage0"
+config/version="0.1.0-stage0.5"
 run/main_scene="res://scenes/main/Main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="touhou_wuxia_survivor"

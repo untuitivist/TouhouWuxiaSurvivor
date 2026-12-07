@@ -11,6 +11,7 @@ var _global_confirm_bar: PanelContainer
 var _global_confirm_label: Label
 var _live_state_label: Label
 var _hints_label: Label
+var _settings_btn: Button
 var _touch_preview_btn: Button
 
 var _show_debug: bool = false
@@ -119,11 +120,11 @@ func _build_ui() -> void:
 	btn_row.add_theme_constant_override("separation", 14)
 	vbox.add_child(btn_row)
 
-	var settings_btn := Button.new()
-	settings_btn.text = "打开游戏设置"
-	InkTheme.style_button(settings_btn, true)
-	settings_btn.pressed.connect(func() -> void: _settings_overlay.open_settings(0))
-	btn_row.add_child(settings_btn)
+	_settings_btn = Button.new()
+	_settings_btn.text = "打开游戏设置"
+	InkTheme.style_button(_settings_btn, true)
+	_settings_btn.pressed.connect(func() -> void: _settings_overlay.open_settings(0))
+	btn_row.add_child(_settings_btn)
 
 	_touch_preview_btn = Button.new()
 	_touch_preview_btn.text = "预览触控摇杆"
@@ -191,7 +192,9 @@ func _build_ui() -> void:
 
 	# Settings modal overlay (always on top)
 	_settings_overlay = SettingsOverlay.new()
+	_settings_overlay.closed.connect(func() -> void: _settings_btn.call_deferred("grab_focus"))
 	add_child(_settings_overlay)
+	_settings_btn.call_deferred("grab_focus")
 
 
 func _refresh_hud() -> void:

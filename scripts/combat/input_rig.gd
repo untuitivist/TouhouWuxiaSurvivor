@@ -6,6 +6,7 @@ extends Node
 
 signal device_changed(device: String) # "kbm" | "gamepad" | "touch"
 signal pause_requested
+signal focus_lost_pause_requested
 signal inspect_requested
 signal debug_toggled
 
@@ -19,6 +20,7 @@ var seen_touch_input: bool = false
 var touch_move_vec: Vector2 = Vector2.ZERO
 var touch_focus_held: bool = false
 
+var _focus_toggled: bool = false
 var _dash_buffer: float = 0.0
 var _spell_buffer: float = 0.0
 
@@ -32,6 +34,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		clear_transient_state()
+		if Settings.pause_on_focus_loss:
+			focus_lost_pause_requested.emit()
 
 
 func _input(event: InputEvent) -> void:
@@ -73,6 +77,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(ControlsCatalog.ACTION_INSPECT, false):
 		inspect_requested.emit()
 		return
+
+	if Settings.focus_toggle_mode and event.is_action_pressed(ControlsCatalog.ACTION_FOCUS, false):
+		_focus_toggled = not _focus_toggled
 
 	if event.is_action_pressed(ControlsCatalog.ACTION_DASH, false):
 		_dash_buffer = BUFFER_WINDOW
@@ -139,9 +146,17 @@ func get_move_vector() -> Vector2:
 	return digital.limit_length(1.0)
 
 
+func toggle_touch_focus() -> void:
+	seen_touch_input = true
+	_set_device("touch")
+	_focus_toggled = not _focus_toggled
+
+
 func is_focusing() -> bool:
 	if is_capturing_binding:
 		return false
+	if Settings.focus_toggle_mode:
+		return _focus_toggled
 	if touch_focus_held:
 		return true
 	if Input.is_action_pressed(ControlsCatalog.ACTION_FOCUS):
@@ -170,6 +185,7 @@ func consume_spell_pressed() -> bool:
 func clear_transient_state() -> void:
 	touch_move_vec = Vector2.ZERO
 	touch_focus_held = false
+	_focus_toggled = false
 	_dash_buffer = 0.0
 	_spell_buffer = 0.0
 
