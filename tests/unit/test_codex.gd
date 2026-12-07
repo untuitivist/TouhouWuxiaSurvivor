@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 func _test_catalog_projection() -> void:
 	CodexCatalog.reload()
 	var all_entries := CodexCatalog.get_all_entries()
-	_assert(all_entries.size() >= 56, "At least 56 codex entries loaded (got %d)" % all_entries.size())
+	_assert(all_entries.size() >= 58, "At least 58 codex entries loaded (got %d)" % all_entries.size())
 
 	var seen_ids: Dictionary = {}
 	for e in all_entries:
@@ -57,9 +57,9 @@ func _test_catalog_projection() -> void:
 		var list := CodexCatalog.get_entries_by_category(cid)
 		_assert(not list.is_empty(), "Category %s has entries" % cid)
 
-	# Verify 11 independent factions, zero '&' merged names, and valid faction_id foreign keys
+	# Verify 12 independent factions, zero '&' merged names, and valid faction_id foreign keys
 	var factions := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_FACTION)
-	_assert(factions.size() == 11, "11 independent factions cataloged (got %d)" % factions.size())
+	_assert(factions.size() == 12, "12 independent factions cataloged (got %d)" % factions.size())
 	for f in factions:
 		var fname := str(f.get("name", ""))
 		_assert(not fname.contains("&"), "Faction name has no '&': " + fname)
@@ -79,6 +79,7 @@ func _test_catalog_projection() -> void:
 
 	# Solo wanderers are independent factions; Chireiden & Scarlet link multiple members
 	_assert(CodexCatalog.get_entries_by_faction("faction_marisa_solo").size() == 1, "Marisa solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_alice_solo").size() == 1, "Alice solo faction has 1 member")
 	_assert(CodexCatalog.get_entries_by_faction("faction_mokou_solo").size() == 1, "Mokou solo faction has 1 member")
 	_assert(CodexCatalog.get_entries_by_faction("faction_chireiden").size() >= 3, "Chireiden links Koishi + Satori + Stele")
 	_assert(CodexCatalog.get_entries_by_faction("faction_scarlet").size() >= 5, "Scarlet links Flandre/Remilia/Sakuya/Meiling/Patchouli")
