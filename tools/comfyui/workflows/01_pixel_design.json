@@ -9,39 +9,71 @@
     }
   },
   "2": {
-    "class_type": "LoraLoader",
+    "class_type": "IPAdapterModelLoader",
     "inputs": {
-      "model": ["1", 0],
-      "clip": ["1", 1],
-      "lora_name": "pixel-art-xl.safetensors",
-      "strength_model": 0.72,
-      "strength_clip": 0.72
+      "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
     },
     "_meta": {
-      "title": "Style Lock LoRA (Pixel Art XL)"
+      "title": "IP-Adapter Plus SDXL"
     }
   },
   "3": {
-    "class_type": "CLIPTextEncode",
+    "class_type": "CLIPVisionLoader",
     "inputs": {
-      "clip": ["2", 1],
-      "text": "pixel art, high-res 32-bit RPG game prop, 3/4 top-down oblique view, slight high angle, single weathered ancient stone shrine stele monolith, visible flat top stone surface and carved front stone face, moss cracks, red vermilion paper talisman seal hanging on stone, centered, full object, simple background, solid blue background, crisp 1px dark outline, no humans, masterpiece"
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
     },
     "_meta": {
-      "title": "Positive Prompt Slot (3/4 Oblique Unit or Prop)"
+      "title": "CLIP Vision ViT-H"
     }
   },
   "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style_anchor_portraits.png"
+    },
+    "_meta": {
+      "title": "Portrait Style Anchor (Youmu + Reimu)"
+    }
+  },
+  "5": {
+    "class_type": "IPAdapterAdvanced",
+    "inputs": {
+      "model": ["1", 0],
+      "ipadapter": ["2", 0],
+      "image": ["4", 0],
+      "weight": 0.28,
+      "weight_type": "style transfer precise",
+      "combine_embeds": "concat",
+      "start_at": 0.0,
+      "end_at": 0.90,
+      "embeds_scaling": "V only",
+      "clip_vision": ["3", 0]
+    },
+    "_meta": {
+      "title": "Lock Portrait Cel-Pixel Art Style"
+    }
+  },
+  "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": ["2", 1],
-      "text": "chibi, extreme perspective, vanishing point, horizon, landscape, multiple views, sprite sheet, floor shadow, drop shadow, smooth anime, painterly, blurry, 3d render, text, watermark, frame, border, lowres"
+      "clip": ["1", 1],
+      "text": "ancient weathered stone stele monument, carved dark-slate rock pillar on round stone pedestal, shinto shrine stone lantern pedestal, 3/4 top-down oblique game asset prop, visible flat top stone surface and carved vertical front stone face, muted green moss patches, clean japanese anime 2D RPG flat cel shading, crisp dark warm-brown lineart, 2-tone clean color clusters, cool hue-shifted shadows, centered, full object, simple background, solid white background, no humans, masterpiece"
+    },
+    "_meta": {
+      "title": "Positive Prompt Slot (3/4 Oblique Prop or Enemy)"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["1", 1],
+      "text": "dirty noise, heavy dithering, gritty western retro, neon green, muddy dark colors, painterly, watercolor, oil painting, realistic, 3d render, soft gradient, floor shadow, drop shadow, multiple views, human, girl, character, text, watermark, frame, border, lowres"
     },
     "_meta": {
       "title": "Negative Prompt Lock"
     }
   },
-  "5": {
+  "8": {
     "class_type": "EmptyLatentImage",
     "inputs": {
       "width": 1024,
@@ -49,19 +81,19 @@
       "batch_size": 1
     },
     "_meta": {
-      "title": "Canvas Size Slot"
+      "title": "High-Res Clean Cel Canvas (For PixelOE)"
     }
   },
-  "6": {
+  "9": {
     "class_type": "KSampler",
     "inputs": {
-      "model": ["2", 0],
-      "positive": ["3", 0],
-      "negative": ["4", 0],
-      "latent_image": ["5", 0],
-      "seed": 20260741,
+      "model": ["5", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["8", 0],
+      "seed": 20260801,
       "steps": 26,
-      "cfg": 5.0,
+      "cfg": 5.5,
       "sampler_name": "euler_ancestral",
       "scheduler": "normal",
       "denoise": 1.0
@@ -70,24 +102,24 @@
       "title": "Sampler (Seed Slot)"
     }
   },
-  "7": {
+  "10": {
     "class_type": "VAEDecode",
     "inputs": {
-      "samples": ["6", 0],
+      "samples": ["9", 0],
       "vae": ["1", 2]
     },
     "_meta": {
       "title": "VAE Decode"
     }
   },
-  "8": {
+  "11": {
     "class_type": "SaveImage",
     "inputs": {
-      "images": ["7", 0],
-      "filename_prefix": "tws_pixel_design_v2"
+      "images": ["10", 0],
+      "filename_prefix": "tws_v3_design"
     },
     "_meta": {
-      "title": "Output Image"
+      "title": "Output Clean Cel Render (Feed to PixelOE)"
     }
   }
 }

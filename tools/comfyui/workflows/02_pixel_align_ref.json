@@ -9,106 +9,117 @@
     }
   },
   "2": {
-    "class_type": "LoraLoader",
+    "class_type": "IPAdapterModelLoader",
     "inputs": {
-      "model": ["1", 0],
-      "clip": ["1", 1],
-      "lora_name": "pixel-art-xl.safetensors",
-      "strength_model": 0.72,
-      "strength_clip": 0.72
+      "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
     },
     "_meta": {
-      "title": "Style Lock LoRA (Pixel Art XL)"
+      "title": "IP-Adapter Plus SDXL"
     }
   },
   "3": {
-    "class_type": "LoadImage",
+    "class_type": "CLIPVisionLoader",
     "inputs": {
-      "image": "youmu_ref_magenta.png"
+      "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
     },
     "_meta": {
-      "title": "Reference Image Slot (Portrait or Direction Pose Frame)"
+      "title": "CLIP Vision ViT-H"
     }
   },
   "4": {
-    "class_type": "ImageScale",
+    "class_type": "LoadImage",
     "inputs": {
-      "image": ["3", 0],
-      "upscale_method": "nearest-exact",
-      "width": 1024,
-      "height": 1024,
-      "crop": "disabled"
+      "image": "youmu_style_ref.png"
     },
     "_meta": {
-      "title": "Normalize Ref Canvas"
+      "title": "Character + Style Anchor Portrait"
     }
   },
   "5": {
-    "class_type": "VAEEncode",
+    "class_type": "IPAdapterAdvanced",
     "inputs": {
-      "pixels": ["4", 0],
-      "vae": ["1", 2]
+      "model": ["1", 0],
+      "ipadapter": ["2", 0],
+      "image": ["4", 0],
+      "weight": 0.78,
+      "weight_type": "style transfer",
+      "combine_embeds": "concat",
+      "start_at": 0.0,
+      "end_at": 0.92,
+      "embeds_scaling": "V only",
+      "clip_vision": ["3", 0]
     },
     "_meta": {
-      "title": "Encode Reference Structure"
+      "title": "Lock Character Costume & Portrait Art Style"
     }
   },
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": ["2", 1],
-      "text": "pixel art, high-res 32-bit RPG action game sprite, 3/4 top-down oblique view, slight high angle, slightly from above, facing front-right, three-quarter front view, 3.5 heads tall graceful wuxia proportions, solo, konpaku youmu, silver bob hair, black hair ribbon, teal eyes, short cross-collar jade-green martial tunic, dark charcoal shoulder trim, gold piping, white sleeves with jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, jade-laced martial boots, holding katana roukanken, floating white phantom myon, full body centered, simple background, solid magenta background, crisp 1px dark outline, no shadow, masterpiece"
+      "clip": ["1", 1],
+      "text": "clean japanese anime RPG action game sprite, flat cel shading, crisp dark warm-brown lineart, 2-tone clean color clusters, cool hue-shifted shadows, bright clear colors, 3/4 top-down oblique view, slight high angle, facing front-right, three-quarter front view, dynamic combat ready stance, 3.5 heads tall graceful wuxia proportions, solo, konpaku youmu, silver bob hair, black hair ribbon, teal eyes, short cross-collar jade-green martial tunic with antique gold trim and tiny white ghost emblem, dark charcoal shoulder trim, white sleeves with dark jade bracers, wide dark obi belt with carved white-jade buckle and pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, white-wrapped jade-laced martial boots, holding long katana roukanken, floating cute white phantom myon, full body centered, simple background, solid flat magenta background, no floor shadow, masterpiece"
     },
     "_meta": {
-      "title": "Positive Prompt Slot (Direction + Faction Lock)"
+      "title": "Positive Prompt Slot (Direction + Action Pose)"
     }
   },
   "7": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": ["2", 1],
-      "text": "chibi, super deformed, 2 heads tall, pure bird's eye, worm's eye, smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, 3d render, floor shadow, drop shadow, text, watermark, frame, border, multiple views, complex background, cropped feet, lowres"
+      "clip": ["1", 1],
+      "text": "chibi, 2 heads tall, super deformed, dirty noise, heavy dithering, gritty western retro, painterly, watercolor, blurry, soft gradient, 3d render, floor shadow, drop shadow, multiple views, complex background, cropped feet, text, watermark, frame, lowres"
     },
     "_meta": {
       "title": "Negative Prompt Lock"
     }
   },
   "8": {
-    "class_type": "KSampler",
+    "class_type": "EmptyLatentImage",
     "inputs": {
-      "model": ["2", 0],
-      "positive": ["6", 0],
-      "negative": ["7", 0],
-      "latent_image": ["5", 0],
-      "seed": 20260742,
-      "steps": 26,
-      "cfg": 5.0,
-      "sampler_name": "euler_ancestral",
-      "scheduler": "normal",
-      "denoise": 0.55
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
     },
     "_meta": {
-      "title": "Aligned Sampler (Seed & Denoise Slot)"
+      "title": "High-Res Clean Cel Canvas (For PixelOE)"
     }
   },
   "9": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["5", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["8", 0],
+      "seed": 20260802,
+      "steps": 26,
+      "cfg": 5.5,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Sampler (Seed Slot)"
+    }
+  },
+  "10": {
     "class_type": "VAEDecode",
     "inputs": {
-      "samples": ["8", 0],
+      "samples": ["9", 0],
       "vae": ["1", 2]
     },
     "_meta": {
       "title": "VAE Decode"
     }
   },
-  "10": {
+  "11": {
     "class_type": "SaveImage",
     "inputs": {
-      "images": ["9", 0],
-      "filename_prefix": "tws_pixel_aligned_v2"
+      "images": ["10", 0],
+      "filename_prefix": "tws_v3_hero_dir"
     },
     "_meta": {
-      "title": "Output Image"
+      "title": "Output Hero Direction Sprite (Feed to PixelOE)"
     }
   }
 }

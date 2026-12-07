@@ -1,54 +1,44 @@
-# 全像素美术管线规范（All-Pixel v2：128px · 3/4 斜俯视 · 八方向）
+# 全像素美术管线规范（All-Pixel v3：立绘风格锁 · IP-Adapter + PixelOE + SelOut）
 
-本管线基于本机 ComfyUI（`http://127.0.0.1:8188`，RTX 4070 Ti）+ `comfy-mcp` 构建，**全部本地免费出图**，目标是把选人立绘、局内 8 方向战斗精灵、敌人、古碑物件与暗夜庭院地砖锁定在同一套 **3/4 斜俯视像素语法**下。
+本管线基于本机 ComfyUI（`http://127.0.0.1:8188`，RTX 4070 Ti）+ `comfy-mcp` 构建，**全部本地免费出图**。核心原则是严格遵循经典日系像素画法则（**干净色块聚类 Clean Clusters + 冷暖色相偏移 Hue Shifting + 选择性描边 SelOut + 零混合像素 No Mixels**），让局内 8 方向精灵、敌人、古碑与庭院地砖和我们的选人立绘 [youmu_select.png](file:///z:/games/touhou-wuxia-survivor/assets/portraits/youmu_select.png) / [reimu_select.png](file:///z:/games/touhou-wuxia-survivor/assets/portraits/reimu_select.png) 保持**同一画师级风格统一**。
 
-## 1. 核心透视与尺度锁（v2 规范）
+## 1. 为什么放弃 `pixel-art-xl` 改用「IP-Adapter 赛璐璐 + PixelOE」？
 
-所有参数单一真相源位于 [style_bible.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/style_bible.json)：
+1. `pixel-art-xl` 偏向欧美复古粗颗粒抖动风，天生带脏噪点和重黑框，与我们清透干净的 32-bit 日系赛璐璐像素立绘风格冲突；
+2. 普通 `BOX` 平均缩图会把五官与衣领 1px 细线糊脏；
+3. **v3 双段法**：
+   - **生图端**：`animagine-xl-4.0-opt` + **`ComfyUI_IPAdapter_plus`（`ip-adapter-plus_sdxl_vit-h` + `CLIP-ViT-H-14`）**，直接喂选人立绘（`style_anchor_portraits.png` / `youmu_style_ref.png` / `reimu_style_ref.png`）做 `style transfer`，源头锁死 2–3 阶清透扁平赛璐璐、冷紫蓝阴影色相和暖棕线稿；
+   - **像素化端**：使用 **KohakuBlueleaf PixelOE 1.0.0（`k-centroid` 中心色块下采样）** 精确保护眼睛/衣纹细线，再做 **前景 OpenCV k-means 零抖动色板量化 + 孤立 1px 噪点清除（Clean Clusters）+ 材质自适应选择性描边（SelOut）**。
 
-- **镜头视角**：正交 **3/4 斜俯视（约 35° 俯角，无透视消失点）**
-  - **角色 / 敌人**：3.5–4 头身修长武侠比例（方案 B），微俯 3/4 视角，脚底统一由程序叠加 `#0A0D14` 椭圆接地影（严禁 AI 自己画影子）。
-  - **八方向规则（5 基准 + 3 镜像）**：仅绘制 **5 个基准朝向** `[S, SE, E, NE, N]`，运行时由 Godot 自动水平镜像得到 `[SW, W, NW]`，兼顾 8 方向手感与资产体量。
-  - **地砖**：横宽竖略扁的 **4:3 斜俯石板**（每块 `128×128` 铺 3×4 宽古院石板，南侧带微暗厚边，低对比暗靛蓝 `#101820 ~ #2A3B48`）。
-  - **高大场景物件（古碑 / 鸟居 / 石灯）**：严格正交 3/4，**同时可见顶面厚度（20–30%）+ 正面立面（70–80%）**。
-- **原生分辨率（相对 v1 全面翻倍，1280×720 视口下 1:1 原生显示）**：
-  - 地面无缝地砖：`128×128`
-  - 角色 / 常规敌人：`128×128`（`baseline_pad_bottom = 8`，`1px #1E161A` 描边，36 色量化）
-  - 精英 / Boss / 古碑：`192×192`（`baseline_pad_bottom = 10`，`1px #1E161A` 描边，40 色量化）
-  - 技能 / 掉落图标：`64×64`
+## 2. 透视、尺度与八方向契约（v3）
 
-## 2. 本地模型栈与采样甜点
+单一真相源位于 [style_bible.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/style_bible.json)：
 
-- 底模：`animagine-xl-4.0-opt.safetensors`（通过 `extra_model_paths.yaml` 挂载共享目录）
-- 像素 LoRA：`pixel-art-xl.safetensors`（角色/物件 `0.72`，大物件 `0.62–0.72`，地砖 `0.68`）
-- 采样器：`euler_ancestral` / `normal` / `steps = 24–28` / **`cfg = 5.0`**（实测 5.0 色彩最稳，不烧色）
+- **镜头视角**：正交 **3/4 斜俯视（约 35°，无消失点）**
+  - **角色 / 敌人**：3.5–4 头身修长武侠比例（方案 B），原生 `128×128`（1280×720 视口 1:1 像素显示），脚底由程序统一叠 `#0A0D14` 椭圆接地影；
+  - **八方向规则**：仅绘制 **5 个基准朝向** `[S, SE, E, NE, N]`，运行时由 Godot 自动水平镜像 `[SW, W, NW]`；
+  - **地面无缝地砖**：`128×128`，4:3 宽古院石板（每砖 `3×4` 块大方石），暗靛蓝低对比 `#101820 ~ #2A3B48`；
+  - **高大物件（古碑 / 精英 / Boss）**：`192×192`，正交 3/4 同时露顶面 + 正面立面；
+  - **图标 / 掉落**：`64×64`。
 
-## 3. 四条专用 ComfyUI 工作流
+## 3. 四条 v3 ComfyUI 工作流
 
-| 工作流 | 用途 | 关键参数 |
+| 工作流 | 用途 | IP-Adapter 权重与模式 |
 | --- | --- | --- |
-| [01_pixel_design.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/01_pixel_design.json) | 新敌人 / 古碑 / 3/4 场景物件单图设计 | 纯蓝/纯品红抠图底，`1024×1024`，`denoise 1.0` |
-| [02_pixel_align_ref.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/02_pixel_align_ref.json) | 喂入新立绘或动作/朝向参考图做对齐重绘 | `LoadImage` + `denoise 0.45–0.58`，锁门派服设与 3.5–4 头身 |
-| [03_pixel_tile_bg.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/03_pixel_tile_bg.json) | 4:3 斜俯暗夜庭院青石地砖（结构引导 `img2img`） | 先跑 `seed-tile` 生成斜俯石板底图，`denoise 0.54` |
-| [04_pixel_5dir_sheet.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/04_pixel_5dir_sheet.json) | 单次出图锁定同一角色的多朝向三视图/转面表 | `1344×768` 宽画幅，保证正/侧/背发饰、衣摆、比例一致 |
+| [01_pixel_design.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/01_pixel_design.json) | 3/4 斜俯场景物件 / 敌人设计 | `style_anchor_portraits.png`，`0.28`，`style transfer precise` |
+| [02_pixel_align_ref.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/02_pixel_align_ref.json) | 角色单朝向/动作图（吃立绘锁服设+画风） | `youmu_style_ref.png` / `reimu_style_ref.png`，`0.78`，`style transfer` |
+| [03_pixel_tile_bg.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/03_pixel_tile_bg.json) | 4:3 宽石板暗夜庭院地砖（结构引导 `img2img`） | `style_anchor_portraits.png`，`0.25`，`style transfer precise` + `tile_seed_oblique.png` |
+| [04_pixel_5dir_sheet.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/04_pixel_5dir_sheet.json) | 单次出图锁定同一角色的多朝向全身转面表 | 角色立绘锚点，`0.80`，`style transfer`，`1344×768` |
 
-## 4. 确定性后处理与同框验收（`align_and_pack.py`）
-
-使用 [align_and_pack.py](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/align_and_pack.py)：
+## 4. PixelOE + SelOut 后处理与同框验收（`align_and_pack.py`）
 
 ```powershell
-# 1) 生成 4:3 斜俯古院石板结构底图（上传给 03_pixel_tile_bg.json）
-python tools/comfyui/align_and_pack.py seed-tile --dst artifacts/_comfy_test/tile_seed_oblique.png
+# 精灵：高分抠图 -> PixelOE k-centroid 像素化 -> 零抖动色板量化 -> 孤立噪点清除 -> SelOut 选择性描边
+python tools/comfyui/align_and_pack.py sprite --src <raw.png> --dst <unit_128.png> --native 128 --colors 28
 
-# 2) 地砖无缝环绕拼接 + 暗靛蓝明度压制（输出 128x128）
-python tools/comfyui/align_and_pack.py tile --src <raw.png> --dst <tile_128.png> --native 128 --scale 1
+# 地砖：PixelOE 下采样 -> 4 边无缝拼接 -> 暗靛蓝压制 + 噪点清除
+python tools/comfyui/align_and_pack.py tile --src <raw.png> --dst <tile_128.png> --native 128
 
-# 3) 精灵抠图 + 真像素网格对齐 + 1px #1E161A 描边 + 统一脚底基线
-python tools/comfyui/align_and_pack.py sprite --src <raw.png> --dst <unit_128.png> --native 128 --scale 1
-
-# 4) 5 基准朝向打包 + 8 方向罗盘预览
-python tools/comfyui/align_and_pack.py pack-8dir --S s.png --SE se.png --E e.png --NE ne.png --N n.png --out-strip unit_5dir.png --out-preview unit_8dir_preview.png
-
-# 5) 合成同框验收板（地砖 + 接地椭圆影 + 角色/敌人/古碑 + 测试弹幕）
-python tools/comfyui/align_and_pack.py board --tile <tile_128.png> --out <board.png> --item "Youmu=<youmu.png>" --item "Stele=<stele.png>"
+# 同框验收板（左侧直贴选人立绘作为 Style Anchor 对比）
+python tools/comfyui/align_and_pack.py board --tile <tile_128.png> --anchor assets/portraits/youmu_select.png --out <board_v3.png> --item "Youmu S=<youmu_S.png>"
 ```
