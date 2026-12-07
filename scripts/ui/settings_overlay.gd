@@ -559,48 +559,105 @@ func _build_kbm_tab() -> void:
 
 func _build_gamepad_tab() -> void:
 	var pads := Input.get_connected_joypads()
-	var pad_state := Label.new()
-	pad_state.text = "已连接手柄：%s" % (Input.get_joy_name(pads[0]) if not pads.is_empty() else "未检测到手柄（接入后即插即用）")
-	pad_state.add_theme_color_override("font_color", InkTheme.JADE if not pads.is_empty() else InkTheme.MUTED)
-	_content_box.add_child(pad_state)
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 12)
+	_content_box.add_child(top_row)
 
-	_add_slider_row("左摇杆死区", Settings.gamepad_deadzone, 0.10, 0.45, 0.02, func(v: float) -> void:
-		Settings.set_gamepad_deadzone(v)
-	)
-	_add_toggle_row("手柄震动反馈", Settings.gamepad_vibration, func(on: bool) -> void:
+	var vib_lbl := Label.new()
+	vib_lbl.text = "手柄震动反馈"
+	vib_lbl.custom_minimum_size = Vector2(148, 0)
+	vib_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
+	top_row.add_child(vib_lbl)
+
+	var vib_btn := Button.new()
+	vib_btn.toggle_mode = true
+	vib_btn.button_pressed = Settings.gamepad_vibration
+	vib_btn.text = "开启" if Settings.gamepad_vibration else "关闭"
+	InkTheme.style_button(vib_btn, false, Settings.gamepad_vibration)
+	vib_btn.toggled.connect(func(on: bool) -> void:
+		vib_btn.text = "开启" if on else "关闭"
+		InkTheme.style_button(vib_btn, false, on)
 		Settings.gamepad_vibration = on
 		Settings.save_profile()
 		if on:
 			Settings.trigger_rumble(0.3, 0.15, 0.12)
 	)
+	top_row.add_child(vib_btn)
+
+	var pad_spacer := Control.new()
+	pad_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(pad_spacer)
+
+	var pad_state := Label.new()
+	pad_state.text = "已连接：%s" % (Input.get_joy_name(pads[0]) if not pads.is_empty() else "未检测到手柄")
+	pad_state.add_theme_color_override("font_color", InkTheme.JADE if not pads.is_empty() else InkTheme.MUTED)
+	top_row.add_child(pad_state)
+
+	var dz_row := HBoxContainer.new()
+	dz_row.add_theme_constant_override("separation", 10)
+	_content_box.add_child(dz_row)
+
+	var dz_lbl := Label.new()
+	dz_lbl.text = "左摇杆死区"
+	dz_lbl.custom_minimum_size = Vector2(148, 0)
+	dz_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
+	dz_row.add_child(dz_lbl)
+
+	var dz_slider := HSlider.new()
+	dz_slider.min_value = 0.10
+	dz_slider.max_value = 0.45
+	dz_slider.step = 0.02
+	dz_slider.value = Settings.gamepad_deadzone
+	dz_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dz_row.add_child(dz_slider)
+
+	var dz_val := Label.new()
+	dz_val.custom_minimum_size = Vector2(56, 0)
+	dz_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dz_val.text = "%d%%" % int(round(Settings.gamepad_deadzone * 100.0))
+	dz_val.add_theme_color_override("font_color", InkTheme.JADE)
+	dz_row.add_child(dz_val)
+
+	dz_slider.value_changed.connect(func(v: float) -> void:
+		dz_val.text = "%d%%" % int(round(v * 100.0))
+		Settings.set_gamepad_deadzone(v)
+	)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 7)
+	_content_box.add_child(grid)
 
 	for def in ControlsCatalog.ACTIONS:
 		var aid: String = def["id"]
 		if aid == ControlsCatalog.ACTION_FULLSCREEN:
 			continue
 		var entry: Variant = Settings.gamepad_bindings.get(aid, null)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		_content_box.add_child(row)
+		var cell := HBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 8)
+		grid.add_child(cell)
 
 		var lbl := Label.new()
 		lbl.text = def["label"]
-		lbl.custom_minimum_size = Vector2(220, 0)
+		lbl.custom_minimum_size = Vector2(148, 0)
 		lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-		row.add_child(lbl)
+		cell.add_child(lbl)
 
 		var is_cap := (_capture_kind == "gamepad" and _capture_action == aid)
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.text = "请按手柄按键或扳机..." if is_cap else ControlsCatalog.entry_text(entry, "无")
+		btn.text = "请按手柄键..." if is_cap else ControlsCatalog.entry_text(entry, "无")
 		InkTheme.style_button(btn, is_cap)
 		btn.pressed.connect(func() -> void:
 			_begin_capture("gamepad", aid, 0)
 		)
-		row.add_child(btn)
+		cell.add_child(btn)
 
 		var reset_btn := Button.new()
-		reset_btn.custom_minimum_size = Vector2(44, 0)
+		reset_btn.custom_minimum_size = Vector2(40, 0)
 		reset_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if _reset_icon != null:
 			reset_btn.icon = _reset_icon
@@ -614,7 +671,7 @@ func _build_gamepad_tab() -> void:
 			_status_label.text = err if err != "" else "「%s」手柄按键已恢复默认。" % def["label"]
 			_rebuild_tab()
 		)
-		row.add_child(reset_btn)
+		cell.add_child(reset_btn)
 
 	_add_reset_row("恢复默认手柄映射", func() -> void:
 		Settings.reset_gamepad_defaults()
