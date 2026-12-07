@@ -48,9 +48,23 @@ func _process(_delta: float) -> void:
 
 
 func _build_ui() -> void:
-	# 1. Animated ink-wash backdrop (sky, moon, mist, mountains, torii, bamboo, leaves, fireflies)
+	# 1. Animated ink-wash backdrop (auto-swaps to assets/title/title_bg.png when provided)
 	_backdrop = InkTitleBackdrop.new()
 	add_child(_backdrop)
+
+	# 1b. Optional foreground key-art character illustration slot on the right half
+	var hero_art_path := "res://assets/title/title_hero.png"
+	if ResourceLoader.exists(hero_art_path):
+		var hero_rect := TextureRect.new()
+		hero_rect.anchor_left = 0.42
+		hero_rect.anchor_right = 1.0
+		hero_rect.anchor_top = 0.04
+		hero_rect.anchor_bottom = 1.0
+		hero_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hero_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hero_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hero_rect.texture = load(hero_art_path) as Texture2D
+		add_child(hero_rect)
 
 	# 2. Safe-margined foreground layout (asymmetric left menu, right open for moon & torii)
 	var outer := MarginContainer.new()
@@ -76,40 +90,49 @@ func _build_ui() -> void:
 	menu_column.add_theme_constant_override("separation", 24)
 	frame_vbox.add_child(menu_column)
 
-	# Title + Vermilion Seal lockup
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 16)
-	title_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	menu_column.add_child(title_row)
+	# Title lockup: auto-loads assets/title/title_logo.png when provided; falls back to ink typography + seal
+	var logo_path := "res://assets/title/title_logo.png"
+	if ResourceLoader.exists(logo_path):
+		var logo_rect := TextureRect.new()
+		logo_rect.custom_minimum_size = Vector2(360, 120)
+		logo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo_rect.texture = load(logo_path) as Texture2D
+		menu_column.add_child(logo_rect)
+	else:
+		var title_row := HBoxContainer.new()
+		title_row.add_theme_constant_override("separation", 16)
+		title_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+		menu_column.add_child(title_row)
 
-	var title_lbl := Label.new()
-	title_lbl.text = "幻想武林"
-	title_lbl.add_theme_font_size_override("font_size", 56)
-	title_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-	title_lbl.add_theme_color_override("font_shadow_color", Color(0.01, 0.02, 0.03, 0.85))
-	title_lbl.add_theme_constant_override("shadow_offset_x", 2)
-	title_lbl.add_theme_constant_override("shadow_offset_y", 3)
-	title_row.add_child(title_lbl)
+		var title_lbl := Label.new()
+		title_lbl.text = "幻想武林"
+		title_lbl.add_theme_font_size_override("font_size", 56)
+		title_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
+		title_lbl.add_theme_color_override("font_shadow_color", Color(0.01, 0.02, 0.03, 0.85))
+		title_lbl.add_theme_constant_override("shadow_offset_x", 2)
+		title_lbl.add_theme_constant_override("shadow_offset_y", 3)
+		title_row.add_child(title_lbl)
 
-	var seal := PanelContainer.new()
-	seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var seal_style := StyleBoxFlat.new()
-	seal_style.bg_color = Color(0.68, 0.17, 0.16, 0.94)
-	seal_style.border_color = Color(0.92, 0.84, 0.72, 0.72)
-	seal_style.set_border_width_all(1)
-	seal_style.set_corner_radius_all(3)
-	seal_style.content_margin_left = 10
-	seal_style.content_margin_right = 10
-	seal_style.content_margin_top = 6
-	seal_style.content_margin_bottom = 6
-	seal.add_theme_stylebox_override("panel", seal_style)
-	title_row.add_child(seal)
+		var seal := PanelContainer.new()
+		seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var seal_style := StyleBoxFlat.new()
+		seal_style.bg_color = Color(0.68, 0.17, 0.16, 0.94)
+		seal_style.border_color = Color(0.92, 0.84, 0.72, 0.72)
+		seal_style.set_border_width_all(1)
+		seal_style.set_corner_radius_all(3)
+		seal_style.content_margin_left = 10
+		seal_style.content_margin_right = 10
+		seal_style.content_margin_top = 6
+		seal_style.content_margin_bottom = 6
+		seal.add_theme_stylebox_override("panel", seal_style)
+		title_row.add_child(seal)
 
-	var seal_lbl := Label.new()
-	seal_lbl.text = "残卷异闻"
-	seal_lbl.add_theme_font_size_override("font_size", 18)
-	seal_lbl.add_theme_color_override("font_color", Color(0.96, 0.93, 0.88, 1.0))
-	seal.add_child(seal_lbl)
+		var seal_lbl := Label.new()
+		seal_lbl.text = "残卷异闻"
+		seal_lbl.add_theme_font_size_override("font_size", 18)
+		seal_lbl.add_theme_color_override("font_color", Color(0.96, 0.93, 0.88, 1.0))
+		seal.add_child(seal_lbl)
 
 	# Subtle brush divider
 	var rule := ColorRect.new()

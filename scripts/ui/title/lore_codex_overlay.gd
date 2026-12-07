@@ -188,9 +188,24 @@ func _populate_cards(items: Variant, title_key: String, body_key: String, hint_k
 		card.add_theme_stylebox_override("panel", InkTheme.make_panel(InkTheme.CARD_INK, InkTheme.BORDER_MUTED, 6, 18, 14))
 		_list_box.add_child(card)
 
+		var ch := HBoxContainer.new()
+		ch.add_theme_constant_override("separation", 16)
+		card.add_child(ch)
+
+		# Optional illustration slot (auto-renders when fragments.json provides an existing image path)
+		var ill_path := str(raw.get("illustration", "")).strip_edges()
+		if ill_path != "" and ResourceLoader.exists(ill_path):
+			var ill := TextureRect.new()
+			ill.custom_minimum_size = Vector2(96, 96)
+			ill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ill.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			ill.texture = load(ill_path) as Texture2D
+			ch.add_child(ill)
+
 		var cv := VBoxContainer.new()
+		cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cv.add_theme_constant_override("separation", 8)
-		card.add_child(cv)
+		ch.add_child(cv)
 
 		var h := Label.new()
 		h.text = str(raw.get(title_key, ""))

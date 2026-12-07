@@ -6,7 +6,10 @@ extends Control
 ## gently swaying bamboo silhouettes + drifting leaves & warm fireflies.
 
 const SHADER_PATH := "res://shaders/ink_mist_bg.gdshader"
+const BG_ART_PATH := "res://assets/title/title_bg.png"
 
+var _bg_texture_rect: TextureRect
+var _using_art_bg: bool = false
 var _shader_rect: ColorRect
 var _shader_mat: ShaderMaterial
 var _elapsed: float = 0.0
@@ -24,17 +27,28 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rng.seed = 20260727
 
-	_shader_rect = ColorRect.new()
-	_shader_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shader_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shader_rect.show_behind_parent = true
-	if ResourceLoader.exists(SHADER_PATH):
-		_shader_mat = ShaderMaterial.new()
-		_shader_mat.shader = load(SHADER_PATH) as Shader
-		_shader_rect.material = _shader_mat
+	if ResourceLoader.exists(BG_ART_PATH):
+		_using_art_bg = true
+		_bg_texture_rect = TextureRect.new()
+		_bg_texture_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_bg_texture_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bg_texture_rect.show_behind_parent = true
+		_bg_texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_bg_texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_bg_texture_rect.texture = load(BG_ART_PATH) as Texture2D
+		add_child(_bg_texture_rect)
 	else:
-		_shader_rect.color = Color(0.05, 0.07, 0.09, 1.0)
-	add_child(_shader_rect)
+		_shader_rect = ColorRect.new()
+		_shader_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_shader_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_shader_rect.show_behind_parent = true
+		if ResourceLoader.exists(SHADER_PATH):
+			_shader_mat = ShaderMaterial.new()
+			_shader_mat.shader = load(SHADER_PATH) as Shader
+			_shader_rect.material = _shader_mat
+		else:
+			_shader_rect.color = Color(0.05, 0.07, 0.09, 1.0)
+		add_child(_shader_rect)
 
 	_init_elements()
 
@@ -107,21 +121,19 @@ func _draw() -> void:
 	if vp.x <= 0.0 or vp.y <= 0.0:
 		return
 
-	# Layer 1: Distant ink mountain range (soft mist handled smoothly by Shader FBM)
-	_draw_mountain_ridge(vp, 0.66, 0.12, 2.2, 0.5, Color(0.056, 0.088, 0.108, 0.78))
-	_draw_mountain_ridge(vp, 0.76, 0.085, 3.4, 1.8, Color(0.032, 0.050, 0.066, 0.90))
+	# Procedural landscape acts as style/composition reference until assets/title/title_bg.png is supplied.
+	if not _using_art_bg:
+		_draw_mountain_ridge(vp, 0.66, 0.12, 2.2, 0.5, Color(0.056, 0.088, 0.108, 0.78))
+		_draw_mountain_ridge(vp, 0.76, 0.085, 3.4, 1.8, Color(0.032, 0.050, 0.066, 0.90))
+		_draw_torii_silhouette(Vector2(vp.x * 0.74, vp.y * 0.72), vp.y * 0.17)
+		_draw_mountain_ridge(vp, 0.87, 0.045, 4.9, 3.1, Color(0.020, 0.030, 0.042, 0.96))
+		for stalk in _bamboo_stalks:
+			_draw_bamboo_stalk(vp, stalk)
+	else:
+		# Subtle dark ink gradient on the left edge so menu buttons stay readable over any key art.
+		draw_rect(Rect2(0.0, 0.0, vp.x * 0.38, vp.y), Color(0.03, 0.045, 0.06, 0.36), true)
 
-	# Layer 2: Distant mountain-gate torii silhouette beneath the moon
-	_draw_torii_silhouette(Vector2(vp.x * 0.74, vp.y * 0.72), vp.y * 0.17)
-
-	# Layer 3: Foreground rocky ground wash
-	_draw_mountain_ridge(vp, 0.87, 0.045, 4.9, 3.1, Color(0.020, 0.030, 0.042, 0.96))
-
-	# Layer 4: Swaying bamboo silhouettes at left & right edges
-	for stalk in _bamboo_stalks:
-		_draw_bamboo_stalk(vp, stalk)
-
-	# Layer 5: Drifting ink bamboo leaves
+	# Ambient leaves & fireflies stay active over both reference backdrop and final key art.
 	for leaf in _leaves:
 		var pos := Vector2(leaf["x"] * vp.x, leaf["y"] * vp.y)
 		var ang := sin(leaf["phase"]) * 0.6 + 0.55

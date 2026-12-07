@@ -13,6 +13,7 @@ const ROSTER: Array[Dictionary] = [
 		"name": "魂魄妖梦",
 		"title": "白玉剑宗 · 双剑客",
 		"accent": Color(0.45, 0.76, 0.67, 1.0),
+		"portrait": "res://assets/portraits/youmu_portrait.png",
 		"style": "近中程劈弹 / 疾风居合",
 		"skills": "楼观斩（劈弹生剑意） · 白楼居合 · 半灵协同",
 		"rival": "关底名宿：博丽灵梦",
@@ -22,6 +23,7 @@ const ROSTER: Array[Dictionary] = [
 		"name": "博丽灵梦",
 		"title": "博丽古观 · 守山巫女",
 		"accent": Color(0.81, 0.25, 0.22, 1.0),
+		"portrait": "res://assets/portraits/reimu_portrait.png",
 		"style": "游斗控场 / 阵法化劲",
 		"skills": "灵札飞渡 · 阴阳双玉（化劲消弹） · 封魔结界",
 		"rival": "关底名宿：魂魄妖梦",
@@ -128,6 +130,9 @@ func _build_shell() -> void:
 		cv.add_theme_constant_override("separation", 10)
 		card_panel.add_child(cv)
 
+		# Portrait / Key-art slot (auto-loads assets/portraits/<id>_portrait.png when present)
+		cv.add_child(_build_portrait_slot(c))
+
 		var name_lbl := Label.new()
 		name_lbl.text = "%s  ·  %s" % [c["name"], c["title"]]
 		name_lbl.add_theme_font_size_override("font_size", 20)
@@ -180,6 +185,47 @@ func _build_shell() -> void:
 		start_requested.emit(ROSTER[_selected_idx]["id"])
 	)
 	footer.add_child(_start_btn)
+
+
+func _build_portrait_slot(c: Dictionary) -> Control:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(0, 210)
+	var accent: Color = c["accent"]
+	frame.add_theme_stylebox_override("panel", InkTheme.make_panel(Color(0.065, 0.084, 0.110, 0.95), Color(accent, 0.45), 5, 0, 0))
+
+	var path: String = c["portrait"]
+	if ResourceLoader.exists(path):
+		var tex := TextureRect.new()
+		tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tex.texture = load(path) as Texture2D
+		frame.add_child(tex)
+		return frame
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.add_child(center)
+
+	var ph_box := VBoxContainer.new()
+	ph_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	ph_box.add_theme_constant_override("separation", 6)
+	center.add_child(ph_box)
+
+	var tag := Label.new()
+	tag.text = "[ %s · 立绘占位 ]" % c["name"]
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_font_size_override("font_size", 16)
+	tag.add_theme_color_override("font_color", Color(accent, 0.9))
+	ph_box.add_child(tag)
+
+	var spec := Label.new()
+	spec.text = "%s\n建议尺寸 640×420 或 512×640 PNG" % path.replace("res://", "")
+	spec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	spec.add_theme_font_size_override("font_size", 12)
+	spec.add_theme_color_override("font_color", InkTheme.MUTED)
+	ph_box.add_child(spec)
+	return frame
 
 
 func _refresh_selection() -> void:
