@@ -16,7 +16,7 @@ func _init() -> void:
 	_test_controls_catalog()
 	_test_settings_persistence_and_rollback()
 	if _failures.is_empty():
-		print("ALL_TESTS_PASSED (14 assertions)")
+		print("ALL_TESTS_PASSED (16 assertions)")
 		quit(0)
 	else:
 		print("TESTS_FAILED: %d" % _failures.size())
@@ -53,6 +53,12 @@ func _test_controls_catalog() -> void:
 	_assert(clear_sec_err == "" and kbm[ControlsCatalog.ACTION_UP][1] == null, "Secondary can be cleared to null")
 	var promote_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_DOWN, 0, null)
 	_assert(promote_err == "" and kbm[ControlsCatalog.ACTION_DOWN][0] != null and kbm[ControlsCatalog.ACTION_DOWN][1] == null, "Clearing primary promotes secondary into primary")
+
+	# 5b. Row reset restores default primary and clears secondary
+	var rebind_q := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_UP, 0, {"type": "key", "code": KEY_Q})
+	_assert(rebind_q == "", "Rebind move_up primary to Q")
+	var reset_err := ControlsCatalog.reset_kbm_action_primary_only(kbm, ControlsCatalog.ACTION_UP)
+	_assert(reset_err == "" and kbm[ControlsCatalog.ACTION_UP][0]["code"] == KEY_W and kbm[ControlsCatalog.ACTION_UP][1] == null, "Row reset restores default primary W and clears secondary")
 
 	# 6. Gamepad rebind + conflict rejection
 	var pad_dup := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_SPELL, {"type": "joy_btn", "button": JOY_BUTTON_A})

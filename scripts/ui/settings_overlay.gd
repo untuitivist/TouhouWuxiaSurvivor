@@ -8,6 +8,9 @@ extends Control
 signal closed
 
 const TABS: Array[String] = ["声音", "画面", "键鼠", "手柄", "触控"]
+const RESET_ICON_PATH := "res://assets/icons/reset_arrow.svg"
+
+var _reset_icon: Texture2D
 
 var _active_tab: int = 0
 var _tab_buttons: Array[Button] = []
@@ -33,6 +36,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	if ResourceLoader.exists(RESET_ICON_PATH):
+		_reset_icon = load(RESET_ICON_PATH) as Texture2D
 	_build_shell()
 	Settings.video_confirm_updated.connect(_on_video_confirm_updated)
 	Settings.settings_changed.connect(_on_settings_changed)
@@ -316,6 +321,10 @@ func _build_kbm_tab() -> void:
 		hc.add_theme_color_override("font_color", InkTheme.MUTED)
 		header.add_child(hc)
 
+	var h_reset := Control.new()
+	h_reset.custom_minimum_size = Vector2(44, 0)
+	header.add_child(h_reset)
+
 	for def in ControlsCatalog.ACTIONS:
 		var aid: String = def["id"]
 		var pair: Array = Settings.kbm_bindings.get(aid, [null, null])
@@ -339,6 +348,23 @@ func _build_kbm_tab() -> void:
 				_begin_capture("kbm", aid, slot)
 			)
 			row.add_child(btn)
+
+		var reset_btn := Button.new()
+		reset_btn.custom_minimum_size = Vector2(44, 0)
+		reset_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if _reset_icon != null:
+			reset_btn.icon = _reset_icon
+		else:
+			reset_btn.text = "↺"
+		reset_btn.tooltip_text = "主键恢复默认并清空副键"
+		InkTheme.style_button(reset_btn)
+		reset_btn.pressed.connect(func() -> void:
+			_cancel_capture()
+			var err := Settings.reset_kbm_action(aid)
+			_status_label.text = err if err != "" else "「%s」主键已恢复默认并清空副键。" % def["label"]
+			_rebuild_tab()
+		)
+		row.add_child(reset_btn)
 
 	_add_reset_row("恢复默认键鼠映射", func() -> void:
 		Settings.reset_kbm_defaults()
@@ -431,7 +457,7 @@ func _begin_capture(kind: String, action_id: String, slot: int) -> void:
 	_capture_action = action_id
 	_capture_slot = slot
 	InputRig.is_capturing_binding = true
-	_status_label.text = "正在捕获「%s」：按 Esc 取消，按 Backspace 清空当前槽位。" % ControlsCatalog.action_label(action_id)
+	_status_label.text = "正在捕获「%s」：请按下目标按键，按 Esc 取消。" % ControlsCatalog.action_label(action_id)
 	_rebuild_tab()
 
 
@@ -451,13 +477,6 @@ func _handle_capture_event(event: InputEvent) -> void:
 		if code == KEY_ESCAPE:
 			_cancel_capture()
 			_status_label.text = "已取消按键修改。"
-			_rebuild_tab()
-			get_viewport().set_input_as_handled()
-			return
-		if code == KEY_BACKSPACE:
-			var err := Settings.rebind_kbm(_capture_action, _capture_slot, null) if _capture_kind == "kbm" else Settings.rebind_gamepad(_capture_action, null)
-			_cancel_capture()
-			_status_label.text = err if err != "" else "已清空该槽位。"
 			_rebuild_tab()
 			get_viewport().set_input_as_handled()
 			return

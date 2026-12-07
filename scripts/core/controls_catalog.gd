@@ -278,6 +278,29 @@ static func set_kbm_binding(bindings: Dictionary, action_id: String, slot: int, 
 	return ""
 
 
+static func reset_kbm_action_primary_only(bindings: Dictionary, action_id: String) -> String:
+	if not bindings.has(action_id):
+		return "无效的操作项。"
+	var def_primary: Variant = null
+	for def in ACTIONS:
+		if def["id"] == action_id:
+			def_primary = def["kbm"][0]
+			break
+	if def_primary == null:
+		return "该操作没有默认主键。"
+	var sig := entry_signature(def_primary)
+	for def in ACTIONS:
+		var other_id: String = def["id"]
+		if other_id == action_id:
+			continue
+		var other_pair: Array = bindings[other_id]
+		for other_slot in 2:
+			if entry_signature(other_pair[other_slot]) == sig:
+				return "%s 正被「%s」占用，无法直接恢复默认主键。" % [entry_text(def_primary), def["label"]]
+	bindings[action_id] = [def_primary.duplicate(true), null]
+	return ""
+
+
 static func set_gamepad_binding(pad_bindings: Dictionary, action_id: String, entry: Variant) -> String:
 	if not pad_bindings.has(action_id):
 		return "无效的操作项。"

@@ -271,6 +271,16 @@ func rebind_kbm(action_id: String, slot: int, entry: Variant) -> String:
 	return err
 
 
+func reset_kbm_action(action_id: String) -> String:
+	var err := ControlsCatalog.reset_kbm_action_primary_only(kbm_bindings, action_id)
+	if err == "":
+		ControlsCatalog.apply_to_input_map(kbm_bindings, gamepad_bindings, gamepad_deadzone)
+		save_profile()
+		bindings_changed.emit()
+		settings_changed.emit()
+	return err
+
+
 func rebind_gamepad(action_id: String, entry: Variant) -> String:
 	var err := ControlsCatalog.set_gamepad_binding(gamepad_bindings, action_id, entry)
 	if err == "":
