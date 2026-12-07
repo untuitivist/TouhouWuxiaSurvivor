@@ -250,14 +250,29 @@ func apply_video() -> void:
 		root.mode = Window.MODE_FULLSCREEN
 		return
 	var usable := DisplayServer.screen_get_usable_rect(screen)
-	var target_size := usable.size if window_mode == 1 else Vector2i(
-		mini(resolution.x, usable.size.x),
-		mini(resolution.y, usable.size.y)
+	if window_mode == 1:
+		root.size = usable.size
+		root.position = usable.position
+		root.mode = Window.MODE_MAXIMIZED
+		return
+
+	# Windowed mode: reserve room for OS titlebar & frame so the titlebar is never pushed off-screen.
+	var deco := root.get_size_with_decorations() - root.size
+	var border_w := maxi(deco.x, 16)
+	var titlebar_h := maxi(deco.y, 38)
+	var max_client := Vector2i(
+		maxi(640, usable.size.x - border_w),
+		maxi(360, usable.size.y - titlebar_h)
+	)
+	var target_size := Vector2i(
+		mini(resolution.x, max_client.x),
+		mini(resolution.y, max_client.y)
 	)
 	root.size = target_size
-	root.position = usable.position + (usable.size - target_size) / 2
-	if window_mode == 1:
-		root.mode = Window.MODE_MAXIMIZED
+	var centered := usable.position + (usable.size - target_size) / 2
+	centered.y = maxi(centered.y, usable.position.y + titlebar_h)
+	centered.x = maxi(centered.x, usable.position.x + border_w / 2)
+	root.position = centered
 
 
 func apply_video_with_confirm(new_mode: int, new_res: Vector2i, new_vsync: bool, new_fps: int, new_monitor: int = -1) -> void:
