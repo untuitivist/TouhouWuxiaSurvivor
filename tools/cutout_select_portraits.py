@@ -47,11 +47,11 @@ def extract_foreground(src_path: Path, chroma_tol: float = 42.0, fringe_tol: flo
         if int(stats[lbl, cv2.CC_STAT_AREA]) >= 25:
             clean_fg[labels == lbl] = 1
 
-    # Neutralize any 1px chroma spill on outer boundary pixels
+    # Neutralize any 1px chroma spill on outer boundary pixels (skip warm bright glows like Yin-Yang orb)
     eroded_fg = cv2.erode(clean_fg, kernel3, iterations=1)
     edge = (clean_fg == 1) & (eroded_fg == 0)
-    spill_idx = edge.copy()
-    spill_idx[edge] = dist[edge] < 105.0
+    is_warm_glow = (rgb[:, :, 0] > 165.0) & (rgb[:, :, 0] > rgb[:, :, 2] + 25.0)
+    spill_idx = edge & (dist < 105.0) & (~is_warm_glow)
     if np.any(spill_idx):
         arr[spill_idx, 0] = (arr[spill_idx, 0].astype(np.float32) * 0.45 + 34.0 * 0.55).astype(np.uint8)
         arr[spill_idx, 1] = (arr[spill_idx, 1].astype(np.float32) * 0.45 + 24.0 * 0.55).astype(np.uint8)
@@ -86,7 +86,7 @@ def normalize_and_save(sprites: dict[str, Image.Image], pad_x: int = 24, pad_top
 
 if __name__ == "__main__":
     youmu_fg = extract_foreground(REF_DIR / "youmu_pixel_raw.png")
-    reimu_fg = extract_foreground(REF_DIR / "reimu_pixel_v2_raw.png")
+    reimu_fg = extract_foreground(REF_DIR / "reimu_shrine_raw.png")
     normalize_and_save({
         "youmu_select.png": youmu_fg,
         "reimu_select.png": reimu_fg,
