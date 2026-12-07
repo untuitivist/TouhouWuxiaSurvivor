@@ -6,7 +6,8 @@ Usage:
   python tools/sync_feishu.py push-git    # Append new git commits -> Git 提交与同步日志
   python tools/sync_feishu.py push-lore   # Upsert data/lore/fragments.json -> 魂系碎片叙事表
   python tools/sync_feishu.py pull-lore   # Pull 魂系碎片叙事表 -> data/lore/fragments.json
-  python tools/sync_feishu.py all         # Run push-docs + push-lore + push-git
+  python tools/sync_feishu.py push-codex  # Upsert data/codex/entries.json -> 残卷录图鉴总表
+  python tools/sync_feishu.py all         # Run push-docs + push-lore + push-codex + push-git
 """
 
 from __future__ import annotations
@@ -362,9 +363,94 @@ def pull_lore(cfg: dict) -> None:
     print(f"[OK] Pulled {len(rows)} rows from 飞书 -> data/lore/fragments.json")
 
 
+def _codex_category_and_sub(entry: dict) -> tuple[str, str]:
+    cat = entry.get("category", "")
+    sub = entry.get("subcategory", "")
+    eid = entry.get("id", "")
+    badge = entry.get("badge", "")
+    if cat == "faction":
+        if "散修" in badge or eid.endswith("_solo") and "散修" in entry.get("name", ""):
+            return "势力", "独立散修"
+        if "散妖" in badge or "狂妖" in badge or "散妖" in entry.get("name", ""):
+            return "势力", "独行散妖"
+        return "势力", "门派"
+    if cat == "hero":
+        return "侠客", ("首发自机" if badge == "首发自机" else "江湖传闻")
+    if cat == "martial":
+        sub_map = {"technique": "招式", "inner_art": "心法", "ultimate": "绝学"}
+        return "武学", sub_map.get(sub, "招式")
+    if cat == "enemy":
+        if eid.startswith("boss_"):
+            return "异妖", "守关名宿"
+        if eid == "enemy_lantern_spirit":
+            return "异妖", "寻常妖众"
+        return "异妖", "精英妖精"
+    return "残碑", "战场古碑"
+
+
+def push_codex(cfg: dict) -> None:
+    entries_path = REPO_ROOT / "data" / "codex" / "entries.json"
+    data = json.loads(entries_path.read_text(encoding="utf-8"))
+    entries = data.get("entries", [])
+    faction_names = {
+        e["id"]: e.get("name", "")
+        for e in entries
+        if e.get("category") == "faction"
+    }
+
+    existing = list_all_records(cfg, "codex", ["条目ID"])
+    by_id = {str(r.get("条目ID", "")).strip(): r["record_id"] for r in existing if r.get("条目ID")}
+
+    to_create: list[dict] = []
+    to_update: dict[str, dict] = {}
+    for e in entries:
+        eid = e["id"]
+        major, minor = _codex_category_and_sub(e)
+        fid = e.get("faction_id", "")
+        faction_display = faction_names.get(fid, "") or e.get("owner", "")
+        if e.get("category") == "faction":
+            fid = eid
+            faction_display = e.get("name", "")
+        mechs = e.get("mechanics", [])
+        mech_text = "\n".join(f"· {m}" for m in mechs) if isinstance(mechs, list) else str(mechs)
+        unlock_label = "遇敌/探碑解锁" if e.get("unlock_mode") == "encounter" else "默认可见"
+
+        row = {
+            "条目ID": eid,
+            "大类": [major],
+            "子类": [minor],
+            "名称": e.get("name", ""),
+            "副标题": e.get("subtitle", ""),
+            "所属势力": faction_display,
+            "势力ID": fid,
+            "定位标签": e.get("badge", ""),
+            "触发源": e.get("trigger_label", ""),
+            "解锁方式": [unlock_label],
+            "玩法与考略": mech_text,
+            "表层古武题记": e.get("surface_lore", ""),
+            "未遇传闻": e.get("rumor_hint", ""),
+            "认知裂隙真名": e.get("crack_true_name", ""),
+            "朱砂裂隙批注": e.get("crack_note", ""),
+            "原作出处对照": e.get("source_reference", ""),
+            "美术槽位": e.get("art_slot", ""),
+        }
+        if eid in by_id:
+            to_update[by_id[eid]] = row
+        else:
+            to_create.append(row)
+
+    # Chunk batch writes (<= 50 per batch) for reliability
+    for i in range(0, len(to_create), 50):
+        batch_create(cfg, "codex", to_create[i:i + 50])
+    upd_items = list(to_update.items())
+    for i in range(0, len(upd_items), 50):
+        batch_update(cfg, "codex", dict(upd_items[i:i + 50]))
+    print(f"[OK] Codex synced -> 残卷录图鉴总表: created={len(to_create)}, updated={len(to_update)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync Touhou Wuxia Survivor repo with Feishu Base")
-    parser.add_argument("action", choices=["push-docs", "push-git", "push-lore", "pull-lore", "all"])
+    parser.add_argument("action", choices=["push-docs", "push-git", "push-lore", "pull-lore", "push-codex", "all"])
     args = parser.parse_args()
     cfg = load_config()
     if args.action == "push-docs":
@@ -375,9 +461,12 @@ def main() -> None:
         push_lore(cfg)
     elif args.action == "pull-lore":
         pull_lore(cfg)
+    elif args.action == "push-codex":
+        push_codex(cfg)
     elif args.action == "all":
         push_docs(cfg)
         push_lore(cfg)
+        push_codex(cfg)
         push_git(cfg)
 
 

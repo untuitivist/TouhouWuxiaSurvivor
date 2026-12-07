@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "description": "《残卷录》统一图鉴与世界观总谱（7 分类 · 11 独立势力 · 含 2026 人气榜前十全员所属势力与人物）。表层为苍凉古武江湖实录，暗红裂隙真名与原作出处仅在局内触发认知裂隙后显现。",
+  "schema_version": 3,
+  "description": "《残卷录》统一图鉴与世界观总谱（5 大类：势力/侠客/武学[招式·心法·绝学]/异妖/残碑 · 16 独立势力 · 69 条目）。表层为苍凉古武江湖实录，暗红裂隙真名与原作出处仅在局内触发认知裂隙后显现。",
   "entries": [
     {
       "id": "faction_hakurei",
@@ -179,6 +179,94 @@
       "crack_true_name": "雾之湖的妖精群",
       "crack_note": "根本没有什么传承三代的寒冰派——只是大异变覆写记忆时，胡乱给雾之湖这群爱冻青蛙的冰妖精塞了块门派匾额。",
       "source_reference": "原作：雾之湖妖精群与琪露诺（2026 人气榜 #10）｜本作转译：用「自封寒冰派」制造最直观的魂系认知违和感。"
+    },
+    {
+      "id": "faction_three_fairies",
+      "category": "faction",
+      "name": "三光林妖",
+      "subtitle": "后山妖童 · 日月星三顽",
+      "badge": "林间妖众",
+      "owner": "古观后山巨树",
+      "accent": "#F2C96B",
+      "unlock_mode": "default",
+      "art_slot": "res://assets/codex/faction_three_fairies.png",
+      "monogram": "光",
+      "mechanics": [
+        "江湖定位：盘踞博丽古观后山巨树中的三名恶作剧小妖，既不成正派亦不算大患，最爱联手戏弄夜行侠客。",
+        "门下成员：日耀顽童桑妮·米尔克、月寂顽童露娜·切露德、星察顽童斯塔·萨菲雅。",
+        "武学特征：折光隐身、消声偷袭与暗中窥踪三人协同，常成组伏击落单行者。"
+      ],
+      "surface_lore": "博丽古观后山有棵枯而复荣的巨树，树洞里住着三个整日捉弄山民的顽劣林妖。她们一个擅晃眼、一个擅消声、一个擅望风，偏偏每次被守山巫女提着扫帚追打时跑得比谁都快。",
+      "rumor_hint": "古观后山密林里常听见三道细碎偷笑声，转头却只见光影一晃、树影无声。",
+      "crack_true_name": "光之三妖精（桑妮 / 露娜 / 斯塔）",
+      "crack_note": "树洞窗台上摆着三只绘有西式茶杯纹样的木碗，和偷藏起来的半袋咖啡豆——山中林妖哪来的烘培咖啡豆？",
+      "source_reference": "原作：光之三妖精（《东方三月精》《妖精大战争》）｜本作转译：以日月星协同伏击的林间顽童小队入阵。"
+    },
+    {
+      "id": "faction_lily_solo",
+      "category": "faction",
+      "name": "散妖 · 莉莉白",
+      "subtitle": "独行散妖 · 告春花童",
+      "badge": "江湖散妖",
+      "owner": "漫山花径",
+      "accent": "#F2B6C6",
+      "unlock_mode": "default",
+      "art_slot": "res://assets/codex/faction_lily_solo.png",
+      "monogram": "春",
+      "mechanics": [
+        "江湖定位：无门无派的独行花妖，每逢山风微暖便四处奔走报春，哪怕身处永夜寒竹林也不肯停步。",
+        "玩法特征：局内随机现身的「告春异闻」道中精英，散出漫天可劈可擦的花瓣弹幕，退治后必落丰厚灵珠。",
+        "代表人物：莉莉白。"
+      ],
+      "surface_lore": "白衣红饰的小小游妖，不争地盘、不结党羽，唯独执拗地逢人便喊『春信已至』。夜竹林里明明寒霜未退、明月不落，她却仍提着裙角一路洒下粉白花瓣。",
+      "rumor_hint": "深秋永夜的竹林里，偶尔会突然飘来一阵格格不入的春风与漫天花瓣。",
+      "crack_true_name": "告春的妖精 · 莉莉白",
+      "crack_note": "在这座永远停留在深夜的江湖里，只有她仍本能地感知着早已被冻结在夜幕之外的季节流转。",
+      "source_reference": "原作：莉莉白（《东方妖妖梦》四面道中）｜本作转译：永夜武林中的反常「告春」随机道中事件妖精。"
+    },
+    {
+      "id": "faction_clownpiece_solo",
+      "category": "faction",
+      "name": "散妖 · 克劳恩皮丝",
+      "subtitle": "独行狂妖 · 炽炬疯童",
+      "badge": "地渊狂妖",
+      "owner": "裂隙焦土",
+      "accent": "#E84A5F",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/faction_clownpiece_solo.png",
+      "monogram": "炬",
+      "mechanics": [
+        "江湖定位：不知从哪道地底火隙钻出人间的独行狂妖，不归地渊墨门管束，专爱高举炽烈火炬搅乱战局。",
+        "玩法特征：高危精英 / 乱入头目，以狂气火光扭曲视野、抛掷巨型赤红星月弹幕压场。",
+        "代表人物：克劳恩皮丝。"
+      ],
+      "surface_lore": "穿着红蓝条纹怪衣、手举熊熊火把的疯癫妖童，大笑着跃过竹梢，火光所照之处连寻常夜妖都会发狂乱窜。各派名宿翻遍奇门图志，竟认不出她那身衣裳出自哪个番邦。",
+      "rumor_hint": "地渊裂隙深处偶有刺耳狂笑与不熄赤焰涌出，望见那柄火炬者莫不心神动摇……",
+      "crack_true_name": "地狱的妖精 · 克劳恩皮丝",
+      "crack_note": "她身上那套耀眼的红白星条衫，连覆写整个幻想乡的古武画皮都彻底改写不动——像一块硬生生楔进水墨画卷的异界补丁。",
+      "source_reference": "原作：克劳恩皮丝（《东方绀珠传》五面 Boss）｜本作转译：格格不入的星条衫地狱狂妖，天然放大认知裂隙感。"
+    },
+    {
+      "id": "faction_larva_solo",
+      "category": "faction",
+      "name": "散妖 · 爱塔妮缇拉尔瓦",
+      "subtitle": "独行蝶妖 · 鳞粉常世",
+      "badge": "江湖散妖",
+      "owner": "幽谷花影",
+      "accent": "#66C7A3",
+      "unlock_mode": "default",
+      "art_slot": "res://assets/codex/faction_larva_solo.png",
+      "monogram": "鳞",
+      "mechanics": [
+        "江湖定位：独来独往的凤蝶妖精，喜在竹林暗处振翅撒下微光鳞粉，虽自称小妖却隐约带着古老的常世神性。",
+        "玩法特征：前期中段骚扰精英，飞行轨迹灵巧，留下可借凝神擦弹收割的成片滞空鳞粉弹。",
+        "代表人物：爱塔妮缇拉尔瓦。"
+      ],
+      "surface_lore": "背展青蓝凤蝶大翼的林间小妖，振翅间洒下如星屑般缓慢飘落的细密鳞粉。寻常侠客只当她是稍具灵智的虫妖，唯独古观老典隐约记过『常世之蝶』四字。",
+      "rumor_hint": "夜竹深处若有青蓝蝶影盘旋，落地鳞粉虽美，却会令人步履渐沉。",
+      "crack_true_name": "接近神的蝴蝶妖精 · 爱塔妮缇拉尔瓦",
+      "crack_note": "她振翅时偶尔会无意识地吐露极古老的常世祝词，旋即又拍拍翅膀忘了刚才念过什么。",
+      "source_reference": "原作：爱塔妮缇拉尔瓦（《东方天空璋》一面 Boss）｜本作转译：滞空鳞粉弹幕系的独行蝶妖。"
     },
     {
       "id": "faction_eientei",
@@ -522,7 +610,7 @@
     },
     {
       "id": "tech_youmu_louguan",
-      "category": "technique",
+      "category": "martial",
       "name": "楼观斩",
       "subtitle": "妖梦专属 · 初始招式",
       "badge": "劈弹斩击",
@@ -542,11 +630,12 @@
       "rumor_hint": "白玉剑宗起手式，一刀可断漫天暗器。",
       "crack_true_name": "楼观剑 · 斩不断之物几乎不存在",
       "crack_note": "只是剑鞘内侧极细地刻着一行小字：『切莫劈开天空，外头没有江湖。』",
-      "source_reference": "原作：妖梦佩剑「楼观剑」｜本作转译：结合武侠拆招手感，赋予基础挥斩直接劈弹的交互机制。"
+      "source_reference": "原作：妖梦佩剑「楼观剑」｜本作转译：结合武侠拆招手感，赋予基础挥斩直接劈弹的交互机制。",
+      "subcategory": "technique"
     },
     {
       "id": "tech_youmu_hakurou",
-      "category": "technique",
+      "category": "martial",
       "name": "白楼居合",
       "subtitle": "妖梦专属 · 拔刀贯通",
       "badge": "居合剑痕",
@@ -565,11 +654,12 @@
       "rumor_hint": "短刃拔刀一线寒光，过处墨痕延迟迸裂。",
       "crack_true_name": "白楼剑 · 斩断迷茫之剑",
       "crack_note": "每当白楼归鞘发出清鸣，周围竹影便会轻微重影半息，像一张尚未贴牢的宣纸画皮。",
-      "source_reference": "原作：妖梦短剑「白楼剑」与居合派生｜本作转译：与轻功闪身和延迟剑痕结合形成爆发节奏。"
+      "source_reference": "原作：妖梦短剑「白楼剑」与居合派生｜本作转译：与轻功闪身和延迟剑痕结合形成爆发节奏。",
+      "subcategory": "technique"
     },
     {
       "id": "tech_youmu_myon",
-      "category": "technique",
+      "category": "martial",
       "name": "半灵协同",
       "subtitle": "妖梦专属 · 幽影合击",
       "badge": "双影追斩",
@@ -588,11 +678,12 @@
       "rumor_hint": "剑客身侧常伴一团无声白影，随刀锋同落。",
       "crack_true_name": "半灵 · 幽灵之半身",
       "crack_note": "江湖医典与内功心法皆未记载『真气会畏冷蜷缩』，可每逢寒雾骤起，它总会躲回她肩后。",
-      "source_reference": "原作：妖梦的半灵机制（高低速切换位置）｜本作转译：凝神聚拢 + 挥斩联动双段追击。"
+      "source_reference": "原作：妖梦的半灵机制（高低速切换位置）｜本作转译：凝神聚拢 + 挥斩联动双段追击。",
+      "subcategory": "technique"
     },
     {
       "id": "tech_reimu_ofuda",
-      "category": "technique",
+      "category": "martial",
       "name": "灵札飞渡",
       "subtitle": "灵梦专属 · 初始招式",
       "badge": "高频追札",
@@ -611,11 +702,12 @@
       "rumor_hint": "红白巫女随手散出的朱纸，竟能循气折返追敌。",
       "crack_true_name": "博丽御札 · 诱导灵符",
       "crack_note": "细看札面朱纹，既非道家雷箓，亦非禅门真言，倒像是某种维持天地边界的校印。",
-      "source_reference": "原作：灵梦常规射击「诱导御札 / 封魔针」｜本作转译：自动发射配合凝神收束与擦弹加射。"
+      "source_reference": "原作：灵梦常规射击「诱导御札 / 封魔针」｜本作转译：自动发射配合凝神收束与擦弹加射。",
+      "subcategory": "technique"
     },
     {
       "id": "tech_reimu_yinyang",
-      "category": "technique",
+      "category": "martial",
       "name": "阴阳双玉",
       "subtitle": "灵梦专属 · 化劲弹射",
       "badge": "化劲消弹",
@@ -634,11 +726,12 @@
       "rumor_hint": "赤白双玉环身疾转，触之暗器化为清风。",
       "crack_true_name": "博丽秘宝 · 阴阳玉",
       "crack_note": "宝玉内里偶有微光跳动，仿佛记得自己原本不止能砸退妖怪，还能让异变终结。",
-      "source_reference": "原作：博丽神社最大秘宝「阴阳玉」｜本作转译：将环绕子机与弹跳投掷合为化弹反击核。"
+      "source_reference": "原作：博丽神社最大秘宝「阴阳玉」｜本作转译：将环绕子机与弹跳投掷合为化弹反击核。",
+      "subcategory": "technique"
     },
     {
       "id": "tech_reimu_barrier",
-      "category": "technique",
+      "category": "martial",
       "name": "封魔结界",
       "subtitle": "灵梦专属 · 阵法控场",
       "badge": "缓弹聚灵",
@@ -657,11 +750,12 @@
       "rumor_hint": "朱线方阵铺地，阵中飞矢缓如落絮。",
       "crack_true_name": "博丽大结界之微缩投影",
       "crack_note": "结界四角隐隐浮现极淡的经纬格线，与整片夜境天幕深处的暗红裂纹竟如出一辙。",
-      "source_reference": "原作：灵梦结界系技能与《绯想天》阵法设置｜本作转译：制造减速弹幕区，放大擦弹与反击乐趣。"
+      "source_reference": "原作：灵梦结界系技能与《绯想天》阵法设置｜本作转译：制造减速弹幕区，放大擦弹与反击乐趣。",
+      "subcategory": "technique"
     },
     {
       "id": "art_counter_breath",
-      "category": "inner_art",
+      "category": "martial",
       "name": "逆息步",
       "subtitle": "江湖心法 · 闪身联动",
       "badge": "惊鸿反击",
@@ -679,11 +773,12 @@
       "rumor_hint": "贴刃而行，借敌势回气之古步。",
       "crack_true_name": "残页注脚 · 弹幕留门规则",
       "crack_note": "泛黄纸角竟盖着一枚墨迹犹湿的朱印：『草案第三条，命名须具美感，不得直取性命。』",
-      "source_reference": "原作：幻想乡「符卡规则」｜本作转译：将符卡必须留生门的设定化作江湖「留门规矩」与闪身擦弹心法。"
+      "source_reference": "原作：幻想乡「符卡规则」｜本作转译：将符卡必须留生门的设定化作江湖「留门规矩」与闪身擦弹心法。",
+      "subcategory": "inner_art"
     },
     {
       "id": "art_afterimage",
-      "category": "inner_art",
+      "category": "martial",
       "name": "残影诀",
       "subtitle": "江湖心法 · 轻功留影",
       "badge": "闪身派生",
@@ -700,11 +795,12 @@
       "rumor_hint": "身已掠过三丈，原地墨影犹自挥招。",
       "crack_true_name": "残像 · 高速擦弹残影",
       "crack_note": "残影消散前偶尔会映出与当前古装截然不同的洋裙或缎带剪影，眨眼即逝。",
-      "source_reference": "原作：格斗作冲刺残影表现｜本作转译：让轻功闪身不止于位移无敌，还能主动参与构筑输出。"
+      "source_reference": "原作：格斗作冲刺残影表现｜本作转译：让轻功闪身不止于位移无敌，还能主动参与构筑输出。",
+      "subcategory": "inner_art"
     },
     {
       "id": "art_parry_stance",
-      "category": "inner_art",
+      "category": "martial",
       "name": "破招势",
       "subtitle": "江湖心法 · 拆招回馈",
       "badge": "劈弹/化劲",
@@ -721,11 +817,12 @@
       "rumor_hint": "以攻代守、化密弹为己势的拆招总纲。",
       "crack_true_name": "消弹得点 · 弹幕转化为资源",
       "crack_note": "卷尾批注写着一句无人看懂的词：『消弹转绿点？不对，这里应称作真气。』字迹被人仓促涂抹。",
-      "source_reference": "原作：东方正作消弹得点机制｜本作转译：将消弹奖励无缝融入武侠拆招与绝学触发循环。"
+      "source_reference": "原作：东方正作消弹得点机制｜本作转译：将消弹奖励无缝融入武侠拆招与绝学触发循环。",
+      "subcategory": "inner_art"
     },
     {
       "id": "art_focus_sutra",
-      "category": "inner_art",
+      "category": "martial",
       "name": "凝神心经",
       "subtitle": "江湖心法 · 低速专精",
       "badge": "凝神蓄势",
@@ -742,11 +839,12 @@
       "rumor_hint": "放缓脚步、以静制动的观弹内功。",
       "crack_true_name": "低速判定点 · Shift 精准穿弹",
       "crack_note": "经文旁画着一枚极小的朱红圆点，注曰：『心神凝于此寸，其余衣袂皆为虚幻。』",
-      "source_reference": "原作：东方标志性低速模式与判定点机制｜本作转译：强化低速凝神收益，与解耦绝学直接联动。"
+      "source_reference": "原作：东方标志性低速模式与判定点机制｜本作转译：强化低速凝神收益，与解耦绝学直接联动。",
+      "subcategory": "inner_art"
     },
     {
       "id": "ult_youmu_eternal",
-      "category": "ultimate",
+      "category": "martial",
       "name": "秘剑「永劫无间斩」",
       "subtitle": "妖梦绝学 · 真气爆发",
       "badge": "真气满槽",
@@ -768,11 +866,12 @@
       "rumor_hint": "真气满溢时自发的白玉绝剑。",
       "crack_true_name": "人鬼「未来永劫斩」",
       "crack_note": "……楼观剑为何记得樱花之外的月亮？暗场裂开的半刹里，竖排古篆竟闪现出「人鬼·未来永劫斩」六字。",
-      "source_reference": "原作：魂魄妖梦招牌符卡 人鬼「未来永劫斩」（《东方妖妖梦》《绯想天》）｜本作转译：保留全屏多段瞬斩仪式感，改为真气满槽自动触发。"
+      "source_reference": "原作：魂魄妖梦招牌符卡 人鬼「未来永劫斩」（《东方妖妖梦》《绯想天》）｜本作转译：保留全屏多段瞬斩仪式感，改为真气满槽自动触发。",
+      "subcategory": "ultimate"
     },
     {
       "id": "ult_youmu_sakura",
-      "category": "ultimate",
+      "category": "martial",
       "name": "剑技「落樱残影」",
       "subtitle": "妖梦绝学 · 拆招连环",
       "badge": "劈弹计数",
@@ -792,11 +891,12 @@
       "rumor_hint": "连劈暗器后骤然绽放的奇异花影剑阵。",
       "crack_true_name": "剑技「樱花闪闪」",
       "crack_note": "竹叶落地却化作西行妖般苍白带粉的樱瓣，她下意识念出『樱花闪闪』，旋即茫然自问何出此言。",
-      "source_reference": "原作：魂魄妖梦符卡 剑技「樱花闪闪」｜本作转译：设计为与真气解耦的「劈弹计数」型绝学。"
+      "source_reference": "原作：魂魄妖梦符卡 剑技「樱花闪闪」｜本作转译：设计为与真气解耦的「劈弹计数」型绝学。",
+      "subcategory": "ultimate"
     },
     {
       "id": "ult_youmu_twin",
-      "category": "ultimate",
+      "category": "martial",
       "name": "魂魄「幽明双身」",
       "subtitle": "妖梦绝学 · 轻功奇袭",
       "badge": "惊鸿闪身",
@@ -815,11 +915,12 @@
       "rumor_hint": "贴弹疾冲时与幽影并肩合斩的绝技。",
       "crack_true_name": "魂符「幽明苦轮」",
       "crack_note": "双影合斩的瞬间，白影轮廓不再像气团，倒像半个漂浮在生死境界线上的冥界侍者。",
-      "source_reference": "原作：魂魄妖梦符卡 魂符「幽明苦轮」｜本作转译：绑定「惊鸿闪身」奖励高风险贴弹操作。"
+      "source_reference": "原作：魂魄妖梦符卡 魂符「幽明苦轮」｜本作转译：绑定「惊鸿闪身」奖励高风险贴弹操作。",
+      "subcategory": "ultimate"
     },
     {
       "id": "ult_reimu_fantasy",
-      "category": "ultimate",
+      "category": "martial",
       "name": "道法「七星封印阵」",
       "subtitle": "灵梦绝学 · 真气爆发",
       "badge": "真气满槽",
@@ -840,11 +941,12 @@
       "rumor_hint": "七色灵光升空镇场的博丽极意。",
       "crack_true_name": "灵符「梦想封印」",
       "crack_note": "……谁把神社外头换成了百里竹林？七色光玉炸裂刹那，水墨天幕短暂露出一抹朱红鸟居的晴空。",
-      "source_reference": "原作：博丽灵梦招牌符卡 灵符「梦想封印」｜本作转译：保留七色锁敌光玉与清弹演出，真气满槽自动发动。"
+      "source_reference": "原作：博丽灵梦招牌符卡 灵符「梦想封印」｜本作转译：保留七色锁敌光玉与清弹演出，真气满槽自动发动。",
+      "subcategory": "ultimate"
     },
     {
       "id": "ult_reimu_duplex",
-      "category": "ultimate",
+      "category": "martial",
       "name": "结界「二重古观阵」",
       "subtitle": "灵梦绝学 · 凝神蓄势",
       "badge": "凝神蓄势",
@@ -863,11 +965,12 @@
       "rumor_hint": "久守凝神后自周身绽开的双重阵环。",
       "crack_true_name": "结界「二重结界」",
       "crack_note": "内外两层结界叠合时，空气里传来清脆的赛钱箱落币声——可方圆十里哪来的赛钱箱？",
-      "source_reference": "原作：博丽灵梦符卡 结界「二重结界」｜本作转译：与「凝神蓄势」绑定，鼓励玩家用低速穿弹控场。"
+      "source_reference": "原作：博丽灵梦符卡 结界「二重结界」｜本作转译：与「凝神蓄势」绑定，鼓励玩家用低速穿弹控场。",
+      "subcategory": "ultimate"
     },
     {
       "id": "ult_reimu_dragon",
-      "category": "ultimate",
+      "category": "martial",
       "name": "神技「八方镇岳阵」",
       "subtitle": "灵梦绝学 · 危境护身",
       "badge": "危境决死",
@@ -886,7 +989,8 @@
       "rumor_hint": "危境自发的八方符柱清场绝学。",
       "crack_true_name": "神技「八方龙杀阵」",
       "crack_note": "八方符柱升起时并非古碑篆文，而是整齐得令人发寒的神社镇邪印式。",
-      "source_reference": "原作：博丽灵梦符卡 神技「八方龙杀阵」｜本作转译：保留「决死雷/危境清弹」体验，无需额外按键。"
+      "source_reference": "原作：博丽灵梦符卡 神技「八方龙杀阵」｜本作转译：保留「决死雷/危境清弹」体验，无需额外按键。",
+      "subcategory": "ultimate"
     },
     {
       "id": "enemy_lantern_spirit",
@@ -953,6 +1057,160 @@
       "crack_true_name": "冰符「完美冻结」 · 琪露诺",
       "crack_note": "被击退时她抱头喊的不是『掌门失手』，而是『老娘明明是最强的冰之妖精』——话音未落便化作漫天雪屑逃之夭夭。",
       "source_reference": "原作：琪露诺（《东方红魔乡》，2026 第22回人气投票 #10）｜本作转译：搞笑又暗藏违和感的寒冰派自封掌门。"
+    },
+    {
+      "id": "enemy_daiyousei",
+      "category": "enemy",
+      "name": "寒冰派护法 · 大妖精",
+      "subtitle": "寒冰派 · 伴随支援妖精（尚待入阵）",
+      "badge": "支援护法",
+      "faction_id": "faction_cirno_ice",
+      "owner": "寒冰派",
+      "accent": "#7AD496",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_daiyousei.png",
+      "monogram": "护",
+      "mechanics": [
+        "规划定位：常伴琪露诺左右现身的温柔绿发大妖精，自己极少主动强攻，却能为附近寒冰派小妖张开护体气盾并散出弧形护身弹幕。",
+        "优先击退可打断敌群护盾并掉落高额回血/真气灵珠。"
+      ],
+      "surface_lore": "跟在自封掌门身后忙着收拾烂摊子的绿衣大妖精，性情腼腆温和，每逢琪露诺叫阵失手，总默默飘上前替她挡下剑气再拉着人逃回湖雾。",
+      "rumor_hint": "寒雾湖畔若见六片冰翼喧闹，身旁多半跟着一抹安静护驾的翠绿翼影……",
+      "crack_true_name": "雾之湖的大妖精",
+      "crack_note": "连花名册里都没给她编出一个正式江湖名号，页角只草草写着『大妖精』三字——像仓促拟稿时漏填的真名。",
+      "source_reference": "原作：大妖精（《东方红魔乡》二面道中）｜本作转译：寒冰派的支援护盾型精英妖精。"
+    },
+    {
+      "id": "enemy_sunny_milk",
+      "category": "enemy",
+      "name": "日耀顽童 · 桑妮·米尔克",
+      "subtitle": "三光林妖 · 折光恶童（尚待入阵）",
+      "badge": "折光伏击",
+      "faction_id": "faction_three_fairies",
+      "owner": "三光林妖",
+      "accent": "#F2B84B",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_sunny_milk.png",
+      "monogram": "日",
+      "mechanics": [
+        "规划定位：三光林妖领头小妖，能折射光影短暂隐去身形，显形瞬间向四周泼洒耀眼暖金日光弹幕。",
+        "与露娜、斯塔同时在场时触发三人合击弹阵，击破领头者即可打乱全阵。"
+      ],
+      "surface_lore": "三光林妖里鬼主意最多的红金衣顽童，专爱在晴夜折光晃瞎过路剑客的双眼，趁人闭目之际把一整兜日光弹倾泻而出。",
+      "rumor_hint": "密林暗处若忽现一团刺目骄阳般的虚光，八成是那名爱恶作剧的红衣妖童动了手脚。",
+      "crack_true_name": "淘气的日光妖精 · 桑妮·米尔克",
+      "crack_note": "被剑风扫落草帽时，她气呼呼喊出的不是江湖黑话，而是『露娜、斯塔快撤，神社那位要发火了』。",
+      "source_reference": "原作：桑妮·米尔克（《东方三月精》）｜本作转译：折光隐身与闪光散弹的林妖领头者。"
+    },
+    {
+      "id": "enemy_luna_child",
+      "category": "enemy",
+      "name": "月寂顽童 · 露娜·切露德",
+      "subtitle": "三光林妖 · 消声恶童（尚待入阵）",
+      "badge": "消声暗袭",
+      "faction_id": "faction_three_fairies",
+      "owner": "三光林妖",
+      "accent": "#E8DC9A",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_luna_child.png",
+      "monogram": "月",
+      "mechanics": [
+        "规划定位：三光林妖成员，出场时短暂吞去周遭出招音效，悄无声息从侧翼掷出新月形银白弯弹。",
+        "性格略显冒失，突袭收招时容易跌跤露出长破绽。"
+      ],
+      "surface_lore": "金卷发、提着小巧布袋的林间妖童，所过之处竹叶沙沙声与虫鸣尽数归寂。唯独她自己跑得太急时常被树根绊倒，把偷来的干果撒满一地。",
+      "rumor_hint": "若行至竹林某处突然万籁俱寂、连风声都听不见，当心侧翼飞来的无声月刃。",
+      "crack_true_name": "静谧的月光妖精 · 露娜·切露德",
+      "crack_note": "她怀里紧紧抱着的布袋散开后，滚出来的竟是一颗颗烘烤得香气扑鼻的西洋咖啡豆。",
+      "source_reference": "原作：露娜·切露德（《东方三月精》）｜本作转译：静默偷袭与月牙弹幕的协同林妖。"
+    },
+    {
+      "id": "enemy_star_sapphire",
+      "category": "enemy",
+      "name": "星察顽童 · 斯塔·萨菲雅",
+      "subtitle": "三光林妖 · 窥踪恶童（尚待入阵）",
+      "badge": "窥踪报信",
+      "faction_id": "faction_three_fairies",
+      "owner": "三光林妖",
+      "accent": "#76A8E8",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_star_sapphire.png",
+      "monogram": "星",
+      "mechanics": [
+        "规划定位：三光林妖望风者，能远距锁定玩家走位方向，优先预判落点撒下蓝白星弹并引导同伴夹击。",
+        "机动极灵巧，一旦察觉局势不对便率先抽身退至后排。"
+      ],
+      "surface_lore": "总在三人之中保持冷静的黑发蓝衣林妖，耳聪目明，哪怕藏身十丈外的竹冠之上，也能精准察觉林下每一步轻功动向。",
+      "rumor_hint": "树冠高处常闪过几点冷蓝星光，仿佛有人正把你的轻功落点报给林中同伴……",
+      "crack_true_name": "倾泻而下的星光妖精 · 斯塔·萨菲雅",
+      "crack_note": "她敏锐地感知到整片竹林的生灵气机在昨夜整齐地『跳了一拍』，却只抿嘴一笑，觉得这样恶作剧反倒更有趣。",
+      "source_reference": "原作：斯塔·萨菲雅（《东方三月精》）｜本作转译：预判走位与星弹封路的林妖望风手。"
+    },
+    {
+      "id": "enemy_lily_white",
+      "category": "enemy",
+      "name": "告春散妖 · 莉莉白",
+      "subtitle": "独行散妖 · 告春随机头目（尚待入阵）",
+      "badge": "告春奇遇",
+      "faction_id": "faction_lily_solo",
+      "owner": "散妖 · 莉莉白",
+      "accent": "#F2B6C6",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_lily_white.png",
+      "monogram": "春",
+      "mechanics": [
+        "规划定位：单局中段概率触发的「春信忽至」特殊道中精英，高呼报春并展开漫天花瓣螺旋弹幕。",
+        "弹幕华丽但生门宽裕，击退后必掉大份真气珠与一次额外强化抉择。"
+      ],
+      "surface_lore": "一袭素白红边春裳的小妖，全然不顾头顶永夜冷月与霜竹寒风，提着花篮旋舞林间，见人便欢快高呼『春天来啦！』随手泼出满屏花瓣。",
+      "rumor_hint": "寒夜竹林深处偶尔会刮起一阵暖香春风，伴着清脆高喊与漫天粉白花雨……",
+      "crack_true_name": "告春的妖精 · 莉莉白",
+      "crack_note": "她每喊一声『春天来了』，永夜竹林的寒霜便短暂褪去半寸，露出底下属于阳春四月的幻想乡草坡。",
+      "source_reference": "原作：莉莉白（《东方妖妖梦》四面道中）｜本作转译：高回报的随机道中花瓣弹幕奇遇精英。"
+    },
+    {
+      "id": "boss_clownpiece",
+      "category": "enemy",
+      "name": "赤炬狂妖 · 克劳恩皮丝",
+      "subtitle": "独行狂妖 · 裂隙乱入名宿（尚待入阵）",
+      "badge": "狂气名宿",
+      "faction_id": "faction_clownpiece_solo",
+      "owner": "散妖 · 克劳恩皮丝",
+      "accent": "#E84A5F",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/boss_clownpiece.png",
+      "monogram": "狂",
+      "mechanics": [
+        "规划定位：高阶地渊/裂隙乱入名宿，挥舞赤焰火炬掷出巨型星月弹与烈焰封锁线，火光范围会放大弹幕压迫感。",
+        "需借轻功闪身与劈弹主动切开火网，切忌被逼入墙角。"
+      ],
+      "surface_lore": "头戴尖角小丑帽、手擎狂焰火炬的异域疯妖，凭空自焦黑地缝跃入竹林，笑声尖厉而张狂。火把摇曳之间，满林星火化作压顶而来的赤红巨轮。",
+      "rumor_hint": "焦土裂隙中偶有高举火把的红蓝怪衣妖童狂笑现身，所到之处星火焚夜……",
+      "crack_true_name": "狱符「星条旗的皮丝」 · 克劳恩皮丝",
+      "crack_note": "火光映出她裙摆上刺眼的星条旗纹，她吐着舌头大笑：『这里明明是静海和地狱之外的古装片场吧？真好玩！』",
+      "source_reference": "原作：克劳恩皮丝（《东方绀珠传》五面 Boss）｜本作转译：最具视觉冲击与认知违和感的地狱妖精名宿。"
+    },
+    {
+      "id": "enemy_larva",
+      "category": "enemy",
+      "name": "鳞粉蝶妖 · 拉尔瓦",
+      "subtitle": "独行蝶妖 · 滞空鳞粉精英（尚待入阵）",
+      "badge": "鳞粉弹阵",
+      "faction_id": "faction_larva_solo",
+      "owner": "散妖 · 爱塔妮缇拉尔瓦",
+      "accent": "#66C7A3",
+      "unlock_mode": "encounter",
+      "art_slot": "res://assets/codex/enemy_larva.png",
+      "monogram": "蝶",
+      "mechanics": [
+        "规划定位：中前期精英蝶妖，沿八字弧线高速振翅，在身后播撒缓慢漂移的青蓝滞空鳞粉弹群。",
+        "滞空鳞粉极适合用低速凝神贴弹刷满擦弹槽，或以劈弹直接清开通道。"
+      ],
+      "surface_lore": "展着一对凤蝶青翼的轻盈林妖，夜里总追着灯火在竹林间起舞。她播撒的鳞粉看似轻柔无害，实则暗藏扰人心神的迷幻劲气。",
+      "rumor_hint": "夜灯周围若聚起一片泛着青绿微光的蝶翼鳞粉，须防那只凤蝶妖精趁势合围。",
+      "crack_true_name": "蝶符「细碎鳞粉」 · 爱塔妮缇拉尔瓦",
+      "crack_note": "青蓝蝶翼拍动时偶有一瞬化作极庄严的古神羽光，连老江湖的剑意都莫名为之一滞。",
+      "source_reference": "原作：爱塔妮缇拉尔瓦（《东方天空璋》一面 Boss）｜本作转译：滞空擦弹池型精英凤蝶妖精。"
     },
     {
       "id": "boss_youmu",

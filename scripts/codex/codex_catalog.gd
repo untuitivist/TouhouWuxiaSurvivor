@@ -12,21 +12,29 @@ const LORE_PATH := "res://data/lore/fragments.json"
 const CAT_ALL := "all"
 const CAT_FACTION := "faction"
 const CAT_HERO := "hero"
-const CAT_TECHNIQUE := "technique"
-const CAT_INNER_ART := "inner_art"
-const CAT_ULTIMATE := "ultimate"
+const CAT_MARTIAL := "martial"
 const CAT_ENEMY := "enemy"
 const CAT_STELE := "stele"
+
+const SUB_ALL := "all"
+const SUB_TECHNIQUE := "technique"
+const SUB_INNER_ART := "inner_art"
+const SUB_ULTIMATE := "ultimate"
 
 const CATEGORIES: Array[Dictionary] = [
 	{"id": CAT_ALL, "label": "全部"},
 	{"id": CAT_FACTION, "label": "势力"},
 	{"id": CAT_HERO, "label": "侠客"},
-	{"id": CAT_TECHNIQUE, "label": "招式"},
-	{"id": CAT_INNER_ART, "label": "心法"},
-	{"id": CAT_ULTIMATE, "label": "绝学"},
+	{"id": CAT_MARTIAL, "label": "武学"},
 	{"id": CAT_ENEMY, "label": "异妖"},
 	{"id": CAT_STELE, "label": "残碑"},
+]
+
+const MARTIAL_SUBCATEGORIES: Array[Dictionary] = [
+	{"id": SUB_ALL, "label": "全部武学"},
+	{"id": SUB_TECHNIQUE, "label": "招式"},
+	{"id": SUB_INNER_ART, "label": "心法"},
+	{"id": SUB_ULTIMATE, "label": "绝学"},
 ]
 
 static var _entries_cache: Array[Dictionary] = []
@@ -105,15 +113,33 @@ static func get_all_entries() -> Array[Dictionary]:
 	return _entries_cache
 
 
-static func get_entries_by_category(category_id: String) -> Array[Dictionary]:
+static func get_entries_by_category(category_id: String, subcategory_id: String = "") -> Array[Dictionary]:
 	ensure_loaded()
+	var sub_clean := subcategory_id.strip_edges()
 	if category_id == CAT_ALL or category_id == "":
 		return _entries_cache.duplicate()
 	var out: Array[Dictionary] = []
 	for e in _entries_cache:
-		if str(e.get("category", "")) == category_id:
-			out.append(e)
+		if str(e.get("category", "")) != category_id:
+			continue
+		if sub_clean != "" and sub_clean != SUB_ALL:
+			if str(e.get("subcategory", "")) != sub_clean:
+				continue
+		out.append(e)
 	return out
+
+
+static func get_subcategories_for(category_id: String) -> Array[Dictionary]:
+	if category_id == CAT_MARTIAL:
+		return MARTIAL_SUBCATEGORIES.duplicate()
+	return []
+
+
+static func get_subcategory_label(subcategory_id: String) -> String:
+	for s in MARTIAL_SUBCATEGORIES:
+		if str(s["id"]) == subcategory_id:
+			return str(s["label"])
+	return subcategory_id
 
 
 static func get_entry(entry_id: String) -> Dictionary:
@@ -260,6 +286,7 @@ static func _merge_lore_into_entry(entry: Dictionary, lore: Dictionary) -> void:
 static func _normalize_entry(entry: Dictionary) -> void:
 	entry["id"] = str(entry.get("id", "")).strip_edges()
 	entry["category"] = str(entry.get("category", CAT_STELE)).strip_edges()
+	entry["subcategory"] = str(entry.get("subcategory", "")).strip_edges()
 	entry["name"] = str(entry.get("name", entry["id"]))
 	entry["subtitle"] = str(entry.get("subtitle", ""))
 	entry["badge"] = str(entry.get("badge", get_category_label(entry["category"])))

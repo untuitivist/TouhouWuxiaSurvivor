@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 func _test_catalog_projection() -> void:
 	CodexCatalog.reload()
 	var all_entries := CodexCatalog.get_all_entries()
-	_assert(all_entries.size() >= 58, "At least 58 codex entries loaded (got %d)" % all_entries.size())
+	_assert(all_entries.size() >= 69, "At least 69 codex entries loaded (got %d)" % all_entries.size())
 
 	var seen_ids: Dictionary = {}
 	for e in all_entries:
@@ -43,23 +43,27 @@ func _test_catalog_projection() -> void:
 		seen_ids[eid] = true
 
 	var cats := CodexCatalog.get_available_categories()
-	_assert(cats.size() == 8, "All 7 categories + ALL available (got %d)" % cats.size())
+	_assert(cats.size() == 6, "All 5 categories + ALL available (got %d)" % cats.size())
 
 	for cid in [
 		CodexCatalog.CAT_FACTION,
 		CodexCatalog.CAT_HERO,
-		CodexCatalog.CAT_TECHNIQUE,
-		CodexCatalog.CAT_INNER_ART,
-		CodexCatalog.CAT_ULTIMATE,
+		CodexCatalog.CAT_MARTIAL,
 		CodexCatalog.CAT_ENEMY,
 		CodexCatalog.CAT_STELE,
 	]:
 		var list := CodexCatalog.get_entries_by_category(cid)
 		_assert(not list.is_empty(), "Category %s has entries" % cid)
 
-	# Verify 12 independent factions, zero '&' merged names, and valid faction_id foreign keys
+	# Verify martial subcategories (招式 / 心法 / 绝学)
+	var martials := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL)
+	_assert(martials.size() == 16, "16 total martial entries (got %d)" % martials.size())
+	_assert(CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_TECHNIQUE).size() == 6, "6 techniques under martial")
+	_assert(CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_INNER_ART).size() == 4, "4 inner arts under martial")
+
+	# Verify 16 independent factions, zero '&' merged names, and valid faction_id foreign keys
 	var factions := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_FACTION)
-	_assert(factions.size() == 12, "12 independent factions cataloged (got %d)" % factions.size())
+	_assert(factions.size() == 16, "16 independent factions cataloged (got %d)" % factions.size())
 	for f in factions:
 		var fname := str(f.get("name", ""))
 		_assert(not fname.contains("&"), "Faction name has no '&': " + fname)
@@ -77,10 +81,15 @@ func _test_catalog_projection() -> void:
 		_assert(not te.is_empty(), "2026 Top 10 entry exists: " + top10_id)
 		_assert(str(te.get("faction_id", "")) != "", "2026 Top 10 entry has faction_id: " + top10_id)
 
-	# Solo wanderers are independent factions; Chireiden & Scarlet link multiple members
+	# Solo wanderers & fairies are independent factions; Three Fairies, Cirno Ice, Chireiden & Scarlet link members
 	_assert(CodexCatalog.get_entries_by_faction("faction_marisa_solo").size() == 1, "Marisa solo faction has 1 member")
 	_assert(CodexCatalog.get_entries_by_faction("faction_alice_solo").size() == 1, "Alice solo faction has 1 member")
 	_assert(CodexCatalog.get_entries_by_faction("faction_mokou_solo").size() == 1, "Mokou solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_lily_solo").size() == 1, "Lily White solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_clownpiece_solo").size() == 1, "Clownpiece solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_larva_solo").size() == 1, "Eternity Larva solo faction has 1 member")
+	_assert(CodexCatalog.get_entries_by_faction("faction_three_fairies").size() == 3, "Three Fairies faction links Sunny/Luna/Star")
+	_assert(CodexCatalog.get_entries_by_faction("faction_cirno_ice").size() == 3, "Cirno Ice faction links Cirno/Daiyousei/IceFairy")
 	_assert(CodexCatalog.get_entries_by_faction("faction_chireiden").size() >= 3, "Chireiden links Koishi + Satori + Stele")
 	_assert(CodexCatalog.get_entries_by_faction("faction_scarlet").size() >= 5, "Scarlet links Flandre/Remilia/Sakuya/Meiling/Patchouli")
 
@@ -95,7 +104,7 @@ func _test_catalog_projection() -> void:
 	_assert(str(well_stele.get("crack_note", "")).contains("姐姐说外头今天忽然变成江湖了"), "stele_chireiden_seal merged crack_hint from fragments.json")
 
 	# Verify decoupled multi-trigger ultimates carry explicit trigger_label
-	var ults := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_ULTIMATE)
+	var ults := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_ULTIMATE)
 	_assert(ults.size() == 6, "6 decoupled ultimates cataloged")
 	for u in ults:
 		_assert(str(u.get("trigger_label", "")).strip_edges() != "", "Ultimate %s has trigger_label" % str(u.get("id", "")))
@@ -180,9 +189,9 @@ func _test_overlay_navigation_state() -> void:
 	_assert(overlay.open_entry_by_id("faction_chireiden"), "Opened Chireiden faction dossier cleanly")
 	overlay._handle_back_action()
 
-	# Switch to Ultimates category
-	overlay.select_category(CodexCatalog.CAT_ULTIMATE)
-	_assert(overlay.get_active_category_id() == CodexCatalog.CAT_ULTIMATE and overlay.get_current_page() == 0, "Category switch resets to page 0 of ultimates")
+	# Switch to Martial -> Ultimates subcategory
+	overlay.select_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_ULTIMATE)
+	_assert(overlay.get_active_category_id() == CodexCatalog.CAT_MARTIAL and overlay.get_active_subcategory_id() == CodexCatalog.SUB_ULTIMATE and overlay.get_current_page() == 0, "Category switch resets to page 0 of martial ultimates")
 
 	overlay._handle_back_action()
 	_assert(not overlay.visible, "Second back closes overlay from Grid")

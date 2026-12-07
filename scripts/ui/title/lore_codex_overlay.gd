@@ -25,6 +25,7 @@ var progress: CodexProgress = CodexProgress.new()
 
 var _categories: Array[Dictionary] = []
 var _active_cat_idx: int = 0
+var _active_subcat_id: String = CodexCatalog.SUB_ALL
 var _current_page: int = 0
 var _view_mode: int = VIEW_GRID
 var _current_entries: Array[Dictionary] = []
@@ -34,6 +35,8 @@ var _selected_entry_id: String = ""
 var _progress_label: Label
 var _bookmark_col: VBoxContainer
 var _bookmark_buttons: Array[Button] = []
+var _subcat_bar: HBoxContainer
+var _subcat_buttons: Array[Button] = []
 
 var _index_list: VBoxContainer
 var _row_buttons: Array[Button] = []
@@ -72,6 +75,7 @@ func open_codex(initial_category_idx: int = 0) -> void:
 	_categories = CodexCatalog.get_available_categories()
 	_rebuild_bookmarks()
 	_active_cat_idx = clampi(initial_category_idx, 0, maxi(0, _categories.size() - 1))
+	_active_subcat_id = CodexCatalog.SUB_ALL
 	_current_page = 0
 	_view_mode = VIEW_GRID
 	visible = true
@@ -97,10 +101,11 @@ func open_entry_by_id(entry_id: String) -> bool:
 	return false
 
 
-func select_category(category_id: String) -> void:
+func select_category(category_id: String, subcategory_id: String = CodexCatalog.SUB_ALL) -> void:
 	for i in _categories.size():
 		if str(_categories[i]["id"]) == category_id:
 			_active_cat_idx = i
+			_active_subcat_id = subcategory_id if subcategory_id != "" else CodexCatalog.SUB_ALL
 			_current_page = 0
 			_view_mode = VIEW_GRID
 			_refresh_entries_for_category()
@@ -108,6 +113,10 @@ func select_category(category_id: String) -> void:
 			_selected_entry_id = str(_current_entries[0].get("id", "")) if _selected_entry_idx == 0 else ""
 			_render_current_view(true)
 			return
+
+
+func get_active_subcategory_id() -> String:
+	return _active_subcat_id
 
 
 func close_codex() -> void:
@@ -296,6 +305,12 @@ func _build_book_shell() -> void:
 
 	left_page.add_child(InkTheme.make_book_rule(442.0))
 
+	# Compact subcategory filter strip (visible when active category has subcategories, e.g. 武学 -> 招式/心法/绝学)
+	_subcat_bar = HBoxContainer.new()
+	_subcat_bar.add_theme_constant_override("separation", 6)
+	_subcat_bar.visible = false
+	left_page.add_child(_subcat_bar)
+
 	# 6 antique directory rows per page
 	_index_list = VBoxContainer.new()
 	_index_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -413,6 +428,7 @@ func _rebuild_bookmarks() -> void:
 		InkTheme.apply_pixel_font(bm, 16)
 		bm.pressed.connect(func() -> void:
 			_active_cat_idx = i
+			_active_subcat_id = CodexCatalog.SUB_ALL
 			_current_page = 0
 			_view_mode = VIEW_GRID
 			_refresh_entries_for_category()
@@ -424,8 +440,43 @@ func _rebuild_bookmarks() -> void:
 		_bookmark_buttons.append(bm)
 
 
+func _rebuild_subcat_bar() -> void:
+	if not is_instance_valid(_subcat_bar):
+		return
+	for child in _subcat_bar.get_children():
+		child.queue_free()
+	_subcat_buttons.clear()
+
+	var subs := CodexCatalog.get_subcategories_for(get_active_category_id())
+	if subs.is_empty():
+		_subcat_bar.visible = false
+		return
+	_subcat_bar.visible = true
+	for sc in subs:
+		var sid := str(sc["id"])
+		var btn := Button.new()
+		btn.text = str(sc["label"])
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0, 26)
+		InkTheme.apply_pixel_font(btn, 12)
+		InkTheme.style_paper_button(btn, sid == _active_subcat_id)
+		btn.pressed.connect(func() -> void:
+			_active_subcat_id = sid
+			_current_page = 0
+			_view_mode = VIEW_GRID
+			_refresh_entries_for_category()
+			_selected_entry_idx = 0 if not _current_entries.is_empty() else -1
+			_selected_entry_id = str(_current_entries[0].get("id", "")) if _selected_entry_idx == 0 else ""
+			_render_current_view(true)
+		)
+		_subcat_bar.add_child(btn)
+		_subcat_buttons.append(btn)
+
+
 func _refresh_entries_for_category() -> void:
-	_current_entries = CodexCatalog.get_entries_by_category(get_active_category_id())
+	var cid := get_active_category_id()
+	var sub := _active_subcat_id if not CodexCatalog.get_subcategories_for(cid).is_empty() else ""
+	_current_entries = CodexCatalog.get_entries_by_category(cid, sub)
 	var total_pages := _total_pages()
 	_current_page = clampi(_current_page, 0, total_pages - 1)
 
@@ -442,6 +493,7 @@ func _render_current_view(auto_focus: bool = false) -> void:
 
 	for i in _bookmark_buttons.size():
 		InkTheme.style_bookmark_button(_bookmark_buttons[i], i == _active_cat_idx)
+	_rebuild_subcat_bar()
 
 	_render_left_index(auto_focus and _view_mode == VIEW_GRID)
 	_render_right_page()
@@ -555,6 +607,9 @@ func _build_index_row(entry: Dictionary, entry_index: int, is_selected: bool) ->
 	tv.add_child(name_lbl)
 
 	var cat_label := CodexCatalog.get_category_label(str(entry.get("category", "")))
+	var sub_id := str(entry.get("subcategory", ""))
+	if sub_id != "":
+		cat_label = "%s·%s" % [cat_label, CodexCatalog.get_subcategory_label(sub_id)]
 	var badge := str(entry.get("badge", ""))
 	var sub_lbl := Label.new()
 	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -567,7 +622,7 @@ func _build_index_row(entry: Dictionary, entry_index: int, is_selected: bool) ->
 	else:
 		sub_lbl.text = str(entry.get("subtitle", cat_label))
 	InkTheme.apply_pixel_font(sub_lbl, 12)
-	sub_lbl.add_theme_color_override("font_color", InkTheme.BOOK_JADE if (discovered and str(entry.get("category", "")) == CodexCatalog.CAT_ULTIMATE) else InkTheme.BOOK_MUTED)
+	sub_lbl.add_theme_color_override("font_color", InkTheme.BOOK_JADE if (discovered and sub_id == CodexCatalog.SUB_ULTIMATE) else InkTheme.BOOK_MUTED)
 	tv.add_child(sub_lbl)
 
 	# Right compact status seal
@@ -655,6 +710,9 @@ func _render_right_page() -> void:
 	var discovered := progress.is_discovered(entry)
 	var cracked := progress.is_cracked(entry)
 	var cat_label := CodexCatalog.get_category_label(str(entry.get("category", "")))
+	var sub_id := str(entry.get("subcategory", ""))
+	if sub_id != "":
+		cat_label = "%s · %s" % [cat_label, CodexCatalog.get_subcategory_label(sub_id)]
 
 	# Top illustrated header (left mounted artwork + right calligraphy title & metadata)
 	var top_row := HBoxContainer.new()
@@ -849,6 +907,7 @@ func _switch_category(delta: int) -> void:
 	if _categories.is_empty():
 		return
 	_active_cat_idx = posmod(_active_cat_idx + delta, _categories.size())
+	_active_subcat_id = CodexCatalog.SUB_ALL
 	_current_page = 0
 	_view_mode = VIEW_GRID
 	_refresh_entries_for_category()
