@@ -32,7 +32,7 @@ var _btn_radius: float = 52.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Settings.settings_changed.connect(_refresh_visibility)
 	InputRig.device_changed.connect(func(_d: String) -> void: _refresh_visibility())
