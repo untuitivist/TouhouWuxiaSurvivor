@@ -16,7 +16,7 @@ func _init() -> void:
 	_test_controls_catalog()
 	_test_settings_persistence_and_rollback()
 	if _failures.is_empty():
-		print("ALL_TESTS_PASSED (22 assertions)")
+		print("ALL_TESTS_PASSED (25 assertions)")
 		quit(0)
 	else:
 		print("TESTS_FAILED: %d" % _failures.size())
@@ -65,6 +65,8 @@ func _test_controls_catalog() -> void:
 	_assert(pad_dup != "", "Duplicate gamepad A rejected for spell")
 	var pad_rt := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_SPELL, {"type": "joy_axis", "axis": JOY_AXIS_TRIGGER_RIGHT, "sign": 1})
 	_assert(pad_rt == "", "Gamepad RT trigger accepted: " + pad_rt)
+	var pad_reset := ControlsCatalog.reset_gamepad_action_default(pad, ControlsCatalog.ACTION_SPELL)
+	_assert(pad_reset == "" and pad[ControlsCatalog.ACTION_SPELL]["button"] == JOY_BUTTON_X, "Gamepad row reset restores default X")
 
 	# 7. Standard console UI navigation (A=accept, B=cancel, Left Stick=cursor)
 	var has_a := false
@@ -96,6 +98,7 @@ func _test_settings_persistence_and_rollback() -> void:
 	mgr.always_show_hitbox = true
 	mgr.show_damage_numbers = false
 	mgr.focus_toggle_mode = true
+	mgr.auto_spell_card = true
 	mgr.screen_shake = 0.5
 	mgr.pause_on_focus_loss = false
 	mgr.mute_on_focus_loss = false
@@ -103,6 +106,7 @@ func _test_settings_persistence_and_rollback() -> void:
 	mgr.max_fps = 120
 	mgr.show_fps = true
 	mgr.touch_mode = 1
+	mgr.touch_swap_sides = true
 	mgr.touch_scale = 1.2
 	mgr.gamepad_deadzone = 0.30
 	_assert(mgr.save_profile(), "Settings saved to test path")
@@ -111,12 +115,12 @@ func _test_settings_persistence_and_rollback() -> void:
 	mgr2.load_profile(test_path)
 	_assert(is_equal_approx(mgr2.master_volume, 0.65), "Master volume persisted")
 	_assert(mgr2.max_fps == 120 and mgr2.show_fps == true, "Video fps & show_fps persisted")
-	_assert(mgr2.touch_mode == 1 and is_equal_approx(mgr2.touch_scale, 1.2), "Touch prefs persisted")
+	_assert(mgr2.touch_mode == 1 and mgr2.touch_swap_sides and is_equal_approx(mgr2.touch_scale, 1.2), "Touch prefs persisted")
 	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.55) and mgr2.always_show_hitbox and not mgr2.show_damage_numbers, "Danmaku readability prefs persisted")
-	_assert(mgr2.focus_toggle_mode and is_equal_approx(mgr2.screen_shake, 0.5) and not mgr2.pause_on_focus_loss and not mgr2.mute_on_focus_loss, "Gameplay & focus prefs persisted")
+	_assert(mgr2.focus_toggle_mode and mgr2.auto_spell_card and is_equal_approx(mgr2.screen_shake, 0.5) and not mgr2.pause_on_focus_loss and not mgr2.mute_on_focus_loss, "Gameplay & focus prefs persisted")
 
 	mgr2.reset_all_defaults()
-	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and mgr2.max_fps == 60, "reset_all_defaults restores baseline")
+	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and not mgr2.auto_spell_card and not mgr2.touch_swap_sides and mgr2.max_fps == 60, "reset_all_defaults restores baseline")
 
 	# Test video confirmation rollback
 	mgr2.apply_video_with_confirm(2, Vector2i(1920, 1080), false, 144)

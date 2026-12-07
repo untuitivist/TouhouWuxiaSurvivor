@@ -321,6 +321,29 @@ static func set_gamepad_binding(pad_bindings: Dictionary, action_id: String, ent
 	return ""
 
 
+static func reset_gamepad_action_default(pad_bindings: Dictionary, action_id: String) -> String:
+	if not pad_bindings.has(action_id):
+		return "无效的操作项。"
+	var def_entry: Variant = null
+	for def in ACTIONS:
+		if def["id"] == action_id:
+			def_entry = def["pad"]
+			break
+	if def_entry == null:
+		pad_bindings[action_id] = null
+		return ""
+	var sig := entry_signature(def_entry)
+	var is_choice := action_id in CHOICE_ACTIONS
+	for def in ACTIONS:
+		var other_id: String = def["id"]
+		if other_id == action_id or (other_id in CHOICE_ACTIONS) != is_choice:
+			continue
+		if entry_signature(pad_bindings[other_id]) == sig:
+			return "%s 正被「%s」占用，无法直接恢复默认。" % [entry_text(def_entry), def["label"]]
+	pad_bindings[action_id] = def_entry.duplicate(true)
+	return ""
+
+
 static func apply_to_input_map(kbm_bindings: Dictionary, pad_bindings: Dictionary, deadzone: float = 0.22) -> void:
 	_kbm_hints.clear()
 	_pad_hints.clear()

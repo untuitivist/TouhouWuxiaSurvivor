@@ -29,6 +29,7 @@ var player_vfx_opacity: float = 0.85
 var always_show_hitbox: bool = false
 var show_damage_numbers: bool = true
 var focus_toggle_mode: bool = false # false=hold, true=toggle
+var auto_spell_card: bool = false
 var screen_shake: float = 1.0 # 0.0 | 0.5 | 1.0
 var pause_on_focus_loss: bool = true
 
@@ -58,6 +59,7 @@ var gamepad_vibration: bool = true
 # Screen / Touch HUD
 var touch_mode: int = 0 # 0=auto, 1=always show, 2=hide
 var touch_floating_stick: bool = true
+var touch_swap_sides: bool = false
 var touch_scale: float = 1.0
 var touch_opacity: float = 0.85
 
@@ -126,6 +128,7 @@ func load_profile(custom_path: String = "") -> void:
 	always_show_hitbox = bool(parsed.get("always_show_hitbox", false))
 	show_damage_numbers = bool(parsed.get("show_damage_numbers", true))
 	focus_toggle_mode = bool(parsed.get("focus_toggle_mode", false))
+	auto_spell_card = bool(parsed.get("auto_spell_card", false))
 	var shake_val := float(parsed.get("screen_shake", 1.0))
 	screen_shake = shake_val if shake_val in SHAKE_LEVELS else 1.0
 	pause_on_focus_loss = bool(parsed.get("pause_on_focus_loss", true))
@@ -155,6 +158,7 @@ func load_profile(custom_path: String = "") -> void:
 
 	touch_mode = clampi(int(parsed.get("touch_mode", 0)), 0, 2)
 	touch_floating_stick = bool(parsed.get("touch_floating_stick", true))
+	touch_swap_sides = bool(parsed.get("touch_swap_sides", false))
 	var ts := float(parsed.get("touch_scale", 1.0))
 	touch_scale = ts if ts in TOUCH_SCALES else 1.0
 	touch_opacity = clampf(float(parsed.get("touch_opacity", 0.85)), 0.35, 1.0)
@@ -171,6 +175,7 @@ func save_profile() -> bool:
 		"always_show_hitbox": always_show_hitbox,
 		"show_damage_numbers": show_damage_numbers,
 		"focus_toggle_mode": focus_toggle_mode,
+		"auto_spell_card": auto_spell_card,
 		"screen_shake": screen_shake,
 		"pause_on_focus_loss": pause_on_focus_loss,
 		"master_volume": master_volume,
@@ -195,6 +200,7 @@ func save_profile() -> bool:
 		"gamepad_vibration": gamepad_vibration,
 		"touch_mode": touch_mode,
 		"touch_floating_stick": touch_floating_stick,
+		"touch_swap_sides": touch_swap_sides,
 		"touch_scale": touch_scale,
 		"touch_opacity": touch_opacity,
 	}
@@ -338,6 +344,16 @@ func rebind_gamepad(action_id: String, entry: Variant) -> String:
 	return err
 
 
+func reset_gamepad_action(action_id: String) -> String:
+	var err := ControlsCatalog.reset_gamepad_action_default(gamepad_bindings, action_id)
+	if err == "":
+		ControlsCatalog.apply_to_input_map(kbm_bindings, gamepad_bindings, gamepad_deadzone)
+		save_profile()
+		bindings_changed.emit()
+		settings_changed.emit()
+	return err
+
+
 func set_gamepad_deadzone(value: float) -> void:
 	gamepad_deadzone = clampf(value, 0.1, 0.45)
 	ControlsCatalog.apply_to_input_map(kbm_bindings, gamepad_bindings, gamepad_deadzone)
@@ -359,6 +375,7 @@ func reset_gameplay_defaults() -> void:
 	always_show_hitbox = false
 	show_damage_numbers = true
 	focus_toggle_mode = false
+	auto_spell_card = false
 	screen_shake = 1.0
 	reduced_motion = false
 	pause_on_focus_loss = true
@@ -390,6 +407,7 @@ func reset_all_defaults() -> void:
 	always_show_hitbox = false
 	show_damage_numbers = true
 	focus_toggle_mode = false
+	auto_spell_card = false
 	screen_shake = 1.0
 	reduced_motion = false
 	pause_on_focus_loss = true
@@ -412,6 +430,7 @@ func reset_all_defaults() -> void:
 	gamepad_vibration = true
 	touch_mode = 0
 	touch_floating_stick = true
+	touch_swap_sides = false
 	touch_scale = 1.0
 	touch_opacity = 0.85
 	_pending_video_rollback.clear()
@@ -442,6 +461,7 @@ func reset_gamepad_defaults() -> void:
 func reset_touch_defaults() -> void:
 	touch_mode = 0
 	touch_floating_stick = true
+	touch_swap_sides = false
 	touch_scale = 1.0
 	touch_opacity = 0.85
 	save_profile()

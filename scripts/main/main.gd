@@ -74,6 +74,7 @@ func _process(delta: float) -> void:
 
 
 func _build_ui() -> void:
+	theme = InkTheme.build_theme()
 	var bg := ColorRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.color = Color(0.051, 0.067, 0.086, 1.0)
@@ -206,16 +207,12 @@ func _refresh_hud() -> void:
 		InputRig.get_action_hint(ControlsCatalog.ACTION_PAUSE),
 		InputRig.get_action_hint(ControlsCatalog.ACTION_DEBUG),
 	]
-	_touch_overlay.set_combat_active(_touch_preview_active)
+	_touch_overlay.set_force_preview(_touch_preview_active)
 
 
 func _toggle_touch_preview() -> void:
 	_touch_preview_active = not _touch_preview_active
-	if _touch_preview_active and Settings.touch_mode == 2:
-		Settings.touch_mode = 1
-	elif _touch_preview_active and not InputRig.should_show_touch_hud():
-		Settings.touch_mode = 1
-	_touch_overlay.set_combat_active(_touch_preview_active)
+	_touch_overlay.set_force_preview(_touch_preview_active)
 	_touch_preview_btn.text = "关闭触控预览" if _touch_preview_active else "预览触控摇杆"
 	InkTheme.style_button(_touch_preview_btn, false, _touch_preview_active)
 

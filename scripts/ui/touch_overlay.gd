@@ -11,6 +11,7 @@ const COLOR_VERMILION := Color(0.808, 0.255, 0.224, 1.0)
 const COLOR_GOLD := Color(0.878, 0.718, 0.376, 1.0)
 
 var combat_active: bool = false
+var force_preview: bool = false
 var spell_ready: bool = true
 
 var _move_pointer: int = -1
@@ -60,9 +61,16 @@ func reset_pointers() -> void:
 	queue_redraw()
 
 
+func set_force_preview(preview: bool) -> void:
+	force_preview = preview
+	if not preview and not combat_active:
+		reset_pointers()
+	_refresh_visibility()
+
+
 func _refresh_visibility() -> void:
 	_recompute_layout()
-	var show_now := combat_active and InputRig.should_show_touch_hud()
+	var show_now := force_preview or (combat_active and InputRig.should_show_touch_hud())
 	if not show_now:
 		reset_pointers()
 	visible = show_now
@@ -78,16 +86,24 @@ func _recompute_layout() -> void:
 	_stick_radius = 78.0 * sc
 	_btn_radius = 52.0 * sc
 
-	_default_stick_center = Vector2(
-		safe.position.x + 110.0 + _stick_radius * 0.7,
-		safe.end.y - 88.0 - _stick_radius * 0.65
-	)
+	if Settings.touch_swap_sides:
+		_default_stick_center = Vector2(
+			safe.end.x - 110.0 - _stick_radius * 0.7,
+			safe.end.y - 88.0 - _stick_radius * 0.65
+		)
+		_dash_center = Vector2(safe.position.x + 98.0 * sc, safe.end.y - 118.0 * sc)
+		_focus_center = Vector2(safe.position.x + 224.0 * sc, safe.end.y - 78.0 * sc)
+		_spell_center = Vector2(safe.position.x + 168.0 * sc, safe.end.y - 234.0 * sc)
+	else:
+		_default_stick_center = Vector2(
+			safe.position.x + 110.0 + _stick_radius * 0.7,
+			safe.end.y - 88.0 - _stick_radius * 0.65
+		)
+		_dash_center = Vector2(safe.end.x - 98.0 * sc, safe.end.y - 118.0 * sc)
+		_focus_center = Vector2(safe.end.x - 224.0 * sc, safe.end.y - 78.0 * sc)
+		_spell_center = Vector2(safe.end.x - 168.0 * sc, safe.end.y - 234.0 * sc)
 	if _move_pointer < 0:
 		_stick_origin = _default_stick_center
-
-	_dash_center = Vector2(safe.end.x - 98.0 * sc, safe.end.y - 118.0 * sc)
-	_focus_center = Vector2(safe.end.x - 224.0 * sc, safe.end.y - 78.0 * sc)
-	_spell_center = Vector2(safe.end.x - 168.0 * sc, safe.end.y - 234.0 * sc)
 
 	var top_y := safe.position.y + 18.0
 	var btn_w := 82.0 * clampf(sc, 0.9, 1.15)
@@ -158,7 +174,8 @@ func _input(event: InputEvent) -> void:
 
 		var vp := get_viewport_rect().size
 		if _move_pointer < 0:
-			if Settings.touch_floating_stick and pos.x <= vp.x * 0.5 and pos.y >= vp.y * 0.2:
+			var in_stick_half := (pos.x >= vp.x * 0.5) if Settings.touch_swap_sides else (pos.x <= vp.x * 0.5)
+			if Settings.touch_floating_stick and in_stick_half and pos.y >= vp.y * 0.2:
 				_move_pointer = touch.index
 				_stick_origin = pos
 				_update_stick(pos)

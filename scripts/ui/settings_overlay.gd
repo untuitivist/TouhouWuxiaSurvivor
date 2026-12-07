@@ -11,12 +11,15 @@ const TABS: Array[String] = ["游玩", "声音", "画面", "键鼠", "手柄", "
 const RESET_ICON_PATH := "res://assets/icons/reset_arrow.svg"
 
 var _reset_icon: Texture2D
+var _sfx_preview_player: AudioStreamPlayer
+var _last_preview_ms: int = 0
 var _active_tab: int = 0
 var _tab_buttons: Array[Button] = []
 var _content_box: VBoxContainer
 var _status_label: Label
 var _confirm_banner: PanelContainer
 var _confirm_label: Label
+var _apply_video_btn: Button
 
 # Draft desktop video fields (applied only on explicit click + 15s confirm)
 var _draft_monitor: int = 0
@@ -37,9 +40,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = InkTheme.build_theme()
 	visible = false
 	if ResourceLoader.exists(RESET_ICON_PATH):
 		_reset_icon = load(RESET_ICON_PATH) as Texture2D
+	_init_sfx_preview()
 	_build_shell()
 	Settings.video_confirm_updated.connect(_on_video_confirm_updated)
 	Settings.settings_changed.connect(_on_settings_changed)
@@ -100,18 +105,18 @@ func _build_shell() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 36)
-	margin.add_theme_constant_override("margin_bottom", 36)
+	margin.add_theme_constant_override("margin_left", 60)
+	margin.add_theme_constant_override("margin_right", 60)
+	margin.add_theme_constant_override("margin_top", 28)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	add_child(margin)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", InkTheme.make_panel(InkTheme.BG_INK, InkTheme.BORDER_PAPER, 8, 24, 20))
+	panel.add_theme_stylebox_override("panel", InkTheme.make_panel(InkTheme.BG_INK, InkTheme.BORDER_PAPER, 8, 22, 16))
 	margin.add_child(panel)
 
 	var root_vbox := VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 14)
+	root_vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(root_vbox)
 
 	# Header bar
@@ -179,18 +184,26 @@ func _build_shell() -> void:
 	revert_btn.pressed.connect(Settings.revert_pending_video)
 	cb_row.add_child(revert_btn)
 
-	# Scrollable content area
+	# Scrollable content area with right & bottom breathing room
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size = Vector2(0, 260)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	root_vbox.add_child(scroll)
+
+	var content_pad := MarginContainer.new()
+	content_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_pad.add_theme_constant_override("margin_right", 14)
+	content_pad.add_theme_constant_override("margin_top", 4)
+	content_pad.add_theme_constant_override("margin_bottom", 10)
+	scroll.add_child(content_pad)
 
 	_content_box = VBoxContainer.new()
 	_content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content_box.add_theme_constant_override("separation", 12)
-	scroll.add_child(_content_box)
+	_content_box.add_theme_constant_override("separation", 9)
+	content_pad.add_child(_content_box)
 
 	# Footer bar (status + version)
 	var footer := HBoxContainer.new()
@@ -246,6 +259,11 @@ func _build_gameplay_tab() -> void:
 	_add_choice_row("凝神触发方式", ["按住生效", "点按切换"], 1 if Settings.focus_toggle_mode else 0, func(idx: int) -> void:
 		Settings.focus_toggle_mode = (idx == 1)
 		InputRig.clear_transient_state()
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("满真气自动释放绝学", Settings.auto_spell_card, func(on: bool) -> void:
+		Settings.auto_spell_card = on
 		Settings.save_profile()
 		Settings.settings_changed.emit()
 	)
@@ -309,6 +327,7 @@ func _build_audio_tab() -> void:
 		Settings.master_volume = v
 		Settings.apply_audio()
 		Settings.save_profile()
+		_play_sfx_chime()
 	)
 	_add_slider_row("音乐音量", Settings.music_volume, 0.0, 1.0, 0.05, func(v: float) -> void:
 		Settings.music_volume = v
@@ -319,6 +338,7 @@ func _build_audio_tab() -> void:
 		Settings.sfx_volume = v
 		Settings.apply_audio()
 		Settings.save_profile()
+		_play_sfx_chime()
 	)
 	_add_toggle_row("背景音乐", Settings.music_enabled, func(on: bool) -> void:
 		Settings.music_enabled = on
@@ -350,9 +370,11 @@ func _build_video_tab() -> void:
 				mon_labels.append("显示器 %d (%d×%d)" % [i + 1, sz.x, sz.y])
 			_add_choice_row("显示器", mon_labels, clampi(_draft_monitor, 0, screen_count - 1), func(idx: int) -> void:
 				_draft_monitor = idx
+				_refresh_apply_video_btn()
 			)
 		_add_choice_row("显示模式", ["窗口", "无边框最大化", "全屏"], _draft_mode, func(idx: int) -> void:
 			_draft_mode = idx
+			_refresh_apply_video_btn()
 		)
 		var res_labels: Array[String] = []
 		var res_idx := 2
@@ -363,9 +385,11 @@ func _build_video_tab() -> void:
 				res_idx = i
 		_add_choice_row("窗口分辨率", res_labels, res_idx, func(idx: int) -> void:
 			_draft_res = Settings.RESOLUTIONS[idx]
+			_refresh_apply_video_btn()
 		)
 		_add_toggle_row("垂直同步 (VSync)", _draft_vsync, func(on: bool) -> void:
 			_draft_vsync = on
+			_refresh_apply_video_btn()
 		)
 
 	var fps_labels: Array[String] = []
@@ -379,6 +403,7 @@ func _build_video_tab() -> void:
 		var chosen := Settings.FRAME_LIMITS[idx]
 		if PlatformInfo.can_resize_window():
 			_draft_fps = chosen
+			_refresh_apply_video_btn()
 		else:
 			Settings.max_fps = chosen
 			Settings.apply_video()
@@ -390,24 +415,19 @@ func _build_video_tab() -> void:
 		Settings.save_profile()
 		Settings.settings_changed.emit()
 	)
-	_add_toggle_row("减少震屏与强闪", Settings.reduced_motion, func(on: bool) -> void:
-		Settings.reduced_motion = on
-		Settings.save_profile()
-		Settings.settings_changed.emit()
-	)
 
 	if PlatformInfo.can_resize_window():
 		var action_row := HBoxContainer.new()
 		action_row.add_theme_constant_override("separation", 12)
 		_content_box.add_child(action_row)
 
-		var apply_btn := Button.new()
-		apply_btn.text = "应用画面更改（15秒确认）"
-		InkTheme.style_button(apply_btn, true)
-		apply_btn.pressed.connect(func() -> void:
+		_apply_video_btn = Button.new()
+		_apply_video_btn.pressed.connect(func() -> void:
 			Settings.apply_video_with_confirm(_draft_mode, _draft_res, _draft_vsync, _draft_fps, _draft_monitor)
+			_refresh_apply_video_btn()
 		)
-		action_row.add_child(apply_btn)
+		action_row.add_child(_apply_video_btn)
+		_refresh_apply_video_btn()
 
 		var reset_btn := Button.new()
 		reset_btn.text = "恢复画面默认"
@@ -532,12 +552,29 @@ func _build_gamepad_tab() -> void:
 		var is_cap := (_capture_kind == "gamepad" and _capture_action == aid)
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.text = "请按手柄按键或扳机..." if is_cap else ControlsCatalog.entry_text(entry)
+		btn.text = "请按手柄按键或扳机..." if is_cap else ControlsCatalog.entry_text(entry, "无")
 		InkTheme.style_button(btn, is_cap)
 		btn.pressed.connect(func() -> void:
 			_begin_capture("gamepad", aid, 0)
 		)
 		row.add_child(btn)
+
+		var reset_btn := Button.new()
+		reset_btn.custom_minimum_size = Vector2(44, 0)
+		reset_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if _reset_icon != null:
+			reset_btn.icon = _reset_icon
+		else:
+			reset_btn.text = "↺"
+		reset_btn.tooltip_text = "恢复该项默认手柄键"
+		InkTheme.style_button(reset_btn)
+		reset_btn.pressed.connect(func() -> void:
+			_cancel_capture()
+			var err := Settings.reset_gamepad_action(aid)
+			_status_label.text = err if err != "" else "「%s」手柄按键已恢复默认。" % def["label"]
+			_rebuild_tab()
+		)
+		row.add_child(reset_btn)
 
 	_add_reset_row("恢复默认手柄映射", func() -> void:
 		Settings.reset_gamepad_defaults()
@@ -554,6 +591,11 @@ func _build_touch_tab() -> void:
 	)
 	_add_toggle_row("左侧浮动摇杆（按哪出哪）", Settings.touch_floating_stick, func(on: bool) -> void:
 		Settings.touch_floating_stick = on
+		Settings.save_profile()
+		Settings.settings_changed.emit()
+	)
+	_add_toggle_row("左右手布局互换", Settings.touch_swap_sides, func(on: bool) -> void:
+		Settings.touch_swap_sides = on
 		Settings.save_profile()
 		Settings.settings_changed.emit()
 	)
@@ -646,12 +688,12 @@ func _handle_capture_event(event: InputEvent) -> void:
 
 func _add_slider_row(label_text: String, initial: float, min_v: float, max_v: float, step_v: float, on_change: Callable) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 10)
 	_content_box.add_child(row)
 
 	var lbl := Label.new()
 	lbl.text = label_text
-	lbl.custom_minimum_size = Vector2(200, 0)
+	lbl.custom_minimum_size = Vector2(220, 0)
 	lbl.add_theme_color_override("font_color", InkTheme.PAPER)
 	row.add_child(lbl)
 
@@ -678,12 +720,12 @@ func _add_slider_row(label_text: String, initial: float, min_v: float, max_v: fl
 
 func _add_toggle_row(label_text: String, initial: bool, on_change: Callable) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 10)
 	_content_box.add_child(row)
 
 	var lbl := Label.new()
 	lbl.text = label_text
-	lbl.custom_minimum_size = Vector2(200, 0)
+	lbl.custom_minimum_size = Vector2(220, 0)
 	lbl.add_theme_color_override("font_color", InkTheme.PAPER)
 	row.add_child(lbl)
 
@@ -707,7 +749,7 @@ func _add_choice_row(label_text: String, choices: Array[String], selected: int, 
 
 	var lbl := Label.new()
 	lbl.text = label_text
-	lbl.custom_minimum_size = Vector2(200, 0)
+	lbl.custom_minimum_size = Vector2(220, 0)
 	lbl.add_theme_color_override("font_color", InkTheme.PAPER)
 	row.add_child(lbl)
 
@@ -758,6 +800,57 @@ func _sync_video_draft() -> void:
 	_draft_res = Settings.resolution
 	_draft_vsync = Settings.vsync
 	_draft_fps = Settings.max_fps
+
+
+func _has_video_draft_changes() -> bool:
+	return (
+		_draft_monitor != Settings.monitor_index
+		or _draft_mode != Settings.window_mode
+		or _draft_res != Settings.resolution
+		or _draft_vsync != Settings.vsync
+		or _draft_fps != Settings.max_fps
+	)
+
+
+func _refresh_apply_video_btn() -> void:
+	if not is_instance_valid(_apply_video_btn):
+		return
+	var dirty := _has_video_draft_changes()
+	_apply_video_btn.text = "应用画面更改（15秒确认）" if dirty else "画面已是当前设置"
+	_apply_video_btn.disabled = not dirty
+	InkTheme.style_button(_apply_video_btn, dirty)
+
+
+func _init_sfx_preview() -> void:
+	# Tiny procedural jade-chime WAV (0.09s, 22050Hz 8-bit) so audio sliders give instant tactile feedback with 0 external files.
+	_sfx_preview_player = AudioStreamPlayer.new()
+	_sfx_preview_player.bus = &"SFX"
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_8_BITS
+	wav.mix_rate = 22050
+	wav.stereo = false
+	var count := 1984 # ~0.09s
+	var bytes := PackedByteArray()
+	bytes.resize(count)
+	for i in count:
+		var t := float(i) / 22050.0
+		var env := exp(-t * 34.0)
+		var sample := (sin(TAU * 880.0 * t) * 0.65 + sin(TAU * 1320.0 * t) * 0.35) * env * 0.35
+		bytes[i] = int(clampf(sample * 127.0, -127.0, 127.0)) & 0xFF
+	wav.data = bytes
+	_sfx_preview_player.stream = wav
+	add_child(_sfx_preview_player)
+
+
+func _play_sfx_chime() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_preview_ms < 120:
+		return
+	_last_preview_ms = now
+	if is_instance_valid(_sfx_preview_player):
+		_sfx_preview_player.play()
 
 
 func _on_video_confirm_updated(seconds_left: float, active: bool) -> void:
