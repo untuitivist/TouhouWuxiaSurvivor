@@ -118,9 +118,9 @@ static func entry_signature(entry: Variant) -> String:
 	return ""
 
 
-static func entry_text(entry: Variant) -> String:
+static func entry_text(entry: Variant, empty_label: String = "无") -> String:
 	if not (entry is Dictionary):
-		return "未绑定"
+		return empty_label
 	var t := str(entry.get("type", ""))
 	if t == "key":
 		return OS.get_keycode_string(int(entry.get("code", KEY_NONE)))
@@ -195,10 +195,14 @@ static func normalize_kbm_bindings(source: Variant) -> Dictionary:
 					occupied[sig] = true
 		result[aid] = pair
 
+	# Compact so primary (slot 0) is always populated before secondary (slot 1).
 	for def in ACTIONS:
 		var aid: String = def["id"]
 		var pair: Array = result[aid]
-		if pair[0] != null or pair[1] != null:
+		if pair[0] == null and pair[1] != null:
+			pair[0] = pair[1]
+			pair[1] = null
+		if pair[0] != null:
 			continue
 		var candidates: Array = []
 		for item in defaults[aid]:
@@ -247,8 +251,16 @@ static func set_kbm_binding(bindings: Dictionary, action_id: String, slot: int, 
 	if entry is Dictionary and str(entry.get("type", "")) == "key" and int(entry.get("code", 0)) == KEY_ESCAPE and action_id != ACTION_PAUSE:
 		return "Esc 永久保留为安全返回键。"
 	var pair: Array = bindings[action_id]
-	if entry == null and pair[1 - slot] == null:
-		return "每个操作至少保留一个键鼠绑定。"
+	if entry == null:
+		if slot == 0:
+			if pair[1] == null:
+				return "主键不可为空，每个操作至少保留一个按键。"
+			# Promote secondary to primary when clearing primary.
+			pair[0] = pair[1]
+			pair[1] = null
+			return ""
+		pair[1] = null
+		return ""
 	var sig := entry_signature(entry)
 	if sig != "":
 		for def in ACTIONS:
@@ -260,6 +272,9 @@ static func set_kbm_binding(bindings: Dictionary, action_id: String, slot: int, 
 				if entry_signature(other_pair[other_slot]) == sig:
 					return "%s 已用于「%s」，请先修改该绑定。" % [entry_text(entry), def["label"]]
 	pair[slot] = entry.duplicate(true) if entry is Dictionary else null
+	if pair[0] == null and pair[1] != null:
+		pair[0] = pair[1]
+		pair[1] = null
 	return ""
 
 

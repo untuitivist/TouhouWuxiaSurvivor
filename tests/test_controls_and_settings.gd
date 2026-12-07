@@ -16,7 +16,7 @@ func _init() -> void:
 	_test_controls_catalog()
 	_test_settings_persistence_and_rollback()
 	if _failures.is_empty():
-		print("ALL_TESTS_PASSED (12 assertions)")
+		print("ALL_TESTS_PASSED (14 assertions)")
 		quit(0)
 	else:
 		print("TESTS_FAILED: %d" % _failures.size())
@@ -46,9 +46,13 @@ func _test_controls_catalog() -> void:
 	var side_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_SPELL, 1, {"type": "mouse", "button": MOUSE_BUTTON_XBUTTON1})
 	_assert(side_err == "", "Side mouse button accepted: " + side_err)
 
-	# 5. Last-key protection
+	# 5. Primary required, secondary optional & auto-promoted if primary cleared
 	var clear_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_FOCUS, 0, null)
-	_assert(clear_err != "", "Cannot clear the only remaining key on focus")
+	_assert(clear_err != "", "Cannot clear primary when secondary is empty")
+	var clear_sec_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_UP, 1, null)
+	_assert(clear_sec_err == "" and kbm[ControlsCatalog.ACTION_UP][1] == null, "Secondary can be cleared to null")
+	var promote_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_DOWN, 0, null)
+	_assert(promote_err == "" and kbm[ControlsCatalog.ACTION_DOWN][0] != null and kbm[ControlsCatalog.ACTION_DOWN][1] == null, "Clearing primary promotes secondary into primary")
 
 	# 6. Gamepad rebind + conflict rejection
 	var pad_dup := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_SPELL, {"type": "joy_btn", "button": JOY_BUTTON_A})

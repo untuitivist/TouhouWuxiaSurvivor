@@ -294,6 +294,24 @@ func _build_video_tab() -> void:
 
 
 func _build_kbm_tab() -> void:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	_content_box.add_child(header)
+
+	var h_act := Label.new()
+	h_act.text = "操作"
+	h_act.custom_minimum_size = Vector2(220, 0)
+	h_act.add_theme_color_override("font_color", InkTheme.MUTED)
+	header.add_child(h_act)
+
+	for col_title in ["主键", "副键（可无）"]:
+		var hc := Label.new()
+		hc.text = col_title
+		hc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hc.add_theme_color_override("font_color", InkTheme.MUTED)
+		header.add_child(hc)
+
 	for def in ControlsCatalog.ACTIONS:
 		var aid: String = def["id"]
 		var pair: Array = Settings.kbm_bindings.get(aid, [null, null])
@@ -311,7 +329,7 @@ func _build_kbm_tab() -> void:
 			var is_cap := (_capture_kind == "kbm" and _capture_action == aid and _capture_slot == slot)
 			var btn := Button.new()
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.text = "请按键或鼠标键..." if is_cap else ControlsCatalog.entry_text(pair[slot])
+			btn.text = "请按键或鼠标键..." if is_cap else ControlsCatalog.entry_text(pair[slot], "无")
 			InkTheme.style_button(btn, is_cap)
 			btn.pressed.connect(func() -> void:
 				_begin_capture("kbm", aid, slot)
