@@ -12,7 +12,7 @@
       "accent": "#73C2AB",
       "unlock_mode": "default",
       "art_slot": "res://assets/codex/hero_youmu.png",
-      "fallback_art": "res://assets/portraits/youmu_portrait.png",
+      "fallback_art": "res://assets/portraits/youmu_select.png",
       "monogram": "剑",
       "mechanics": [
         "专属特质「劈弹」：楼观剑气与拔刀居合可斩碎普通敌弹，迸出剑意并触发心法联动。",
@@ -35,7 +35,7 @@
       "accent": "#CF4038",
       "unlock_mode": "default",
       "art_slot": "res://assets/codex/hero_reimu.png",
-      "fallback_art": "res://assets/portraits/reimu_portrait.png",
+      "fallback_art": "res://assets/portraits/reimu_select.png",
       "monogram": "札",
       "mechanics": [
         "专属特质「化劲」：更大的擦弹环与真气转化率，擅长借结界减速敌弹、化敌势为己用。",
@@ -278,7 +278,7 @@
       "unlock_mode": "default",
       "lore_id": "crack_youmu_p1",
       "art_slot": "res://assets/codex/ult_youmu_eternal.png",
-      "fallback_art": "res://assets/portraits/youmu_portrait.png",
+      "fallback_art": "res://assets/portraits/youmu_select.png",
       "monogram": "劫",
       "mechanics": [
         "触发源：真气槽蓄满时自动发动，无需手动按大招键。",
@@ -348,7 +348,7 @@
       "unlock_mode": "default",
       "lore_id": "crack_reimu_p1",
       "art_slot": "res://assets/codex/ult_reimu_fantasy.png",
-      "fallback_art": "res://assets/portraits/reimu_portrait.png",
+      "fallback_art": "res://assets/portraits/reimu_select.png",
       "monogram": "封",
       "mechanics": [
         "触发源：真气槽蓄满时自动发动，无需手动按大招键。",
@@ -458,7 +458,7 @@
       "unlock_mode": "encounter",
       "lore_id": "crack_youmu_p1",
       "art_slot": "res://assets/codex/boss_youmu.png",
-      "fallback_art": "res://assets/portraits/youmu_portrait.png",
+      "fallback_art": "res://assets/portraits/youmu_select.png",
       "monogram": "宿",
       "mechanics": [
         "独立 Boss 行为树：自带地上预警线与清晰生门，不直接照搬玩家追踪招式。",
@@ -482,7 +482,7 @@
       "unlock_mode": "encounter",
       "lore_id": "crack_reimu_p1",
       "art_slot": "res://assets/codex/boss_reimu.png",
-      "fallback_art": "res://assets/portraits/reimu_portrait.png",
+      "fallback_art": "res://assets/portraits/reimu_select.png",
       "monogram": "宿",
       "mechanics": [
         "独立 Boss 行为树：以几何扎阵与阴阳玉弹幕构筑可读生门，考验凝神穿弹与劈弹破阵。",
