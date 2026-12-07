@@ -109,37 +109,29 @@ func _build_ui() -> void:
 		title_lbl.text = "幻想武林"
 		title_lbl.add_theme_font_size_override("font_size", 56)
 		title_lbl.add_theme_color_override("font_color", InkTheme.PAPER)
-		title_lbl.add_theme_color_override("font_shadow_color", Color(0.01, 0.02, 0.03, 0.85))
+		title_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.07, 1.0))
+		title_lbl.add_theme_constant_override("outline_size", 6)
+		title_lbl.add_theme_color_override("font_shadow_color", Color(0.42, 0.28, 0.10, 0.7))
 		title_lbl.add_theme_constant_override("shadow_offset_x", 2)
-		title_lbl.add_theme_constant_override("shadow_offset_y", 3)
+		title_lbl.add_theme_constant_override("shadow_offset_y", 4)
 		title_row.add_child(title_lbl)
 
 		var seal := PanelContainer.new()
 		seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var seal_style := StyleBoxFlat.new()
-		seal_style.bg_color = Color(0.68, 0.17, 0.16, 0.94)
-		seal_style.border_color = Color(0.92, 0.84, 0.72, 0.72)
-		seal_style.set_border_width_all(1)
-		seal_style.set_corner_radius_all(3)
-		seal_style.content_margin_left = 10
-		seal_style.content_margin_right = 10
-		seal_style.content_margin_top = 6
-		seal_style.content_margin_bottom = 6
-		seal.add_theme_stylebox_override("panel", seal_style)
+		seal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		seal.add_theme_stylebox_override("panel", InkTheme.make_seal_panel())
 		title_row.add_child(seal)
 
 		var seal_lbl := Label.new()
 		seal_lbl.text = "残卷异闻"
 		seal_lbl.add_theme_font_size_override("font_size", 18)
-		seal_lbl.add_theme_color_override("font_color", Color(0.96, 0.93, 0.88, 1.0))
+		seal_lbl.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86, 1.0))
+		seal_lbl.add_theme_color_override("font_outline_color", Color(0.24, 0.05, 0.06, 0.95))
+		seal_lbl.add_theme_constant_override("outline_size", 2)
 		seal.add_child(seal_lbl)
 
-	# Subtle brush divider
-	var rule := ColorRect.new()
-	rule.custom_minimum_size = Vector2(260, 1)
-	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	rule.color = Color(0.76, 0.72, 0.65, 0.35)
-	menu_column.add_child(rule)
+	# Pixel gold-ornamented divider
+	menu_column.add_child(InkTheme.make_divider(268.0))
 
 	# Menu buttons
 	var btn_stack := VBoxContainer.new()

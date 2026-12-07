@@ -9,7 +9,7 @@ signal closed
 
 const TABS: Array[String] = ["游玩", "声音", "画面", "控制"]
 const CONTROL_SUBTABS: Array[String] = ["键鼠", "手柄", "触控"]
-const RESET_ICON_PATH := "res://assets/icons/reset_arrow.svg"
+const RESET_ICON_PATH := "res://assets/ui/pixel/reset_arrow_px.png"
 
 var reset_icon: Texture2D
 var confirming_reset_all: bool = false

@@ -190,8 +190,9 @@ func _build_shell() -> void:
 func _build_portrait_slot(c: Dictionary) -> Control:
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size = Vector2(0, 210)
+	frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var accent: Color = c["accent"]
-	frame.add_theme_stylebox_override("panel", InkTheme.make_panel(Color(0.065, 0.084, 0.110, 0.95), Color(accent, 0.45), 5, 0, 0))
+	frame.add_theme_stylebox_override("panel", InkTheme.make_pixel_box("card_lacquer.png", 8, 6, 6))
 
 	var path: String = c["portrait"]
 	if ResourceLoader.exists(path):
