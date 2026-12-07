@@ -1,0 +1,101 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0-opt.safetensors"
+    },
+    "_meta": {
+      "title": "Base Checkpoint (Animagine XL 4.0)"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "pixel-art-xl.safetensors",
+      "strength_model": 0.65,
+      "strength_clip": 0.65
+    },
+    "_meta": {
+      "title": "Style Lock LoRA (Pixel Art XL)"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "tile_seed.png"
+    },
+    "_meta": {
+      "title": "Structural Tile Seed Slot"
+    }
+  },
+  "4": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["3", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Encode Tile Structure"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "pixel art, top-down 2D RPG stone floor texture, weathered ancient dark indigo courtyard cobblestones, damp dark moss between stones, tiny dark fallen bamboo leaves, moonlit night, very low contrast dark blue-slate palette, no humans, scenery, full frame"
+    },
+    "_meta": {
+      "title": "Tile Positive Prompt Slot"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "bright colors, high contrast, white lines, neon, characters, trees, perspective, horizon, sky, text, watermark, frame, border, blurry, 3d render"
+    },
+    "_meta": {
+      "title": "Tile Negative Prompt Lock"
+    }
+  },
+  "7": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["2", 0],
+      "positive": ["5", 0],
+      "negative": ["6", 0],
+      "latent_image": ["4", 0],
+      "seed": 20260733,
+      "steps": 24,
+      "cfg": 5.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 0.56
+    },
+    "_meta": {
+      "title": "Structure-Guided Tile Sampler"
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["7", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["8", 0],
+      "filename_prefix": "tws_pixel_tile"
+    },
+    "_meta": {
+      "title": "Output Tile"
+    }
+  }
+}

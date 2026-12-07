@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "project": "幻想武林 · 残卷异闻",
+  "art_direction": "All-Pixel Touhou x Wuxia (16-bit/32-bit crisp dark-outlined sprites over low-contrast dark indigo night-bamboo pixel ground)",
+  "model_stack": {
+    "checkpoint": "animagine-xl-4.0-opt.safetensors",
+    "pixel_lora": "pixel-art-xl.safetensors",
+    "pixel_lora_strength_model": 0.75,
+    "pixel_lora_strength_clip": 0.75,
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "steps": 26,
+    "cfg": 5.0
+  },
+  "texel_specs": {
+    "ground_tile": {
+      "native_px": [64, 64],
+      "display_scale": 2,
+      "seamless": true,
+      "contrast_rule": "Ultra-low contrast dark indigo/slate-moss (#101820 - #253440) so bright bullets and foreground sprites pop effortlessly."
+    },
+    "unit_sprite": {
+      "native_px": [64, 64],
+      "display_scale": 2,
+      "outline_hex": "#1E161A",
+      "baseline_pad_bottom_px": 2
+    },
+    "boss_or_stele": {
+      "native_px": [96, 96],
+      "display_scale": 2,
+      "outline_hex": "#1E161A",
+      "baseline_pad_bottom_px": 2
+    },
+    "icon_or_pickup": {
+      "native_px": [32, 32],
+      "display_scale": 2,
+      "outline_hex": "#1E161A"
+    },
+    "select_portrait": {
+      "native_px": [144, 208],
+      "display_scale": 4,
+      "reference_anchors": [
+        "assets/portraits/youmu_select.png",
+        "assets/portraits/reimu_select.png"
+      ]
+    }
+  },
+  "master_palette": {
+    "outline_dark": "#1E161A",
+    "night_ink_deep": "#101820",
+    "night_slate": "#1B2834",
+    "night_bamboo": "#1A2C2A",
+    "rice_paper": "#F0E6D2",
+    "baiyulou_jade": "#3E997F",
+    "hakurei_vermilion": "#C93B32",
+    "antique_gold": "#E6B85C",
+    "ice_cyan": "#6CC2E8",
+    "lantern_amber": "#F0A848"
+  },
+  "global_style_prefix": "pixel art, 16-bit 32-bit JRPG game sprite, crisp square pixels, clean 1px dark espresso-brown outline, cel-shaded pixel clusters, warm limited color palette, sharp edges, masterpiece",
+  "global_negative_prompt": "smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, soft gradient, 3d render, photorealistic, realistic lighting, floor shadow, drop shadow, text, watermark, signature, frame, border, multiple views, messy background, lowres, jpeg artifacts",
+  "factions": {
+    "baiyulou": {
+      "label": "白玉剑宗（妖梦系）",
+      "must_include": "wuxia swordswoman short cross-collar jade-green martial tunic, dark charcoal shoulder trim, antique gold piping, white wrist-bound martial sleeves with dark jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade martial overskirt, charcoal baggy martial trousers, white-wrapped jade-laced martial boots, katana roukanken, floating white phantom myon",
+      "must_avoid": "wide ceremonial miko sleeves, long pleated shrine skirt, wooden gohei, taoist robe"
+    },
+    "hakurei": {
+      "label": "博丽古观（灵梦系）",
+      "must_include": "ancient taoist mountain shrine maiden wuxia attire, giant crimson hair bow with white lace, floating sheer ivory ribbon stole, crimson embroidered cloud-collar short jacket, huge detached fluttering white ceremonial wide sleeves with crimson-gold borders, bare delicate wrists, silk waist sash with jade yin-yang pendant and brass bell, long flowing crimson pleated skirt with gold cloud embroidery, white tabi socks, crimson shrine sandals, gohei wand, red-white yin-yang orb, vermilion paper talismans",
+      "must_avoid": "black shoulder armor, wrist bracers, baggy martial trousers, laced warrior boots, sword sect vest"
+    },
+    "night_yokai": {
+      "label": "夜境异妖（杂兵/精英）",
+      "must_include": "touhou folklore yokai reimagined in ancient wuxia night forest, distinct readable silhouette, high contrast warm lantern or crisp ice accents, centered full body game sprite",
+      "must_avoid": "modern clothes, sci-fi armor, dark muddy silhouette that blends into black background"
+    },
+    "stele_prop": {
+      "label": "夜境古碑与场景器物",
+      "must_include": "top-down 3/4 RPG game prop, weathered carved ancient stone stele or stone lantern in dark bamboo shrine, moss accents, faded vermilion lacquer seal detail, crisp pixel art",
+      "must_avoid": "isometric grid lines, giant landscape, human characters, text overlays"
+    }
+  }
+}

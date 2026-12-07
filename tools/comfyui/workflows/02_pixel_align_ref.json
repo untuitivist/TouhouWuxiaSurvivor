@@ -1,0 +1,114 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0-opt.safetensors"
+    },
+    "_meta": {
+      "title": "Base Checkpoint (Animagine XL 4.0)"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "pixel-art-xl.safetensors",
+      "strength_model": 0.70,
+      "strength_clip": 0.70
+    },
+    "_meta": {
+      "title": "Style Lock LoRA (Pixel Art XL)"
+    }
+  },
+  "3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "youmu_ref_magenta.png"
+    },
+    "_meta": {
+      "title": "Reference Image Slot (Portrait or TH10.5 Action Frame)"
+    }
+  },
+  "4": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": ["3", 0],
+      "upscale_method": "nearest-exact",
+      "width": 1024,
+      "height": 1024,
+      "crop": "disabled"
+    },
+    "_meta": {
+      "title": "Normalize Ref Canvas"
+    }
+  },
+  "5": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["4", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Encode Reference Structure"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "pixel art, 16-bit 32-bit JRPG top-down action game sprite, crisp square pixels, clean 1px dark espresso-brown outline, cel-shaded pixel clusters, konpaku youmu, silver bob hair, black hair ribbon, teal eyes, wuxia swordswoman short cross-collar jade-green martial tunic, dark charcoal shoulder trim, gold piping, white sleeves with jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, jade-laced martial boots, slashing forward with long katana roukanken, floating white phantom myon, full body centered, plain solid flat magenta chroma background (#903868), no shadow, masterpiece"
+    },
+    "_meta": {
+      "title": "Positive Prompt Slot"
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, soft gradient, 3d render, floor shadow, drop shadow, text, watermark, frame, border, multiple views, complex background, cropped feet, lowres"
+    },
+    "_meta": {
+      "title": "Negative Prompt Lock"
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["2", 0],
+      "positive": ["6", 0],
+      "negative": ["7", 0],
+      "latent_image": ["5", 0],
+      "seed": 20260712,
+      "steps": 26,
+      "cfg": 5.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 0.45
+    },
+    "_meta": {
+      "title": "Aligned Sampler (Seed & Denoise Slot)"
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["9", 0],
+      "filename_prefix": "tws_pixel_aligned"
+    },
+    "_meta": {
+      "title": "Output Image"
+    }
+  }
+}

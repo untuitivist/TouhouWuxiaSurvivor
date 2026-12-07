@@ -1,0 +1,93 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0-opt.safetensors"
+    },
+    "_meta": {
+      "title": "Base Checkpoint (Animagine XL 4.0)"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "pixel-art-xl.safetensors",
+      "strength_model": 0.75,
+      "strength_clip": 0.75
+    },
+    "_meta": {
+      "title": "Style Lock LoRA (Pixel Art XL)"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "pixel art, retro game sprite, solo, single monster, centered, full body, simple background, solid blue background, floating japanese paper lantern yokai monster, glowing amber flame inside, red paper talisman hanging, cute dark outline, no humans, masterpiece"
+    },
+    "_meta": {
+      "title": "Positive Prompt Slot"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "multiple views, sprite sheet, stripes, striped background, floor shadow, drop shadow, smooth anime, painterly, blurry, 3d render, text, watermark, frame, border, lowres"
+    },
+    "_meta": {
+      "title": "Negative Prompt Lock"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Canvas Size Slot"
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["2", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["5", 0],
+      "seed": 20260721,
+      "steps": 26,
+      "cfg": 5.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Sampler (Seed Slot)"
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["7", 0],
+      "filename_prefix": "tws_pixel_design"
+    },
+    "_meta": {
+      "title": "Output Image"
+    }
+  }
+}
