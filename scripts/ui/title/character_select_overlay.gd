@@ -20,7 +20,7 @@ const ROSTER: Array[Dictionary] = [
 		"sect": "白玉剑宗 · 双剑客",
 		"seal_word": "剑",
 		"accent": Color(0.45, 0.78, 0.68, 1.0),
-		"portrait": "res://assets/portraits/youmu_portrait.png",
+		"portrait": "res://assets/portraits/youmu_select.png",
 		"idle_strip": "res://assets/sprites/youmu_idle_strip.png",
 		"style": "近中程劈弹  ·  疾风居合",
 		"quote": "「楼观可斩形、斩气，亦可斩漫天暗器。」",
@@ -37,7 +37,7 @@ const ROSTER: Array[Dictionary] = [
 		"sect": "博丽古观 · 守山巫女",
 		"seal_word": "札",
 		"accent": Color(0.86, 0.30, 0.26, 1.0),
-		"portrait": "res://assets/portraits/reimu_portrait.png",
+		"portrait": "res://assets/portraits/reimu_select.png",
 		"idle_strip": "res://assets/sprites/reimu_idle_strip.png",
 		"style": "游斗控场  ·  阵法化劲",
 		"quote": "「规矩乱了，便该下山以御札结界收拾干净。」",
@@ -244,10 +244,11 @@ func _build_stage() -> void:
 
 	_portrait_rect = TextureRect.new()
 	_portrait_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_portrait_rect.offset_left = -16
-	_portrait_rect.offset_top = -6
-	_portrait_rect.offset_right = 12
-	_portrait_rect.offset_bottom = 14
+	_portrait_rect.offset_left = -8
+	_portrait_rect.offset_top = -4
+	_portrait_rect.offset_right = 8
+	_portrait_rect.offset_bottom = 8
+	_portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	showcase.add_child(_portrait_rect)
