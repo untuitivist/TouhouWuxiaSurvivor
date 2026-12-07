@@ -1,52 +1,54 @@
-# 全像素统一画风资产生产管线（All-Pixel ComfyUI Pipeline）
+# 全像素美术管线规范（All-Pixel v2：128px · 3/4 斜俯视 · 八方向）
 
-> 目标：通过「设计锁（Style Bible）+ 原生 ComfyUI 工作流锁 + 确定性像素对齐后处理」，让本机 RTX 4070 Ti（12 GB）通过 `comfy-mcp` 稳定产出风格、颗粒、色温、基线完全统一的全像素游戏素材。
+本管线基于本机 ComfyUI（`http://127.0.0.1:8188`，RTX 4070 Ti）+ `comfy-mcp` 构建，**全部本地免费出图**，目标是把选人立绘、局内 8 方向战斗精灵、敌人、古碑物件与暗夜庭院地砖锁定在同一套 **3/4 斜俯视像素语法**下。
 
----
+## 1. 核心透视与尺度锁（v2 规范）
 
-## 一、统一像素铁律（摘自 `tools/comfyui/style_bible.json`）
+所有参数单一真相源位于 [style_bible.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/style_bible.json)：
 
-全游戏基准逻辑分辨率 `1280×720`，世界内统一采用 **`2×` 逻辑像素显示**（`Nearest` 采样 + `2D Pixel Snap`）：
+- **镜头视角**：正交 **3/4 斜俯视（约 35° 俯角，无透视消失点）**
+  - **角色 / 敌人**：3.5–4 头身修长武侠比例（方案 B），微俯 3/4 视角，脚底统一由程序叠加 `#0A0D14` 椭圆接地影（严禁 AI 自己画影子）。
+  - **八方向规则（5 基准 + 3 镜像）**：仅绘制 **5 个基准朝向** `[S, SE, E, NE, N]`，运行时由 Godot 自动水平镜像得到 `[SW, W, NW]`，兼顾 8 方向手感与资产体量。
+  - **地砖**：横宽竖略扁的 **4:3 斜俯石板**（每块 `128×128` 铺 3×4 宽古院石板，南侧带微暗厚边，低对比暗靛蓝 `#101820 ~ #2A3B48`）。
+  - **高大场景物件（古碑 / 鸟居 / 石灯）**：严格正交 3/4，**同时可见顶面厚度（20–30%）+ 正面立面（70–80%）**。
+- **原生分辨率（相对 v1 全面翻倍，1280×720 视口下 1:1 原生显示）**：
+  - 地面无缝地砖：`128×128`
+  - 角色 / 常规敌人：`128×128`（`baseline_pad_bottom = 8`，`1px #1E161A` 描边，36 色量化）
+  - 精英 / Boss / 古碑：`192×192`（`baseline_pad_bottom = 10`，`1px #1E161A` 描边，40 色量化）
+  - 技能 / 掉落图标：`64×64`
 
-| 资产类型 | 原生像素网格 | 导出尺寸（2×） | 视觉红线 |
-| :--- | :--- | :--- | :--- |
-| **战场无缝地面砖** | `64×64` | `128×128` | 极低对比冷青墨（`#101820 ~ #253440`），四边无缝循环，绝不抢弹幕视线 |
-| **自机小人 / 普通杂兵** | `64×64` | `128×128` | `1px` 深玄褐描边（`#1E161A`），高辨识武侠服设色块，统一脚底基线 |
-| **精英 / Boss / 古碑** | `96×96` | `192×192` | 同 `1px` 描边厚度，更大剪影体量 |
-| **掉落物 / 招式与残卷图标** | `32×32` | `64×64` | 轮廓干脆、高亮色点 |
-| **选人界面立绘** | `~144×208` | `845×1221` | 门派服设严格区隔（白玉剑宗短打武裤 vs 博丽古观仙带马面裙） |
+## 2. 本地模型栈与采样甜点
 
----
+- 底模：`animagine-xl-4.0-opt.safetensors`（通过 `extra_model_paths.yaml` 挂载共享目录）
+- 像素 LoRA：`pixel-art-xl.safetensors`（角色/物件 `0.72`，大物件 `0.62–0.72`，地砖 `0.68`）
+- 采样器：`euler_ancestral` / `normal` / `steps = 24–28` / **`cfg = 5.0`**（实测 5.0 色彩最稳，不烧色）
 
-## 二、3 套纯原生本地 ComfyUI 工作流（`tools/comfyui/workflows/`）
+## 3. 四条专用 ComfyUI 工作流
 
-全部使用 ComfyUI 内置节点（零第三方 `custom_nodes` 依赖），底模固定 `animagine-xl-4.0-opt.safetensors` + 风格 LoRA `pixel-art-xl.safetensors`（权重 `0.9`）：
+| 工作流 | 用途 | 关键参数 |
+| --- | --- | --- |
+| [01_pixel_design.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/01_pixel_design.json) | 新敌人 / 古碑 / 3/4 场景物件单图设计 | 纯蓝/纯品红抠图底，`1024×1024`，`denoise 1.0` |
+| [02_pixel_align_ref.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/02_pixel_align_ref.json) | 喂入新立绘或动作/朝向参考图做对齐重绘 | `LoadImage` + `denoise 0.45–0.58`，锁门派服设与 3.5–4 头身 |
+| [03_pixel_tile_bg.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/03_pixel_tile_bg.json) | 4:3 斜俯暗夜庭院青石地砖（结构引导 `img2img`） | 先跑 `seed-tile` 生成斜俯石板底图，`denoise 0.54` |
+| [04_pixel_5dir_sheet.json](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/workflows/04_pixel_5dir_sheet.json) | 单次出图锁定同一角色的多朝向三视图/转面表 | `1344×768` 宽画幅，保证正/侧/背发饰、衣摆、比例一致 |
 
-1. **[`01_pixel_design.json`](../tools/comfyui/workflows/01_pixel_design.json)**（新设计探索）
-   - 用途：小怪、精英、古碑、道具、图标的纯色底设计稿。
-   - 可改槽位：`3.text`（主体描述）、`6.seed`、`8.filename_prefix`。
-2. **[`02_pixel_align_ref.json`](../tools/comfyui/workflows/02_pixel_align_ref.json)**（参考图结构对齐重绘）
-   - 用途：直接喂入**已定稿的新武侠立绘**（如 `youmu_select.png` / `reimu_select.png`）或 **`TH10.5` 动作帧**，按门派服设锁重绘成动作精灵，继承姿势重心与像素密度。
-   - 可改槽位：`3.image`（`upload_file` 上传的参考图）、`6.text`、`8.seed`、`8.denoise`（`0.52 ~ 0.68`）。
-3. **[`03_pixel_tile_bg.json`](../tools/comfyui/workflows/03_pixel_tile_bg.json)**（夜境无缝像素地砖）
-   - 用途：生成低对比度夜境青石板/竹林地面底图，配合后处理四边无缝混合。
+## 4. 确定性后处理与同框验收（`align_and_pack.py`）
 
----
+使用 [align_and_pack.py](file:///z:/games/touhou-wuxia-survivor/tools/comfyui/align_and_pack.py)：
 
-## 三、确定性像素对齐与场景验收（`tools/comfyui/align_and_pack.py`）
+```powershell
+# 1) 生成 4:3 斜俯古院石板结构底图（上传给 03_pixel_tile_bg.json）
+python tools/comfyui/align_and_pack.py seed-tile --dst artifacts/_comfy_test/tile_seed_oblique.png
 
-所有 ComfyUI 产出的原始 PNG 必须经过统一后处理，杜绝“半像素 / 大小不一 / 基线抖动”：
+# 2) 地砖无缝环绕拼接 + 暗靛蓝明度压制（输出 128x128）
+python tools/comfyui/align_and_pack.py tile --src <raw.png> --dst <tile_128.png> --native 128 --scale 1
 
-```bash
-# 1. 前景精灵/古碑去底 + 真实像素网格量化 + 1px 深玄褐描边 + 统一脚底基线
-python tools/comfyui/align_and_pack.py sprite --src raw.png --dst assets/sprites/enemy_lantern.png --native 64 --scale 2
+# 3) 精灵抠图 + 真像素网格对齐 + 1px #1E161A 描边 + 统一脚底基线
+python tools/comfyui/align_and_pack.py sprite --src <raw.png> --dst <unit_128.png> --native 128 --scale 1
 
-# 2. 夜境无缝地面砖（四边无缝循环混合 + 低对比冷青墨压暗锁）
-python tools/comfyui/align_and_pack.py tile --src raw_tile.png --dst assets/tiles/bamboo_courtyard.png --native 64 --scale 2
+# 4) 5 基准朝向打包 + 8 方向罗盘预览
+python tools/comfyui/align_and_pack.py pack-8dir --S s.png --SE se.png --E e.png --NE ne.png --N n.png --out-strip unit_5dir.png --out-preview unit_8dir_preview.png
 
-# 3. 合成「场景叠加验收图」（将地面、小怪、古碑、自机与模拟高对比弹幕拼在同一张图上验可读性）
-python tools/comfyui/align_and_pack.py board --tile assets/tiles/bamboo_courtyard.png --out artifacts/comfy_verify_board.png \
-  --item "youmu=assets/sprites/youmu_wuxia_test.png" \
-  --item "lantern=assets/sprites/enemy_lantern.png" \
-  --item "stele=assets/sprites/stele_hakurei.png"
+# 5) 合成同框验收板（地砖 + 接地椭圆影 + 角色/敌人/古碑 + 测试弹幕）
+python tools/comfyui/align_and_pack.py board --tile <tile_128.png> --out <board.png> --item "Youmu=<youmu.png>" --item "Stele=<stele.png>"
 ```

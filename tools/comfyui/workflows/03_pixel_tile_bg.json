@@ -14,8 +14,8 @@
       "model": ["1", 0],
       "clip": ["1", 1],
       "lora_name": "pixel-art-xl.safetensors",
-      "strength_model": 0.65,
-      "strength_clip": 0.65
+      "strength_model": 0.68,
+      "strength_clip": 0.68
     },
     "_meta": {
       "title": "Style Lock LoRA (Pixel Art XL)"
@@ -24,10 +24,10 @@
   "3": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "tile_seed.png"
+      "image": "tile_seed_oblique.png"
     },
     "_meta": {
-      "title": "Structural Tile Seed Slot"
+      "title": "4:3 Oblique Stone Seed Slot"
     }
   },
   "4": {
@@ -37,24 +37,24 @@
       "vae": ["1", 2]
     },
     "_meta": {
-      "title": "Encode Tile Structure"
+      "title": "Encode Oblique Tile Structure"
     }
   },
   "5": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "pixel art, top-down 2D RPG stone floor texture, weathered ancient dark indigo courtyard cobblestones, damp dark moss between stones, tiny dark fallen bamboo leaves, moonlit night, very low contrast dark blue-slate palette, no humans, scenery, full frame"
+      "text": "pixel art, 3/4 oblique top-down 2D RPG stone courtyard ground tile, horizontally elongated 4:3 dark indigo slate flagstones, subtle bevel stone edges, damp dark moss in crevices, tiny fallen dark bamboo leaves, moonlit night, very low contrast dark blue-slate palette, orthographic, no humans, full frame"
     },
     "_meta": {
-      "title": "Tile Positive Prompt Slot"
+      "title": "Oblique Tile Positive Prompt Slot"
     }
   },
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "bright colors, high contrast, white lines, neon, characters, trees, perspective, horizon, sky, text, watermark, frame, border, blurry, 3d render"
+      "text": "bright colors, high contrast, white lines, neon, characters, trees, vanishing point, horizon, sky, wall, text, watermark, frame, border, blurry, 3d render"
     },
     "_meta": {
       "title": "Tile Negative Prompt Lock"
@@ -67,15 +67,15 @@
       "positive": ["5", 0],
       "negative": ["6", 0],
       "latent_image": ["4", 0],
-      "seed": 20260733,
+      "seed": 20260743,
       "steps": 24,
       "cfg": 5.0,
       "sampler_name": "euler_ancestral",
       "scheduler": "normal",
-      "denoise": 0.56
+      "denoise": 0.54
     },
     "_meta": {
-      "title": "Structure-Guided Tile Sampler"
+      "title": "Oblique Structure-Guided Tile Sampler"
     }
   },
   "8": {
@@ -92,10 +92,10 @@
     "class_type": "SaveImage",
     "inputs": {
       "images": ["8", 0],
-      "filename_prefix": "tws_pixel_tile"
+      "filename_prefix": "tws_pixel_tile_oblique"
     },
     "_meta": {
-      "title": "Output Tile"
+      "title": "Output Oblique Tile"
     }
   }
 }

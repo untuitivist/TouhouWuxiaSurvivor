@@ -14,8 +14,8 @@
       "model": ["1", 0],
       "clip": ["1", 1],
       "lora_name": "pixel-art-xl.safetensors",
-      "strength_model": 0.75,
-      "strength_clip": 0.75
+      "strength_model": 0.72,
+      "strength_clip": 0.72
     },
     "_meta": {
       "title": "Style Lock LoRA (Pixel Art XL)"
@@ -25,17 +25,17 @@
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "pixel art, retro game sprite, solo, single monster, centered, full body, simple background, solid blue background, floating japanese paper lantern yokai monster, glowing amber flame inside, red paper talisman hanging, cute dark outline, no humans, masterpiece"
+      "text": "pixel art, high-res 32-bit RPG game prop, 3/4 top-down oblique view, slight high angle, single weathered ancient stone shrine stele monolith, visible flat top stone surface and carved front stone face, moss cracks, red vermilion paper talisman seal hanging on stone, centered, full object, simple background, solid blue background, crisp 1px dark outline, no humans, masterpiece"
     },
     "_meta": {
-      "title": "Positive Prompt Slot"
+      "title": "Positive Prompt Slot (3/4 Oblique Unit or Prop)"
     }
   },
   "4": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "multiple views, sprite sheet, stripes, striped background, floor shadow, drop shadow, smooth anime, painterly, blurry, 3d render, text, watermark, frame, border, lowres"
+      "text": "chibi, extreme perspective, vanishing point, horizon, landscape, multiple views, sprite sheet, floor shadow, drop shadow, smooth anime, painterly, blurry, 3d render, text, watermark, frame, border, lowres"
     },
     "_meta": {
       "title": "Negative Prompt Lock"
@@ -59,7 +59,7 @@
       "positive": ["3", 0],
       "negative": ["4", 0],
       "latent_image": ["5", 0],
-      "seed": 20260721,
+      "seed": 20260741,
       "steps": 26,
       "cfg": 5.0,
       "sampler_name": "euler_ancestral",
@@ -84,7 +84,7 @@
     "class_type": "SaveImage",
     "inputs": {
       "images": ["7", 0],
-      "filename_prefix": "tws_pixel_design"
+      "filename_prefix": "tws_pixel_design_v2"
     },
     "_meta": {
       "title": "Output Image"

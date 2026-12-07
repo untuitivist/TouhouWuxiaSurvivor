@@ -1,0 +1,93 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "animagine-xl-4.0-opt.safetensors"
+    },
+    "_meta": {
+      "title": "Base Checkpoint (Animagine XL 4.0)"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": ["1", 0],
+      "clip": ["1", 1],
+      "lora_name": "pixel-art-xl.safetensors",
+      "strength_model": 0.72,
+      "strength_clip": 0.72
+    },
+    "_meta": {
+      "title": "Style Lock LoRA (Pixel Art XL)"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "pixel art, high-res 32-bit RPG character turnaround sheet, multiple views, front view, three-quarter view, side profile view, back view, lined up in a single horizontal row, slight high angle, 3/4 top-down oblique view, 3.5 heads tall graceful wuxia proportions, konpaku youmu, silver bob hair, black hair ribbon, short cross-collar jade-green martial tunic, dark charcoal shoulder trim, gold piping, white sleeves with jade bracers, wide dark obi belt with pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, jade-laced martial boots, katana at waist, full body, simple background, solid blue background, crisp 1px dark outline, no shadow, masterpiece"
+    },
+    "_meta": {
+      "title": "5-Dir Turnaround Positive Prompt Slot"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["2", 1],
+      "text": "chibi, super deformed, 2 heads tall, overlapping characters, cropped feet, floor shadow, drop shadow, smooth anime, painterly, blurry, 3d render, text, watermark, frame, border, complex background, lowres"
+    },
+    "_meta": {
+      "title": "Turnaround Negative Prompt Lock"
+    }
+  },
+  "5": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1344,
+      "height": 768,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Wide Turnaround Canvas (1344x768)"
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["2", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["5", 0],
+      "seed": 20260744,
+      "steps": 28,
+      "cfg": 5.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 1.0
+    },
+    "_meta": {
+      "title": "Turnaround Sampler"
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["7", 0],
+      "filename_prefix": "tws_pixel_turnaround_v2"
+    },
+    "_meta": {
+      "title": "Output Turnaround Sheet"
+    }
+  }
+}

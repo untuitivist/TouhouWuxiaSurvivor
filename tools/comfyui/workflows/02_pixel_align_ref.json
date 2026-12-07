@@ -14,8 +14,8 @@
       "model": ["1", 0],
       "clip": ["1", 1],
       "lora_name": "pixel-art-xl.safetensors",
-      "strength_model": 0.70,
-      "strength_clip": 0.70
+      "strength_model": 0.72,
+      "strength_clip": 0.72
     },
     "_meta": {
       "title": "Style Lock LoRA (Pixel Art XL)"
@@ -27,7 +27,7 @@
       "image": "youmu_ref_magenta.png"
     },
     "_meta": {
-      "title": "Reference Image Slot (Portrait or TH10.5 Action Frame)"
+      "title": "Reference Image Slot (Portrait or Direction Pose Frame)"
     }
   },
   "4": {
@@ -57,17 +57,17 @@
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "pixel art, 16-bit 32-bit JRPG top-down action game sprite, crisp square pixels, clean 1px dark espresso-brown outline, cel-shaded pixel clusters, konpaku youmu, silver bob hair, black hair ribbon, teal eyes, wuxia swordswoman short cross-collar jade-green martial tunic, dark charcoal shoulder trim, gold piping, white sleeves with jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, jade-laced martial boots, slashing forward with long katana roukanken, floating white phantom myon, full body centered, plain solid flat magenta chroma background (#903868), no shadow, masterpiece"
+      "text": "pixel art, high-res 32-bit RPG action game sprite, 3/4 top-down oblique view, slight high angle, slightly from above, facing front-right, three-quarter front view, 3.5 heads tall graceful wuxia proportions, solo, konpaku youmu, silver bob hair, black hair ribbon, teal eyes, short cross-collar jade-green martial tunic, dark charcoal shoulder trim, gold piping, white sleeves with jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade overskirt, charcoal baggy martial trousers, jade-laced martial boots, holding katana roukanken, floating white phantom myon, full body centered, simple background, solid magenta background, crisp 1px dark outline, no shadow, masterpiece"
     },
     "_meta": {
-      "title": "Positive Prompt Slot"
+      "title": "Positive Prompt Slot (Direction + Faction Lock)"
     }
   },
   "7": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": ["2", 1],
-      "text": "smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, soft gradient, 3d render, floor shadow, drop shadow, text, watermark, frame, border, multiple views, complex background, cropped feet, lowres"
+      "text": "chibi, super deformed, 2 heads tall, pure bird's eye, worm's eye, smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, 3d render, floor shadow, drop shadow, text, watermark, frame, border, multiple views, complex background, cropped feet, lowres"
     },
     "_meta": {
       "title": "Negative Prompt Lock"
@@ -80,12 +80,12 @@
       "positive": ["6", 0],
       "negative": ["7", 0],
       "latent_image": ["5", 0],
-      "seed": 20260712,
+      "seed": 20260742,
       "steps": 26,
       "cfg": 5.0,
       "sampler_name": "euler_ancestral",
       "scheduler": "normal",
-      "denoise": 0.45
+      "denoise": 0.55
     },
     "_meta": {
       "title": "Aligned Sampler (Seed & Denoise Slot)"
@@ -105,7 +105,7 @@
     "class_type": "SaveImage",
     "inputs": {
       "images": ["9", 0],
-      "filename_prefix": "tws_pixel_aligned"
+      "filename_prefix": "tws_pixel_aligned_v2"
     },
     "_meta": {
       "title": "Output Image"

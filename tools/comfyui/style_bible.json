@@ -1,44 +1,73 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "幻想武林 · 残卷异闻",
-  "art_direction": "All-Pixel Touhou x Wuxia (16-bit/32-bit crisp dark-outlined sprites over low-contrast dark indigo night-bamboo pixel ground)",
+  "art_direction": "High-Res All-Pixel Touhou x Wuxia — 3/4 Oblique Top-Down (~35 deg), 3.5–4 Heads Tall Graceful Wuxia Sprites (128x128 native), 8-Directional Movement, Crisp 1px Dark Outline over Low-Contrast Dark Indigo Oblique Stone Ground",
+  "perspective_contract": {
+    "camera_type": "3/4_oblique_orthographic",
+    "elevation_deg": 35,
+    "vanishing_point": false,
+    "character_proportions": "3.5 to 4 heads tall graceful wuxia pixel sprite (Option B, Luna Nights / Eastward craft level adapted to 3/4 top-down)",
+    "directions_8": {
+      "authored_5": ["S", "SE", "E", "NE", "N"],
+      "mirrored_3": {
+        "SW": "flip_h(SE)",
+        "W": "flip_h(E)",
+        "NW": "flip_h(NE)"
+      },
+      "direction_prompt_tags": {
+        "S": "facing viewer, front view, slight high angle, slightly from above, looking down slightly",
+        "SE": "facing front-right, three-quarter front view, slight high angle, slightly from above",
+        "E": "facing right, side profile view, slight high angle, slightly from above",
+        "NE": "facing back-right, three-quarter back view, slight high angle, slightly from above",
+        "N": "from behind, back view, slight high angle, slightly from above"
+      }
+    },
+    "ground_rule": "4:3 horizontally elongated flagstones (subtle oblique foreshortening with 1px south-facing stone edge thickness), zero vanishing point, ultra-low contrast dark indigo-slate (#101820 - #2A3B48).",
+    "prop_rule": "Orthographic 3/4 oblique: BOTH top thickness surface (20-30%) AND front vertical carved face (70-80%) visible at once.",
+    "ground_shadow_rule": "Never painted by AI. Always composited uniformly as a dark pixel ellipse (#0A0D14, alpha 155) at feet_baseline."
+  },
   "model_stack": {
     "checkpoint": "animagine-xl-4.0-opt.safetensors",
     "pixel_lora": "pixel-art-xl.safetensors",
-    "pixel_lora_strength_model": 0.75,
-    "pixel_lora_strength_clip": 0.75,
+    "pixel_lora_strength_model": 0.72,
+    "pixel_lora_strength_clip": 0.72,
     "sampler_name": "euler_ancestral",
     "scheduler": "normal",
     "steps": 26,
     "cfg": 5.0
   },
   "texel_specs": {
+    "viewport_reference": [1280, 720],
     "ground_tile": {
-      "native_px": [64, 64],
-      "display_scale": 2,
+      "native_px": [128, 128],
+      "display_scale": 1,
       "seamless": true,
-      "contrast_rule": "Ultra-low contrast dark indigo/slate-moss (#101820 - #253440) so bright bullets and foreground sprites pop effortlessly."
+      "stone_aspect_ratio": "4:3 oblique",
+      "contrast_rule": "Ultra-low contrast dark indigo/slate-moss (#101820 - #2A3B48) so bright danmaku bullets and 128px foreground units pop effortlessly."
     },
     "unit_sprite": {
-      "native_px": [64, 64],
-      "display_scale": 2,
+      "native_px": [128, 128],
+      "display_scale": 1,
       "outline_hex": "#1E161A",
-      "baseline_pad_bottom_px": 2
+      "baseline_pad_bottom_px": 8,
+      "palette_colors": 36
     },
     "boss_or_stele": {
-      "native_px": [96, 96],
-      "display_scale": 2,
+      "native_px": [192, 192],
+      "display_scale": 1,
       "outline_hex": "#1E161A",
-      "baseline_pad_bottom_px": 2
+      "baseline_pad_bottom_px": 10,
+      "palette_colors": 40
     },
     "icon_or_pickup": {
-      "native_px": [32, 32],
-      "display_scale": 2,
-      "outline_hex": "#1E161A"
+      "native_px": [64, 64],
+      "display_scale": 1,
+      "outline_hex": "#1E161A",
+      "palette_colors": 24
     },
     "select_portrait": {
-      "native_px": [144, 208],
-      "display_scale": 4,
+      "native_px": [845, 1221],
+      "display_scale": 1,
       "reference_anchors": [
         "assets/portraits/youmu_select.png",
         "assets/portraits/reimu_select.png"
@@ -47,6 +76,7 @@
   },
   "master_palette": {
     "outline_dark": "#1E161A",
+    "shadow_ellipse": "#0A0D14",
     "night_ink_deep": "#101820",
     "night_slate": "#1B2834",
     "night_bamboo": "#1A2C2A",
@@ -57,28 +87,28 @@
     "ice_cyan": "#6CC2E8",
     "lantern_amber": "#F0A848"
   },
-  "global_style_prefix": "pixel art, 16-bit 32-bit JRPG game sprite, crisp square pixels, clean 1px dark espresso-brown outline, cel-shaded pixel clusters, warm limited color palette, sharp edges, masterpiece",
-  "global_negative_prompt": "smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, soft gradient, 3d render, photorealistic, realistic lighting, floor shadow, drop shadow, text, watermark, signature, frame, border, multiple views, messy background, lowres, jpeg artifacts",
+  "global_style_prefix": "pixel art, high-res 32-bit RPG action game sprite, 3/4 top-down oblique view, slight high angle, 3.5 heads tall graceful proportions, crisp square pixels, clean 1px dark espresso-brown outline, cel-shaded pixel clusters, warm limited color palette, sharp edges, masterpiece",
+  "global_negative_prompt": "chibi, 2 heads tall, super deformed, extreme perspective, vanishing point, worm's eye view, pure bird's eye top-down, smooth anime, painterly, watercolor, ink wash, blurry, anti-aliased, soft gradient, 3d render, floor shadow, drop shadow, text, watermark, frame, border, messy background, lowres, jpeg artifacts",
   "factions": {
     "baiyulou": {
       "label": "白玉剑宗（妖梦系）",
-      "must_include": "wuxia swordswoman short cross-collar jade-green martial tunic, dark charcoal shoulder trim, antique gold piping, white wrist-bound martial sleeves with dark jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade martial overskirt, charcoal baggy martial trousers, white-wrapped jade-laced martial boots, katana roukanken, floating white phantom myon",
+      "must_include": "konpaku youmu, silver bob hair, black hair ribbon, teal eyes, wuxia swordswoman short cross-collar jade-green martial tunic, dark charcoal shoulder trim, antique gold piping, white wrist-bound martial sleeves with dark jade bracers, wide dark obi belt with white-jade buckle and pink sakura tassel, split jade martial overskirt, charcoal baggy martial trousers, white-wrapped jade-laced martial boots, katana roukanken, floating white phantom myon",
       "must_avoid": "wide ceremonial miko sleeves, long pleated shrine skirt, wooden gohei, taoist robe"
     },
     "hakurei": {
       "label": "博丽古观（灵梦系）",
-      "must_include": "ancient taoist mountain shrine maiden wuxia attire, giant crimson hair bow with white lace, floating sheer ivory ribbon stole, crimson embroidered cloud-collar short jacket, huge detached fluttering white ceremonial wide sleeves with crimson-gold borders, bare delicate wrists, silk waist sash with jade yin-yang pendant and brass bell, long flowing crimson pleated skirt with gold cloud embroidery, white tabi socks, crimson shrine sandals, gohei wand, red-white yin-yang orb, vermilion paper talismans",
+      "must_include": "hakurei reimu, dark brown hair, giant crimson hair bow with white lace, ancient taoist mountain shrine maiden wuxia attire, floating sheer ivory ribbon stole, crimson embroidered cloud-collar short jacket, huge detached fluttering white ceremonial wide sleeves with crimson-gold borders, bare delicate wrists, silk waist sash with jade yin-yang pendant and brass bell, long flowing crimson pleated skirt with gold cloud embroidery, white tabi socks, crimson shrine sandals, gohei wand, red-white yin-yang orb, vermilion paper talismans",
       "must_avoid": "black shoulder armor, wrist bracers, baggy martial trousers, laced warrior boots, sword sect vest"
     },
     "night_yokai": {
       "label": "夜境异妖（杂兵/精英）",
-      "must_include": "touhou folklore yokai reimagined in ancient wuxia night forest, distinct readable silhouette, high contrast warm lantern or crisp ice accents, centered full body game sprite",
+      "must_include": "touhou folklore yokai reimagined in ancient wuxia night forest, 3/4 oblique top-down game sprite, distinct readable silhouette, high contrast warm lantern or crisp ice accents, centered full body",
       "must_avoid": "modern clothes, sci-fi armor, dark muddy silhouette that blends into black background"
     },
     "stele_prop": {
       "label": "夜境古碑与场景器物",
-      "must_include": "top-down 3/4 RPG game prop, weathered carved ancient stone stele or stone lantern in dark bamboo shrine, moss accents, faded vermilion lacquer seal detail, crisp pixel art",
-      "must_avoid": "isometric grid lines, giant landscape, human characters, text overlays"
+      "must_include": "orthographic 3/4 oblique top-down 2D RPG game prop, visible flat top stone thickness AND vertical front carved stone face, weathered ancient stone stele with mossy cracks and glowing vermilion seal talisman, crisp pixel art, centered on solid chroma background",
+      "must_avoid": "isometric grid lines, vanishing point, horizon, landscape, human characters, text overlays"
     }
   }
 }
