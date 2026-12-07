@@ -24,7 +24,7 @@
 
 - **知识库首页（项目总览）**：https://tcnk7hvflmo2.feishu.cn/wiki/UatOwwyxmibyn7kw5vVcoOeDnPf
 - **研发协作中台（多维表格）**：https://tcnk7hvflmo2.feishu.cn/wiki/Lw5gwlhnHijJ7lkty6Rc9ZyinHi
-  - 含 5 张核心表：`研发任务看板`、`魂系碎片叙事表`、`武学构筑与数值表`、`试玩手感与 Bug 追踪`、`Git 提交与同步日志`
+  - 含 6 张核心表：`研发任务看板`、`系统设置与键位规格表`、`魂系碎片叙事表`、`武学构筑与数值表`、`试玩手感与 Bug 追踪`、`Git 提交与同步日志`
 - **同步核心文档**：
   - [核心设计支柱与魂系圣经](https://tcnk7hvflmo2.feishu.cn/wiki/RnMCw8nWhiSPvGkNpSRceUopnDn)（本地：[docs/GAME_PILLARS.md](docs/GAME_PILLARS.md)）
   - [纯 GDScript 三端架构契约](https://tcnk7hvflmo2.feishu.cn/wiki/O9Z5wEzIPimFaFkESVRccZeFnLh)（本地：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)）
