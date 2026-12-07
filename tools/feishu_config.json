@@ -1,0 +1,108 @@
+{
+  "profile": "GAME_MAKING",
+  "base_token": "HZ8cbr2h3a0pXMsNzErcNqJpnlc",
+  "base_url": "https://tcnk7hvflmo2.feishu.cn/base/HZ8cbr2h3a0pXMsNzErcNqJpnlc",
+  "tables": {
+    "tasks": "tblfF6ru35OQTWHb",
+    "lore": "tblDJJRayeCoFiqT",
+    "build": "tbleCfME9zR1oydS",
+    "qa": "tblIZyAuY0Iv5Hl5",
+    "git_log": "tblWEkYjCxe8bhsu"
+  },
+  "docs_folder_id": "bflxXGECdup6mivJ",
+  "docs": [
+    {
+      "key": "game_pillars",
+      "title": "核心设计支柱与魂系圣经",
+      "source_path": "docs/GAME_PILLARS.md",
+      "block_id": "ldxiY9PaSYoQRXbU",
+      "docx_token": "E7ifdC4SLoRsWJxf7cMcqaOyn0e"
+    },
+    {
+      "key": "architecture",
+      "title": "纯 GDScript 三端架构契约",
+      "source_path": "docs/ARCHITECTURE.md",
+      "block_id": "ldxjLtPCANH50icP",
+      "docx_token": "W898dQMOvoVm7ax2NIqcUq24nre"
+    },
+    {
+      "key": "work_packages",
+      "title": "协作分工与任务包看板",
+      "source_path": "docs/WORK_PACKAGES.md",
+      "block_id": "ldxdNpZzl3RHShdn",
+      "docx_token": "AFfCdlAFloH9IdxUqY7cJjfYnOh"
+    }
+  ],
+  "wiki": {
+    "space_id": "7716403637623180228",
+    "space_name": "幻想武林 · 残卷异闻",
+    "docs_parent_node_token": "A7Cpwg0BYiIi6Kk9vPZcGQmWnyg",
+    "base_wiki_node_token": "Lw5gwlhnHijJ7lkty6Rc9ZyinHi",
+    "root_nodes": [
+      {
+        "has_child": false,
+        "node_token": "UatOwwyxmibyn7kw5vVcoOeDnPf",
+        "node_type": "origin",
+        "obj_token": "WzVodIoBwo7qMHxa8gocoFVYndh",
+        "obj_type": "docx",
+        "parent_node_token": "",
+        "space_id": "7716403637623180228",
+        "title": "项目总览（README）"
+      },
+      {
+        "has_child": false,
+        "node_token": "Lw5gwlhnHijJ7lkty6Rc9ZyinHi",
+        "node_type": "origin",
+        "obj_token": "HZ8cbr2h3a0pXMsNzErcNqJpnlc",
+        "obj_type": "bitable",
+        "parent_node_token": "",
+        "space_id": "7716403637623180228",
+        "title": "幻想武林 · 残卷异闻 · 研发协作中台"
+      },
+      {
+        "has_child": true,
+        "node_token": "A7Cpwg0BYiIi6Kk9vPZcGQmWnyg",
+        "node_type": "origin",
+        "obj_token": "S5Q0dyjFAoi2W8xAFN6c39zPnuf",
+        "obj_type": "docx",
+        "parent_node_token": "",
+        "space_id": "7716403637623180228",
+        "title": "仓库核心文档（Git 自动同步）"
+      }
+    ]
+  },
+  "wiki_docs": [
+    {
+      "key": "readme",
+      "title": "项目总览（README）",
+      "source_path": "README.md",
+      "node_token": "UatOwwyxmibyn7kw5vVcoOeDnPf",
+      "docx_token": "WzVodIoBwo7qMHxa8gocoFVYndh",
+      "url": "https://tcnk7hvflmo2.feishu.cn/wiki/UatOwwyxmibyn7kw5vVcoOeDnPf"
+    },
+    {
+      "key": "game_pillars",
+      "title": "核心设计支柱与魂系圣经",
+      "source_path": "docs/GAME_PILLARS.md",
+      "node_token": "RnMCw8nWhiSPvGkNpSRceUopnDn",
+      "docx_token": "CxvId7Nh2okgfrxaCfBcCMLznlf",
+      "url": "https://tcnk7hvflmo2.feishu.cn/wiki/RnMCw8nWhiSPvGkNpSRceUopnDn"
+    },
+    {
+      "key": "architecture",
+      "title": "纯 GDScript 三端架构契约",
+      "source_path": "docs/ARCHITECTURE.md",
+      "node_token": "O9Z5wEzIPimFaFkESVRccZeFnLh",
+      "docx_token": "OlyVdKkVbonpBIxyKa0cOvb3nQh",
+      "url": "https://tcnk7hvflmo2.feishu.cn/wiki/O9Z5wEzIPimFaFkESVRccZeFnLh"
+    },
+    {
+      "key": "work_packages",
+      "title": "协作分工与任务包看板",
+      "source_path": "docs/WORK_PACKAGES.md",
+      "node_token": "M2lrwAUbRiNpAIklsLRcdlAHnPb",
+      "docx_token": "D8l2dmHh7o9Y82xJE8vc4rNWnpe",
+      "url": "https://tcnk7hvflmo2.feishu.cn/wiki/M2lrwAUbRiNpAIklsLRcdlAHnPb"
+    }
+  ]
+}
