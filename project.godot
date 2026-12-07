@@ -20,8 +20,8 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 
 [autoload]
 
-Settings="*res://scripts/core/settings_manager.gd"
-InputRig="*res://scripts/combat/input_rig.gd"
+Settings="*res://scripts/settings/settings_manager.gd"
+InputRig="*res://scripts/input/input_rig.gd"
 
 [display]
 

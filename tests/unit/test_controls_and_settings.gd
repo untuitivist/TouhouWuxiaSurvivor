@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Headless verification for ControlsCatalog, SettingsManager, and InputRig.
-## Run with: godot --headless --path . --script res://tests/test_controls_and_settings.gd
+## Run with: godot --headless --path . --script res://tests/unit/test_controls_and_settings.gd
 
 var _failures: Array[String] = []
 
@@ -87,7 +87,7 @@ func _test_controls_catalog() -> void:
 
 
 func _test_settings_persistence_and_rollback() -> void:
-	var settings_script: GDScript = load("res://scripts/core/settings_manager.gd")
+	var settings_script: GDScript = load("res://scripts/settings/settings_manager.gd")
 	var mgr: Node = settings_script.new()
 	var test_path := "user://test_profile_tmp.json"
 	if FileAccess.file_exists(test_path):

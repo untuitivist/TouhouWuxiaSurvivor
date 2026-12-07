@@ -35,7 +35,7 @@
 
 ```text
 touhou-wuxia-survivor/
-├── project.godot               # [主程] Godot 工程配置（纯 GDScript + GL Compatibility）
+├── project.godot               # [主程] Godot 工程配置（纯 GDScript + GL Compatibility + Autoload）
 ├── run_game.cmd                # [主程] Windows 一键启动脚本
 ├── docs/
 │   ├── GAME_PILLARS.md         # [制作人审核 / 主程维护] 设计支柱与魂系圣经
@@ -48,31 +48,37 @@ touhou-wuxia-survivor/
 │   ├── abilities/              # 招式、破境节点、心法、奇门绝学配置表
 │   ├── enemies/                # 小怪、精英、Boss 阶段与弹幕参数配置
 │   ├── waves/                  # 5 分钟波次时间线与地标事件表
-│   └── text/
-│       └── zh_cn.json          # UI 与系统本地化文本（后续可扩展 en.json）
+│   └── text/                   # UI 与系统本地化文本
 ├── tools/
-│   ├── manifests/              # [助手领地] 原作素材挑选清单（JSON）
-│   │   ├── asset_manifest.schema.json
-│   │   └── asset_manifest.json
-│   ├── extract_assets.py       # [主程] 按 manifest 从原作解包库提取并打包紧凑图集
-│   └── validate_data.py        # [助手可写] 静态数据与引用完整性校验脚本
-├── assets/                     # [工具生成 / 美术资产] 精简后的图集、音效、BGM、字体
-│   ├── sprites/                # 紧凑 SpriteSheet（按角色/敌人/弹幕分类）
-│   ├── portraits/              # Cut-in 立绘（压缩尺寸，控 Web 包体）
-│   ├── audio/                  # 精简 OGG BGM 与短音效
-│   └── fonts/                  # 古风标题字体与清晰中文字体
-├── shaders/                    # [主程] GL Compatibility 兼容 2D Shader（水墨刀光、裂隙故障、宣纸氛围）
+│   ├── feishu_config.json      # 飞书知识库与多维表格绑定配置（无密钥）
+│   ├── sync_feishu.py          # 仓库 ↔ 飞书一键同步脚本（文档/文案/Git 日志）
+│   ├── manifests/              # [助手领地] 原作素材挑选清单（JSON + Schema）
+│   ├── extract_assets.py       # [主程 Stage 1.5] 按 manifest 打包紧凑图集
+│   └── validate_data.py        # [助手可写 WP-D] 静态数据与引用完整性校验脚本
+├── assets/                     # 精简图标、图集、立绘、轻量音频、字体
+│   ├── icons/                  # 矢量界面图标（如 reset_arrow.svg）
+│   ├── sprites/                # 紧凑 SpriteSheet
+│   ├── portraits/              # Cut-in 立绘
+│   ├── audio/                  # 轻量 OGG BGM 与音效
+│   └── fonts/                  # 字体资产
+├── shaders/                    # [主程] GL Compatibility 兼容 2D Shader（水墨刀光、裂隙、宣纸）
 ├── scenes/                     # [主程] Godot .tscn 场景（按模块拆分）
-│   ├── main/                   # 入口、标题、角色选择
-│   ├── battle/                 # 战场、水墨夜境地图、Boss 演出舞台
-│   └── ui/                     # HUD、升级三选一、触屏摇杆、残卷图鉴、暂停设置
-└── scripts/                    # [主程] 纯 GDScript 源码（逻辑与表现严格分层）
-    ├── main/                   # 入口与场景流转
-    ├── core/                   # 局内控制器、数据加载、存档、空间哈希、事件总线
-    ├── combat/                 # 3C 角色控制、弹幕池、劈弹/擦弹系统、招式与心法触发器
-    ├── actors/                 # 玩家表现层、敌群渲染、Boss 符卡状态机
-    ├── vfx/                    # 刀光、残影、Hitstop、震屏、Cut-in 与裂隙演出
-    └── ui/                     # HUD、触屏控件、三选一界面
+│   ├── main/                   # 入口场景（Main.tscn）
+│   ├── battle/                 # [Stage 1] 战场、水墨夜境地图、Boss 演出舞台
+│   └── ui/                     # 独立 UI 场景
+├── scripts/                    # [主程] 纯 GDScript 源码（按领域高内聚拆分）
+│   ├── main/                   # 入口与场景流转（main.gd）
+│   ├── core/                   # 引擎基础工具（platform_info.gd；后续空间哈希/事件总线）
+│   ├── input/                  # 三端输入域（controls_catalog.gd、Autoload input_rig.gd）
+│   ├── settings/               # 设置与存档域（Autoload settings_manager.gd、profile_serializer.gd、video_applier.gd）
+│   ├── ui/                     # 界面层（ink_theme.gd、touch_overlay.gd）
+│   │   └── settings/           # 设置弹窗模块（settings_overlay.gd、settings_widgets.gd、tab_gameplay/audio/video/controls.gd）
+│   ├── combat/                 # [Stage 1] 3C 控制、弹幕池、劈弹/擦弹、招式与心法触发器
+│   ├── actors/                 # [Stage 1-2] 玩家表现层、敌群渲染、Boss 符卡状态机
+│   └── vfx/                    # [Stage 1-2] 刀光、残影、Hitstop、震屏、Cut-in 与裂隙演出
+└── tests/                      # 自动化验收测试
+    ├── unit/                   # 无头逻辑回归（test_controls_and_settings.gd）
+    └── visual/                 # 真渲染 UI 截图采集（capture_ui_screenshots.tscn/.gd）
 ```
 
 ---

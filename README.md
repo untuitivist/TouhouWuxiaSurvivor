@@ -67,10 +67,10 @@ run_game.cmd
 
 ```powershell
 # 1. 无头逻辑回归测试（控制映射、冲突检测、持久化、15 秒回退、手柄 UI 导航）
-& $env:GODOT_EXE --headless --path . --script res://tests/test_controls_and_settings.gd
+& $env:GODOT_EXE --headless --path . --script res://tests/unit/test_controls_and_settings.gd
 
 # 2. 真渲染 UI 截图采集（输出 8 张主界面 / 触控预览 / 设置页截图至 artifacts/ui_screenshots/）
-& $env:GODOT_EXE --path . --windowed --resolution 1280x720 res://tests/capture_ui_screenshots.tscn
+& $env:GODOT_EXE --path . --windowed --resolution 1280x720 res://tests/visual/capture_ui_screenshots.tscn
 ```
 
 ---
@@ -78,15 +78,25 @@ run_game.cmd
 ## 目录结构
 
 ```text
-├── project.godot          # Godot 4.7.1 纯 GDScript + GL Compatibility 配置
-├── docs/                  # 设计支柱、架构契约、协作任务包
-├── data/                  # 纯 JSON 静态数据（魂系碎片文案、招式/波次表）
-├── scripts/               # 核心系统、输入中枢、战斗逻辑与 UI（GDScript）
-├── scenes/                # Godot 场景文件
-├── shaders/               # GL Compatibility 兼容 2D 水墨/裂隙 Shader
-├── assets/                # 图标与按需提取的精简素材
-├── tests/                 # 无头逻辑测试与真渲染截图测试
-└── tools/                 # 素材清单 Schema、飞书知识库同步脚本
+├── project.godot               # Godot 4.7.1 纯 GDScript + GL Compatibility 配置
+├── docs/                       # 设计支柱、架构契约、协作任务包
+├── data/                       # 纯 JSON 静态数据（魂系碎片文案、招式/波次表）
+├── scripts/
+│   ├── main/                   # 入口与场景流转（main.gd）
+│   ├── core/                   # 平台探测与底层通用工具（platform_info.gd）
+│   ├── input/                  # 键鼠/手柄目录与统一三端输入中枢（controls_catalog.gd、input_rig.gd）
+│   ├── settings/               # 设置单例、JSON 序列化、画面窗口应用器
+│   ├── ui/                     # 水墨主题、触控 HUD 与拆分的 settings/* 页签模块
+│   ├── combat/                 # [Stage 1] 3C、弹幕池、劈弹/擦弹与心法系统
+│   ├── actors/                 # [Stage 1-2] 角色、敌群、Boss 状态机
+│   └── vfx/                    # [Stage 1-2] 水墨刀光、残影、Cut-in 与裂隙演出
+├── scenes/                     # Godot 场景文件（main / battle / ui）
+├── shaders/                    # GL Compatibility 兼容 2D 水墨/裂隙 Shader
+├── assets/                     # 矢量图标与按需提取的精简素材
+├── tests/
+│   ├── unit/                   # 无头核心逻辑回归测试
+│   └── visual/                 # 真渲染 UI 截图验收脚本
+└── tools/                      # 素材清单 Schema、飞书知识库同步脚本
 ```
 
 ---
