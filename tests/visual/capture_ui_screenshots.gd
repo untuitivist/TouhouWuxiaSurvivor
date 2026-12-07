@@ -1,8 +1,8 @@
 extends Control
 
 ## Real-renderer UI screenshot capture harness.
-## Run with: godot --path . res://tests/capture_ui_screenshots.tscn
-## Saves 8 PNGs under artifacts/ui_screenshots/ and exits cleanly.
+## Run with: godot --path . --windowed --resolution 1280x720 res://tests/visual/capture_ui_screenshots.tscn
+## Saves Title Screen, Character Select, Lore Codex, and Settings tabs under artifacts/ui_screenshots/.
 
 const OUT_DIR := "res://artifacts/ui_screenshots"
 
@@ -14,27 +14,34 @@ func _ready() -> void:
 
 	var main: Control = load("res://scenes/main/Main.tscn").instantiate()
 	add_child(main)
+	await _wait_frames(5)
+
+	# 1. Formal ink-wash Title Screen
+	await _snap("01_title_screen.png")
+
+	# 2. Character Select overlay
+	main._select_overlay.open_select()
 	await _wait_frames(4)
-
-	# 1. Main screen
-	await _snap("01_main.png")
-
-	# 2. Touch HUD preview
-	main._toggle_touch_preview()
-	await _wait_frames(3)
-	await _snap("02_touch_preview.png")
-	main._toggle_touch_preview()
+	await _snap("02_character_select.png")
+	main._select_overlay.close_select()
 	await _wait_frames(2)
 
-	# 3-8. All 4 top tabs + 3 control subtabs
+	# 3. Lore Codex overlay (fragments.json)
+	main._codex_overlay.open_codex(0)
+	await _wait_frames(4)
+	await _snap("03_lore_codex.png")
+	main._codex_overlay.close_codex()
+	await _wait_frames(2)
+
+	# 4-9. Settings tabs
 	var overlay: SettingsOverlay = main._settings_overlay
 	var shots := [
-		{"tab": 0, "sub": -1, "dev": "kbm", "file": "03_settings_gameplay.png"},
-		{"tab": 1, "sub": -1, "dev": "kbm", "file": "04_settings_audio.png"},
-		{"tab": 2, "sub": -1, "dev": "kbm", "file": "05_settings_video.png"},
-		{"tab": 3, "sub": 0, "dev": "kbm", "file": "06_settings_kbm.png"},
-		{"tab": 3, "sub": 1, "dev": "gamepad", "file": "07_settings_gamepad.png"},
-		{"tab": 3, "sub": 2, "dev": "kbm", "file": "08_settings_touch.png"},
+		{"tab": 0, "sub": -1, "dev": "kbm", "file": "04_settings_gameplay.png"},
+		{"tab": 1, "sub": -1, "dev": "kbm", "file": "05_settings_audio.png"},
+		{"tab": 2, "sub": -1, "dev": "kbm", "file": "06_settings_video.png"},
+		{"tab": 3, "sub": 0, "dev": "kbm", "file": "07_settings_kbm.png"},
+		{"tab": 3, "sub": 1, "dev": "gamepad", "file": "08_settings_gamepad.png"},
+		{"tab": 3, "sub": 2, "dev": "kbm", "file": "09_settings_touch.png"},
 	]
 	for s in shots:
 		InputRig.active_device = s["dev"]
@@ -42,7 +49,7 @@ func _ready() -> void:
 		await _wait_frames(4)
 		await _snap(s["file"])
 
-	print("CAPTURED_8_SCREENSHOTS_OK")
+	print("CAPTURED_9_SCREENSHOTS_OK")
 	get_tree().quit(0)
 
 
