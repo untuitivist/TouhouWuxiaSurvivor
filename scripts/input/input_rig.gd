@@ -22,7 +22,6 @@ var touch_focus_held: bool = false
 
 var _focus_toggled: bool = false
 var _dash_buffer: float = 0.0
-var _spell_buffer: float = 0.0
 
 
 func _ready() -> void:
@@ -83,27 +82,17 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed(ControlsCatalog.ACTION_DASH, false):
 		_dash_buffer = BUFFER_WINDOW
-	if event.is_action_pressed(ControlsCatalog.ACTION_SPELL, false):
-		_spell_buffer = BUFFER_WINDOW
 
 
 func _process(delta: float) -> void:
 	if _dash_buffer > 0.0:
 		_dash_buffer = maxf(0.0, _dash_buffer - delta)
-	if _spell_buffer > 0.0:
-		_spell_buffer = maxf(0.0, _spell_buffer - delta)
 
 
 func push_touch_dash() -> void:
 	seen_touch_input = true
 	_set_device("touch")
 	_dash_buffer = BUFFER_WINDOW
-
-
-func push_touch_spell() -> void:
-	seen_touch_input = true
-	_set_device("touch")
-	_spell_buffer = BUFFER_WINDOW
 
 
 func push_touch_pause() -> void:
@@ -175,19 +164,11 @@ func consume_dash_pressed() -> bool:
 	return true
 
 
-func consume_spell_pressed() -> bool:
-	if is_capturing_binding or _spell_buffer <= 0.0:
-		return false
-	_spell_buffer = 0.0
-	return true
-
-
 func clear_transient_state() -> void:
 	touch_move_vec = Vector2.ZERO
 	touch_focus_held = false
 	_focus_toggled = false
 	_dash_buffer = 0.0
-	_spell_buffer = 0.0
 
 
 func should_show_touch_hud() -> bool:
@@ -203,7 +184,6 @@ func get_action_hint(action_id: String) -> String:
 		match action_id:
 			ControlsCatalog.ACTION_DASH: return "闪身键"
 			ControlsCatalog.ACTION_FOCUS: return "凝神键"
-			ControlsCatalog.ACTION_SPELL: return "绝学键"
 			ControlsCatalog.ACTION_PAUSE: return "暂停"
 			ControlsCatalog.ACTION_INSPECT: return "构筑"
 			_: return "摇杆"

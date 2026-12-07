@@ -53,9 +53,6 @@ func _process(delta: float) -> void:
 	if InputRig.consume_dash_pressed():
 		_flash_action("轻功闪身 (Dash)")
 		Settings.trigger_rumble(0.35, 0.15, 0.1)
-	if InputRig.consume_spell_pressed():
-		_flash_action("绝学符卡 (Spell Card)")
-		Settings.trigger_rumble(0.6, 0.45, 0.2)
 
 	if _last_action_timer > 0.0:
 		_last_action_timer = maxf(0.0, _last_action_timer - delta)
@@ -200,10 +197,10 @@ func _build_ui() -> void:
 
 func _refresh_hud() -> void:
 	_fps_label.visible = Settings.show_fps
-	_hints_label.text = "闪身 [%s]  ·  凝神 [%s]  ·  绝学 [%s]  ·  设置 [%s]  ·  诊断 [%s]" % [
+	_hints_label.text = "闪身 [%s]  ·  凝神 [%s]  ·  构筑 [%s]  ·  设置 [%s]  ·  诊断 [%s]" % [
 		InputRig.get_action_hint(ControlsCatalog.ACTION_DASH),
 		InputRig.get_action_hint(ControlsCatalog.ACTION_FOCUS),
-		InputRig.get_action_hint(ControlsCatalog.ACTION_SPELL),
+		InputRig.get_action_hint(ControlsCatalog.ACTION_INSPECT),
 		InputRig.get_action_hint(ControlsCatalog.ACTION_PAUSE),
 		InputRig.get_action_hint(ControlsCatalog.ACTION_DEBUG),
 	]

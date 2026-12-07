@@ -26,11 +26,6 @@ static func build(container: Control, overlay: SettingsOverlay) -> void:
 		Settings.save_profile()
 		Settings.settings_changed.emit()
 	)
-	SettingsWidgets.add_toggle_row(container, "满真气自动释放绝学", Settings.auto_spell_card, func(on: bool) -> void:
-		Settings.auto_spell_card = on
-		Settings.save_profile()
-		Settings.settings_changed.emit()
-	)
 	var shake_idx := Settings.SHAKE_LEVELS.find(Settings.screen_shake)
 	if shake_idx < 0:
 		shake_idx = 2

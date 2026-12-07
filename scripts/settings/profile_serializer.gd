@@ -28,7 +28,6 @@ static func load_into(mgr: Node, path: String) -> String:
 	mgr.always_show_hitbox = bool(parsed.get("always_show_hitbox", false))
 	mgr.show_damage_numbers = bool(parsed.get("show_damage_numbers", true))
 	mgr.focus_toggle_mode = bool(parsed.get("focus_toggle_mode", false))
-	mgr.auto_spell_card = bool(parsed.get("auto_spell_card", false))
 	var shake_val := float(parsed.get("screen_shake", 1.0))
 	mgr.screen_shake = shake_val if shake_val in SHAKE_LEVELS else 1.0
 	mgr.pause_on_focus_loss = bool(parsed.get("pause_on_focus_loss", true))
@@ -75,7 +74,6 @@ static func save_from(mgr: Node, path: String) -> bool:
 		"always_show_hitbox": mgr.always_show_hitbox,
 		"show_damage_numbers": mgr.show_damage_numbers,
 		"focus_toggle_mode": mgr.focus_toggle_mode,
-		"auto_spell_card": mgr.auto_spell_card,
 		"screen_shake": mgr.screen_shake,
 		"pause_on_focus_loss": mgr.pause_on_focus_loss,
 		"master_volume": mgr.master_volume,

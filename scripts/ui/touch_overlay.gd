@@ -12,24 +12,21 @@ const COLOR_GOLD := Color(0.878, 0.718, 0.376, 1.0)
 
 var combat_active: bool = false
 var force_preview: bool = false
-var spell_ready: bool = true
 
 var _move_pointer: int = -1
 var _focus_pointer: int = -1
 var _dash_pointer: int = -1
-var _spell_pointer: int = -1
 var _stick_origin: Vector2 = Vector2.ZERO
 var _stick_vec: Vector2 = Vector2.ZERO
 
 # Computed dynamically from viewport & safe area
 var _default_stick_center: Vector2 = Vector2(165.0, 540.0)
-var _dash_center: Vector2 = Vector2(1130.0, 560.0)
-var _focus_center: Vector2 = Vector2(990.0, 610.0)
-var _spell_center: Vector2 = Vector2(1070.0, 420.0)
+var _dash_center: Vector2 = Vector2(1130.0, 550.0)
+var _focus_center: Vector2 = Vector2(990.0, 600.0)
 var _pause_rect: Rect2 = Rect2(1180.0, 20.0, 80.0, 44.0)
 var _inspect_rect: Rect2 = Rect2(1088.0, 20.0, 80.0, 44.0)
 var _stick_radius: float = 78.0
-var _btn_radius: float = 52.0
+var _btn_radius: float = 56.0
 
 
 func _ready() -> void:
@@ -53,7 +50,6 @@ func reset_pointers() -> void:
 	_move_pointer = -1
 	_focus_pointer = -1
 	_dash_pointer = -1
-	_spell_pointer = -1
 	_stick_vec = Vector2.ZERO
 	_stick_origin = _default_stick_center
 	InputRig.touch_move_vec = Vector2.ZERO
@@ -84,24 +80,22 @@ func _recompute_layout() -> void:
 	var safe := PlatformInfo.get_safe_margins(vp)
 	var sc := Settings.touch_scale
 	_stick_radius = 78.0 * sc
-	_btn_radius = 52.0 * sc
+	_btn_radius = 56.0 * sc
 
 	if Settings.touch_swap_sides:
 		_default_stick_center = Vector2(
 			safe.end.x - 110.0 - _stick_radius * 0.7,
 			safe.end.y - 88.0 - _stick_radius * 0.65
 		)
-		_dash_center = Vector2(safe.position.x + 98.0 * sc, safe.end.y - 118.0 * sc)
-		_focus_center = Vector2(safe.position.x + 224.0 * sc, safe.end.y - 78.0 * sc)
-		_spell_center = Vector2(safe.position.x + 168.0 * sc, safe.end.y - 234.0 * sc)
+		_dash_center = Vector2(safe.position.x + 106.0 * sc, safe.end.y - 138.0 * sc)
+		_focus_center = Vector2(safe.position.x + 236.0 * sc, safe.end.y - 92.0 * sc)
 	else:
 		_default_stick_center = Vector2(
 			safe.position.x + 110.0 + _stick_radius * 0.7,
 			safe.end.y - 88.0 - _stick_radius * 0.65
 		)
-		_dash_center = Vector2(safe.end.x - 98.0 * sc, safe.end.y - 118.0 * sc)
-		_focus_center = Vector2(safe.end.x - 224.0 * sc, safe.end.y - 78.0 * sc)
-		_spell_center = Vector2(safe.end.x - 168.0 * sc, safe.end.y - 234.0 * sc)
+		_dash_center = Vector2(safe.end.x - 106.0 * sc, safe.end.y - 138.0 * sc)
+		_focus_center = Vector2(safe.end.x - 236.0 * sc, safe.end.y - 92.0 * sc)
 	if _move_pointer < 0:
 		_stick_origin = _default_stick_center
 
@@ -133,9 +127,6 @@ func _input(event: InputEvent) -> void:
 			if touch.index == _dash_pointer:
 				_dash_pointer = -1
 				owned = true
-			if touch.index == _spell_pointer:
-				_spell_pointer = -1
-				owned = true
 			if owned:
 				queue_redraw()
 				get_viewport().set_input_as_handled()
@@ -162,12 +153,6 @@ func _input(event: InputEvent) -> void:
 				InputRig.toggle_touch_focus()
 			else:
 				InputRig.touch_focus_held = true
-			queue_redraw()
-			get_viewport().set_input_as_handled()
-			return
-		if pos.distance_to(_spell_center) <= _btn_radius * 1.12 and _spell_pointer < 0:
-			_spell_pointer = touch.index
-			InputRig.push_touch_spell()
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
@@ -219,11 +204,9 @@ func _draw() -> void:
 	var knob_pos := _stick_origin + _stick_vec * (_stick_radius * 0.65)
 	draw_circle(knob_pos, _stick_radius * 0.34, Color(COLOR_PAPER, 0.82 * alpha))
 
-	# Action buttons
+	# Action buttons (Dash + Focus only)
 	_draw_action_disc(_dash_center, _btn_radius, "闪身", COLOR_VERMILION if _dash_pointer >= 0 else COLOR_GOLD, alpha, font, font_size)
 	_draw_action_disc(_focus_center, _btn_radius * 0.88, "凝神", COLOR_JADE if InputRig.is_focusing() else COLOR_PAPER, alpha, font, font_size - 1)
-	var spell_col := COLOR_VERMILION if spell_ready else Color(0.55, 0.58, 0.62, 1.0)
-	_draw_action_disc(_spell_center, _btn_radius * 0.92, "绝学", spell_col, alpha, font, font_size - 1)
 
 	# Top-right shortcuts
 	_draw_top_chip(_pause_rect, "暂停", alpha, font)

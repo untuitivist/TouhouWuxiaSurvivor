@@ -11,7 +11,6 @@ const ACTION_LEFT := "move_left"
 const ACTION_RIGHT := "move_right"
 const ACTION_FOCUS := "focus"
 const ACTION_DASH := "dash"
-const ACTION_SPELL := "spell_card"
 const ACTION_PAUSE := "pause"
 const ACTION_INSPECT := "inspect_build"
 const ACTION_FULLSCREEN := "fullscreen"
@@ -27,7 +26,6 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": ACTION_RIGHT, "label": "向右移动", "kbm": [{"type": "key", "code": KEY_D}, {"type": "key", "code": KEY_RIGHT}], "pad": {"type": "joy_btn", "button": JOY_BUTTON_DPAD_RIGHT}},
 	{"id": ACTION_FOCUS, "label": "凝神慢移 / 判定点", "kbm": [{"type": "key", "code": KEY_SHIFT}, null], "pad": {"type": "joy_btn", "button": JOY_BUTTON_LEFT_SHOULDER}},
 	{"id": ACTION_DASH, "label": "轻功闪身", "kbm": [{"type": "key", "code": KEY_SPACE}, {"type": "mouse", "button": MOUSE_BUTTON_RIGHT}], "pad": {"type": "joy_btn", "button": JOY_BUTTON_A}},
-	{"id": ACTION_SPELL, "label": "发动绝学符卡", "kbm": [{"type": "key", "code": KEY_X}, {"type": "key", "code": KEY_J}], "pad": {"type": "joy_btn", "button": JOY_BUTTON_X}},
 	{"id": ACTION_PAUSE, "label": "暂停 / 返回", "kbm": [{"type": "key", "code": KEY_ESCAPE}, {"type": "key", "code": KEY_P}], "pad": {"type": "joy_btn", "button": JOY_BUTTON_START}},
 	{"id": ACTION_INSPECT, "label": "属性与构筑", "kbm": [{"type": "key", "code": KEY_E}, null], "pad": {"type": "joy_btn", "button": JOY_BUTTON_Y}},
 	{"id": ACTION_FULLSCREEN, "label": "切换全屏", "kbm": [{"type": "key", "code": KEY_F11}, null], "pad": null},

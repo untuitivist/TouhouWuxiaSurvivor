@@ -16,7 +16,7 @@ func _init() -> void:
 	_test_controls_catalog()
 	_test_settings_persistence_and_rollback()
 	if _failures.is_empty():
-		print("ALL_TESTS_PASSED (25 assertions)")
+		print("ALL_TESTS_PASSED (24 assertions)")
 		quit(0)
 	else:
 		print("TESTS_FAILED: %d" % _failures.size())
@@ -30,7 +30,7 @@ func _test_controls_catalog() -> void:
 	# 1. Default bindings apply cleanly
 	ControlsCatalog.apply_to_input_map(kbm, pad, 0.22)
 	_assert(InputMap.has_action(ControlsCatalog.ACTION_DASH), "ACTION_DASH exists in InputMap")
-	_assert(InputMap.has_action(ControlsCatalog.ACTION_SPELL), "ACTION_SPELL exists in InputMap")
+	_assert(InputMap.has_action(ControlsCatalog.ACTION_FOCUS), "ACTION_FOCUS exists in InputMap")
 
 	# 2. Esc protection on non-pause action
 	var esc_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_DASH, 0, {"type": "key", "code": KEY_ESCAPE})
@@ -41,9 +41,9 @@ func _test_controls_catalog() -> void:
 	_assert(dup_err != "", "Duplicate key W rejected for dash")
 
 	# 4. Mouse left click rejected; mouse side button accepted
-	var lmb_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_SPELL, 1, {"type": "mouse", "button": MOUSE_BUTTON_LEFT})
+	var lmb_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_FOCUS, 1, {"type": "mouse", "button": MOUSE_BUTTON_LEFT})
 	_assert(lmb_err != "", "Left mouse click rejected")
-	var side_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_SPELL, 1, {"type": "mouse", "button": MOUSE_BUTTON_XBUTTON1})
+	var side_err := ControlsCatalog.set_kbm_binding(kbm, ControlsCatalog.ACTION_INSPECT, 1, {"type": "mouse", "button": MOUSE_BUTTON_XBUTTON1})
 	_assert(side_err == "", "Side mouse button accepted: " + side_err)
 
 	# 5. Primary required, secondary optional & auto-promoted if primary cleared
@@ -61,12 +61,12 @@ func _test_controls_catalog() -> void:
 	_assert(reset_err == "" and kbm[ControlsCatalog.ACTION_UP][0]["code"] == KEY_W and kbm[ControlsCatalog.ACTION_UP][1] == null, "Row reset restores default primary W and clears secondary")
 
 	# 6. Gamepad rebind + conflict rejection
-	var pad_dup := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_SPELL, {"type": "joy_btn", "button": JOY_BUTTON_A})
-	_assert(pad_dup != "", "Duplicate gamepad A rejected for spell")
-	var pad_rt := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_SPELL, {"type": "joy_axis", "axis": JOY_AXIS_TRIGGER_RIGHT, "sign": 1})
+	var pad_dup := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_INSPECT, {"type": "joy_btn", "button": JOY_BUTTON_A})
+	_assert(pad_dup != "", "Duplicate gamepad A rejected for inspect")
+	var pad_rt := ControlsCatalog.set_gamepad_binding(pad, ControlsCatalog.ACTION_INSPECT, {"type": "joy_axis", "axis": JOY_AXIS_TRIGGER_RIGHT, "sign": 1})
 	_assert(pad_rt == "", "Gamepad RT trigger accepted: " + pad_rt)
-	var pad_reset := ControlsCatalog.reset_gamepad_action_default(pad, ControlsCatalog.ACTION_SPELL)
-	_assert(pad_reset == "" and pad[ControlsCatalog.ACTION_SPELL]["button"] == JOY_BUTTON_X, "Gamepad row reset restores default X")
+	var pad_reset := ControlsCatalog.reset_gamepad_action_default(pad, ControlsCatalog.ACTION_INSPECT)
+	_assert(pad_reset == "" and pad[ControlsCatalog.ACTION_INSPECT]["button"] == JOY_BUTTON_Y, "Gamepad row reset restores default Y")
 
 	# 7. Standard console UI navigation (A=accept, B=cancel, Left Stick=cursor)
 	var has_a := false
@@ -98,7 +98,6 @@ func _test_settings_persistence_and_rollback() -> void:
 	mgr.always_show_hitbox = true
 	mgr.show_damage_numbers = false
 	mgr.focus_toggle_mode = true
-	mgr.auto_spell_card = true
 	mgr.screen_shake = 0.5
 	mgr.pause_on_focus_loss = false
 	mgr.mute_on_focus_loss = false
@@ -117,10 +116,10 @@ func _test_settings_persistence_and_rollback() -> void:
 	_assert(mgr2.max_fps == 120 and mgr2.show_fps == true, "Video fps & show_fps persisted")
 	_assert(mgr2.touch_mode == 1 and mgr2.touch_swap_sides and is_equal_approx(mgr2.touch_scale, 1.2), "Touch prefs persisted")
 	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.55) and mgr2.always_show_hitbox and not mgr2.show_damage_numbers, "Danmaku readability prefs persisted")
-	_assert(mgr2.focus_toggle_mode and mgr2.auto_spell_card and is_equal_approx(mgr2.screen_shake, 0.5) and not mgr2.pause_on_focus_loss and not mgr2.mute_on_focus_loss, "Gameplay & focus prefs persisted")
+	_assert(mgr2.focus_toggle_mode and is_equal_approx(mgr2.screen_shake, 0.5) and not mgr2.pause_on_focus_loss and not mgr2.mute_on_focus_loss, "Gameplay & focus prefs persisted")
 
 	mgr2.reset_all_defaults()
-	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and not mgr2.auto_spell_card and not mgr2.touch_swap_sides and mgr2.max_fps == 60, "reset_all_defaults restores baseline")
+	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and not mgr2.touch_swap_sides and mgr2.max_fps == 60, "reset_all_defaults restores baseline")
 
 	# Test video confirmation rollback
 	mgr2.apply_video_with_confirm(2, Vector2i(1920, 1080), false, 144)

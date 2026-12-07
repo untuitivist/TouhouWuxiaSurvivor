@@ -21,7 +21,6 @@ var player_vfx_opacity: float = 0.85
 var always_show_hitbox: bool = false
 var show_damage_numbers: bool = true
 var focus_toggle_mode: bool = false
-var auto_spell_card: bool = false
 var screen_shake: float = 1.0
 var pause_on_focus_loss: bool = true
 
@@ -231,7 +230,6 @@ func reset_gameplay_defaults() -> void:
 	always_show_hitbox = false
 	show_damage_numbers = true
 	focus_toggle_mode = false
-	auto_spell_card = false
 	screen_shake = 1.0
 	reduced_motion = false
 	pause_on_focus_loss = true
@@ -285,7 +283,6 @@ func reset_all_defaults() -> void:
 	always_show_hitbox = false
 	show_damage_numbers = true
 	focus_toggle_mode = false
-	auto_spell_card = false
 	screen_shake = 1.0
 	reduced_motion = false
 	pause_on_focus_loss = true
