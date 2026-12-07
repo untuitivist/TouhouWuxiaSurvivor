@@ -26,25 +26,21 @@ func _ready() -> void:
 	main._toggle_touch_preview()
 	await _wait_frames(2)
 
-	# 3-8. All 6 Settings tabs
+	# 3-8. All 4 top tabs + 3 control subtabs
 	var overlay: SettingsOverlay = main._settings_overlay
-	var tab_files := [
-		"03_settings_gameplay.png",
-		"04_settings_audio.png",
-		"05_settings_video.png",
-		"06_settings_kbm.png",
-		"07_settings_gamepad.png",
-		"08_settings_touch.png",
+	var shots := [
+		{"tab": 0, "sub": -1, "dev": "kbm", "file": "03_settings_gameplay.png"},
+		{"tab": 1, "sub": -1, "dev": "kbm", "file": "04_settings_audio.png"},
+		{"tab": 2, "sub": -1, "dev": "kbm", "file": "05_settings_video.png"},
+		{"tab": 3, "sub": 0, "dev": "kbm", "file": "06_settings_kbm.png"},
+		{"tab": 3, "sub": 1, "dev": "gamepad", "file": "07_settings_gamepad.png"},
+		{"tab": 3, "sub": 2, "dev": "kbm", "file": "08_settings_touch.png"},
 	]
-	for i in tab_files.size():
-		if i == 4:
-			# Simulate active gamepad to inspect bottom gamepad nav hint
-			InputRig.active_device = "gamepad"
-		else:
-			InputRig.active_device = "kbm"
-		overlay.open_settings(i)
+	for s in shots:
+		InputRig.active_device = s["dev"]
+		overlay.open_settings(s["tab"], s["sub"])
 		await _wait_frames(4)
-		await _snap(tab_files[i])
+		await _snap(s["file"])
 
 	print("CAPTURED_8_SCREENSHOTS_OK")
 	get_tree().quit(0)

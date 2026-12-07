@@ -7,14 +7,18 @@ extends Control
 
 signal closed
 
-const TABS: Array[String] = ["游玩", "声音", "画面", "键鼠", "手柄", "触控"]
+const TABS: Array[String] = ["游玩", "声音", "画面", "控制"]
+const CONTROL_SUBTABS: Array[String] = ["键鼠", "手柄", "触控"]
 const RESET_ICON_PATH := "res://assets/icons/reset_arrow.svg"
 
 var _reset_icon: Texture2D
 var _sfx_preview_player: AudioStreamPlayer
 var _last_preview_ms: int = 0
 var _active_tab: int = 0
+var _active_control_subtab: int = 0 # 0=kbm, 1=gamepad, 2=touch
 var _tab_buttons: Array[Button] = []
+var _subtab_panel: PanelContainer
+var _subtab_buttons: Array[Button] = []
 var _content_box: VBoxContainer
 var _status_label: Label
 var _confirm_banner: PanelContainer
@@ -54,9 +58,13 @@ func _ready() -> void:
 	)
 
 
-func open_settings(initial_tab: int = 0) -> void:
+func open_settings(initial_tab: int = 0, control_subtab: int = -1) -> void:
 	_sync_video_draft()
 	_active_tab = clampi(initial_tab, 0, TABS.size() - 1)
+	if control_subtab >= 0:
+		_active_control_subtab = clampi(control_subtab, 0, CONTROL_SUBTABS.size() - 1)
+	else:
+		_active_control_subtab = _default_subtab_for_device()
 	_cancel_capture()
 	visible = true
 	_rebuild_tab()
@@ -152,10 +160,34 @@ func _build_shell() -> void:
 		tb.pressed.connect(func() -> void:
 			_cancel_capture()
 			_active_tab = i
+			if i == 3:
+				_active_control_subtab = _default_subtab_for_device()
 			_rebuild_tab()
 		)
 		tab_row.add_child(tb)
 		_tab_buttons.append(tb)
+
+	# Sticky secondary tab bar shown only under "控制"
+	_subtab_panel = PanelContainer.new()
+	_subtab_panel.add_theme_stylebox_override("panel", InkTheme.make_panel(Color(0.075, 0.095, 0.125, 0.92), InkTheme.BORDER_MUTED, 5, 8, 6))
+	_subtab_panel.visible = false
+	root_vbox.add_child(_subtab_panel)
+
+	var sub_row := HBoxContainer.new()
+	sub_row.add_theme_constant_override("separation", 8)
+	_subtab_panel.add_child(sub_row)
+	_subtab_buttons.clear()
+	for i in CONTROL_SUBTABS.size():
+		var sb := Button.new()
+		sb.text = CONTROL_SUBTABS[i]
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.pressed.connect(func() -> void:
+			_cancel_capture()
+			_active_control_subtab = i
+			_rebuild_tab()
+		)
+		sub_row.add_child(sb)
+		_subtab_buttons.append(sb)
 
 	# 15s desktop video confirm banner
 	_confirm_banner = PanelContainer.new()
@@ -226,6 +258,9 @@ func _build_shell() -> void:
 func _rebuild_tab() -> void:
 	for i in _tab_buttons.size():
 		InkTheme.style_button(_tab_buttons[i], false, i == _active_tab)
+	_subtab_panel.visible = (_active_tab == 3)
+	for i in _subtab_buttons.size():
+		InkTheme.style_button(_subtab_buttons[i], false, i == _active_control_subtab)
 	for child in _content_box.get_children():
 		child.queue_free()
 	if _capture_kind == "":
@@ -235,9 +270,7 @@ func _rebuild_tab() -> void:
 		0: _build_gameplay_tab()
 		1: _build_audio_tab()
 		2: _build_video_tab()
-		3: _build_kbm_tab()
-		4: _build_gamepad_tab()
-		5: _build_touch_tab()
+		3: _build_controls_tab()
 
 
 func _build_gameplay_tab() -> void:
@@ -444,6 +477,13 @@ func _build_video_tab() -> void:
 		InkTheme.style_button(web_fs, false, true)
 		web_fs.pressed.connect(Settings.toggle_fullscreen_with_confirm)
 		_content_box.add_child(web_fs)
+
+
+func _build_controls_tab() -> void:
+	match _active_control_subtab:
+		0: _build_kbm_tab()
+		1: _build_gamepad_tab()
+		2: _build_touch_tab()
 
 
 func _build_kbm_tab() -> void:
@@ -776,8 +816,17 @@ func _add_reset_row(label_text: String, callback: Callable) -> void:
 func _switch_tab(delta: int) -> void:
 	_cancel_capture()
 	_active_tab = posmod(_active_tab + delta, TABS.size())
+	if _active_tab == 3:
+		_active_control_subtab = _default_subtab_for_device()
 	_rebuild_tab()
 	_focus_active_tab()
+
+
+func _default_subtab_for_device() -> int:
+	match InputRig.active_device:
+		"gamepad": return 1
+		"touch": return 2
+		_: return 0
 
 
 func _focus_active_tab() -> void:
