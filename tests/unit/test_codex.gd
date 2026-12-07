@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 func _test_catalog_projection() -> void:
 	CodexCatalog.reload()
 	var all_entries := CodexCatalog.get_all_entries()
-	_assert(all_entries.size() >= 69, "At least 69 codex entries loaded (got %d)" % all_entries.size())
+	_assert(all_entries.size() >= 72, "At least 72 codex entries loaded (got %d)" % all_entries.size())
 
 	var seen_ids: Dictionary = {}
 	for e in all_entries:
@@ -61,9 +61,9 @@ func _test_catalog_projection() -> void:
 	_assert(CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_TECHNIQUE).size() == 6, "6 techniques under martial")
 	_assert(CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_INNER_ART).size() == 4, "4 inner arts under martial")
 
-	# Verify 16 independent factions, zero '&' merged names, and valid faction_id foreign keys
+	# Verify 17 independent factions, zero '&' merged names, and valid faction_id foreign keys
 	var factions := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_FACTION)
-	_assert(factions.size() == 16, "16 independent factions cataloged (got %d)" % factions.size())
+	_assert(factions.size() == 17, "17 independent factions cataloged (got %d)" % factions.size())
 	for f in factions:
 		var fname := str(f.get("name", ""))
 		_assert(not fname.contains("&"), "Faction name has no '&': " + fname)
@@ -90,6 +90,7 @@ func _test_catalog_projection() -> void:
 	_assert(CodexCatalog.get_entries_by_faction("faction_larva_solo").size() == 1, "Eternity Larva solo faction has 1 member")
 	_assert(CodexCatalog.get_entries_by_faction("faction_three_fairies").size() == 3, "Three Fairies faction links Sunny/Luna/Star")
 	_assert(CodexCatalog.get_entries_by_faction("faction_cirno_ice").size() == 3, "Cirno Ice faction links Cirno/Daiyousei/IceFairy")
+	_assert(CodexCatalog.get_entries_by_faction("faction_hieda").size() == 2, "Hieda Study links Akyuu + Preface")
 	_assert(CodexCatalog.get_entries_by_faction("faction_chireiden").size() >= 3, "Chireiden links Koishi + Satori + Stele")
 	_assert(CodexCatalog.get_entries_by_faction("faction_scarlet").size() >= 5, "Scarlet links Flandre/Remilia/Sakuya/Meiling/Patchouli")
 
@@ -102,6 +103,9 @@ func _test_catalog_projection() -> void:
 
 	var well_stele := CodexCatalog.get_entry("stele_chireiden_seal")
 	_assert(str(well_stele.get("crack_note", "")).contains("姐姐说外头今天忽然变成江湖了"), "stele_chireiden_seal merged crack_hint from fragments.json")
+
+	var akyuu_preface := CodexCatalog.get_entry("stele_akyuu_preface")
+	_assert(str(akyuu_preface.get("crack_note", "")).contains("前八世所录从未有过所谓武林"), "stele_akyuu_preface merged crack_hint from fragments.json")
 
 	# Verify decoupled multi-trigger ultimates carry explicit trigger_label
 	var ults := CodexCatalog.get_entries_by_category(CodexCatalog.CAT_MARTIAL, CodexCatalog.SUB_ULTIMATE)

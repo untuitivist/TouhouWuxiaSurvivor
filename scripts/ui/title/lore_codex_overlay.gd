@@ -281,6 +281,13 @@ func _build_book_shell() -> void:
 	book_title.add_theme_color_override("font_color", InkTheme.BOOK_INK)
 	lp_header.add_child(book_title)
 
+	var colophon := Label.new()
+	colophon.text = "稗田阿求手录"
+	colophon.size_flags_vertical = Control.SIZE_SHRINK_END
+	InkTheme.apply_pixel_font(colophon, 12)
+	colophon.add_theme_color_override("font_color", InkTheme.BOOK_MUTED)
+	lp_header.add_child(colophon)
+
 	var lp_spacer := Control.new()
 	lp_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lp_header.add_child(lp_spacer)
@@ -784,7 +791,7 @@ func _render_right_page() -> void:
 	_right_content.add_child(InkTheme.make_book_rule(430.0))
 
 	if not discovered:
-		_add_book_section("【江湖传闻】", InkTheme.BOOK_GOLD_INK)
+		_add_book_section("【阿求采风传闻】", InkTheme.BOOK_GOLD_INK)
 		var rumor := Label.new()
 		rumor.text = str(entry.get("rumor_hint", ""))
 		rumor.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -793,23 +800,23 @@ func _render_right_page() -> void:
 		_right_content.add_child(rumor)
 
 		var tip := Label.new()
-		tip.text = "在夜境中亲身遭遇或拾取对应残卷后，此页实录与题记将自动补全。"
+		tip.text = "稗田书斋暂仅闻市井风声，待侠客亲身入阵遭遇后，阿求方可据实补录。"
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		InkTheme.apply_pixel_font(tip, 12)
 		tip.add_theme_color_override("font_color", InkTheme.BOOK_MUTED)
 		_right_content.add_child(tip)
 	else:
-		# Section 1: Gameplay rules projection
+		# Section 1: Gameplay rules projection (Perfect Memento in Strict Sense / 求闻史纪 voice)
 		var sec1_title := "【武学实录】"
 		var cat_id := str(entry.get("category", ""))
 		if cat_id == CodexCatalog.CAT_FACTION:
-			sec1_title = "【势力考略】"
+			sec1_title = "【稗田考略】"
 		elif cat_id == CodexCatalog.CAT_ENEMY:
-			sec1_title = "【异妖特征】"
+			sec1_title = "【异妖实录 · 对策】"
 		elif cat_id == CodexCatalog.CAT_STELE:
-			sec1_title = "【残碑纪要】"
+			sec1_title = "【拓片纪要】"
 		elif cat_id == CodexCatalog.CAT_HERO:
-			sec1_title = "【侠客档案】"
+			sec1_title = "【侠客评录】"
 
 		var mechs: Variant = entry.get("mechanics", [])
 		if mechs is Array and not (mechs as Array).is_empty():
@@ -846,10 +853,10 @@ func _render_right_page() -> void:
 					rlbl.add_theme_color_override("font_color", InkTheme.BOOK_INK)
 					_right_content.add_child(rlbl)
 
-		# Section 2: Surface Wuxia flavor lore
+		# Section 2: Surface Wuxia flavor lore (Akyuu's ink record)
 		var surf := str(entry.get("surface_lore", "")).strip_edges()
 		if surf != "":
-			_add_book_section("【残卷题记】", InkTheme.BOOK_GOLD_INK)
+			_add_book_section("【阿求手录 · 残卷题记】", InkTheme.BOOK_GOLD_INK)
 			var lore_lbl := Label.new()
 			lore_lbl.text = surf
 			lore_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -868,7 +875,7 @@ func _render_right_page() -> void:
 			crack_box.add_child(cv)
 
 			var ch := Label.new()
-			ch.text = "【朱砂裂隙批注】"
+			ch.text = "【阿求朱砂眉批】"
 			InkTheme.apply_pixel_font(ch, 16)
 			ch.add_theme_color_override("font_color", InkTheme.BOOK_VERMILION)
 			cv.add_child(ch)
