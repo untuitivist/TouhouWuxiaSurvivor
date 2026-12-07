@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Touhou Wuxia Survivor Asset Manifest",
+  "description": "Manifest curated by assistant for extracting compact SpriteSheets, portraits, and lightweight OGG audio from the local unpacked Touhou archive.",
+  "type": "object",
+  "required": ["schema_version", "characters", "enemies", "projectiles", "audio"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "notes": { "type": "string" },
+    "characters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["display_name", "portrait", "animations"],
+        "properties": {
+          "display_name": { "type": "string" },
+          "portrait": {
+            "type": "object",
+            "required": ["source"],
+            "properties": {
+              "source": { "type": "string", "description": "Relative path under the Touhou unpacked root." },
+              "max_height": { "type": "integer", "default": 512 }
+            }
+          },
+          "animations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["fps", "loop", "frames"],
+              "properties": {
+                "fps": { "type": "number" },
+                "loop": { "type": "boolean" },
+                "frames": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "source"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "source": { "type": "string" },
+          "region": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "Optional [x, y, w, h] crop rectangle in pixels."
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "projectiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "source"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "source": { "type": "string" },
+          "region": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": ["bgm", "sfx"],
+      "properties": {
+        "bgm": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "source"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "source": { "type": "string" },
+              "usage": { "type": "string" }
+            }
+          }
+        },
+        "sfx": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "source"],
+            "properties": {
+              "id": { "type": "string" },
+              "source": { "type": "string" },
+              "usage": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

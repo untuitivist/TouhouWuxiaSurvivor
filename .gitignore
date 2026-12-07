@@ -1,0 +1,29 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples (keep .import for deterministic builds? No, Godot 4 regenerates .godot/, keep .import in git!)
+# Note: Do NOT ignore *.import so asset import settings stay consistent across machines.
+
+# Export & build artifacts
+builds/
+export/
+artifacts/
+*.exe
+*.pck
+*.apk
+*.aab
+*.wasm
+*.dmg
+*.zip
+
+# Local dev logs & temp
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "guidelines": "WP-B 魂系碎片叙事主数据。表层为苍凉古武江湖，末尾暗藏细思极恐的幻想乡认知异变线索。单条不超过 90 字。",
+  "scrolls": [
+    {
+      "id": "scroll_louguan_slash",
+      "bind_ability": "youmu_louguan_slash",
+      "title": "楼观残剑谱 · 序",
+      "surface_text": "白玉剑宗传剑不传心，凡出楼观者，可斩形、可斩气，亦可斩漫天暗器。",
+      "crack_hint": "只是剑鞘内侧极细地刻着一行小字：『切莫劈开天空，外头没有江湖。』"
+    },
+    {
+      "id": "scroll_liumen_rule",
+      "bind_ability": "mind_counter_breath",
+      "title": "留门十则 · 残页",
+      "surface_text": "自古武林过招，暗器劲气须绚丽有度，必留生门一线，违者天下共诛之。",
+      "crack_hint": "奇怪的是，泛黄纸角竟盖着一枚墨迹犹湿的朱印：『草案第三条，命名须具美感，不得直取性命。』"
+    }
+  ],
+  "steles": [
+    {
+      "id": "stele_hakurei_gate",
+      "title": "博丽古观界碑",
+      "surface_text": "碑文纪年三百载，铭博丽一脉独守山门、以御札镇群邪。",
+      "crack_hint": "拂去厚重青苔，碑底石缝间却夹着半片崭新的木屑，与昨夜才燃尽的线香灰。"
+    }
+  ],
+  "whispers": [
+    {
+      "id": "whisper_fairy_ice",
+      "speaker_tag": "寒冰派外门小妖",
+      "text": "怪哉……我昨日明明还在雾之湖畔冻青蛙，怎么一觉醒来便成了寒冰派三代弟子？"
+    }
+  ],
+  "boss_cracks": [
+    {
+      "id": "crack_youmu_p1",
+      "boss_id": "youmu",
+      "phase": 1,
+      "surface_name": "剑诀「断妄一闪」",
+      "glitch_true_name": "人符「现世斩」",
+      "whisper": "……楼观剑为何记得樱花之外的月亮？"
+    },
+    {
+      "id": "crack_reimu_p1",
+      "boss_id": "reimu",
+      "phase": 1,
+      "surface_name": "道法「七星封印阵」",
+      "glitch_true_name": "灵符「梦想封印」",
+      "whisper": "……谁把神社外头换成了百里竹林？"
+    }
+  ]
+}

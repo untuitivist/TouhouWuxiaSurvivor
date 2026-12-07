@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "notes": "WP-A 待填写清单。所有 source 均填写相对于 z:\\游戏素材\\东方Project游戏解包内容 的路径（使用正斜杠 /）。",
+  "characters": {
+    "youmu": {
+      "display_name": "魂魄妖梦",
+      "portrait": {
+        "source": "TH10.5 东方绯想天/character/youmu/stand/000.png",
+        "max_height": 512
+      },
+      "animations": {
+        "idle": {
+          "fps": 8,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 12,
+          "loop": true,
+          "frames": []
+        },
+        "slash": {
+          "fps": 16,
+          "loop": false,
+          "frames": []
+        },
+        "dash": {
+          "fps": 14,
+          "loop": false,
+          "frames": []
+        },
+        "hurt": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        }
+      }
+    },
+    "reimu": {
+      "display_name": "博丽灵梦",
+      "portrait": {
+        "source": "TH10.5 东方绯想天/character/reimu/stand/000.png",
+        "max_height": 512
+      },
+      "animations": {
+        "idle": {
+          "fps": 8,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 12,
+          "loop": true,
+          "frames": []
+        },
+        "cast": {
+          "fps": 14,
+          "loop": false,
+          "frames": []
+        },
+        "dash": {
+          "fps": 14,
+          "loop": false,
+          "frames": []
+        },
+        "hurt": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        }
+      }
+    }
+  },
+  "enemies": [],
+  "projectiles": [],
+  "audio": {
+    "bgm": [],
+    "sfx": []
+  }
+}
