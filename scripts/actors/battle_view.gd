@@ -51,7 +51,7 @@ func _load_hero_animations(short_id: String) -> void:
 	_hero_anims.clear()
 	var meta_path := "res://assets/sprites/heroes/%s_meta.json" % short_id
 	var meta := _read_json(meta_path)
-	for state_name in ["idle", "walk", "dash"]:
+	for state_name in ["idle", "walk", "dash", "hit"]:
 		var strip_path := "res://assets/sprites/heroes/%s_%s.png" % [short_id, state_name]
 		var tex := ArtResolver.load_texture(strip_path)
 		if tex == null:
@@ -450,7 +450,7 @@ func _draw_mid_overlay(canvas: CanvasItem) -> void:
 	canvas.draw_arc(p, graze_r, 0.0, TAU, 32, Color(_hero_accent.r, _hero_accent.g, _hero_accent.b, 0.58 if world.is_focusing else 0.22), 1.8 if world.is_focusing else 1.2)
 
 	var alpha := 0.48 if invuln_blink else 1.0
-	var anim_key := "dash" if world.dash_timer > 0.0 else ("walk" if world.player_vel.length_squared() > 25.0 else "idle")
+	var anim_key := "hit" if (world.invuln_timer > 0.72 and _hero_anims.has("hit")) else ("dash" if world.dash_timer > 0.0 else ("walk" if world.player_vel.length_squared() > 25.0 else "idle"))
 	var anim: Dictionary = _hero_anims.get(anim_key, _hero_anims.get("idle", {})) as Dictionary
 	if not anim.is_empty():
 		var tex: Texture2D = anim["tex"]

@@ -13,6 +13,20 @@
     "frame_h": 32,
     "scale": 1.5
   },
+  "enemy_daiyousei": {
+    "strip": "res://assets/sprites/enemies/enemy_daiyousei_strip.png",
+    "frames": 2,
+    "frame_w": 48,
+    "frame_h": 64,
+    "scale": 1.15
+  },
+  "enemy_lily_white": {
+    "strip": "res://assets/sprites/enemies/enemy_lily_white_strip.png",
+    "frames": 1,
+    "frame_w": 64,
+    "frame_h": 64,
+    "scale": 1.15
+  },
   "enemy_cirno": {
     "strip": "res://assets/sprites/enemies/enemy_cirno_strip.png",
     "frames": 6,
@@ -30,7 +44,7 @@
   "boss_reimu": {
     "strip": "res://assets/sprites/heroes/reimu_idle.png",
     "frames": 8,
-    "frame_w": 91,
+    "frame_w": 90,
     "frame_h": 96,
     "scale": 1.05
   }

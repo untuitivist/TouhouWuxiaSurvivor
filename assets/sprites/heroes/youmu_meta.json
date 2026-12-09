@@ -1,5 +1,6 @@
 {
   "idle": {
+    "strip": "res://assets/sprites/heroes/youmu_idle.png",
     "frames": 8,
     "frame_w": 109,
     "frame_h": 81,
@@ -7,17 +8,59 @@
     "pivot_y": 45.36
   },
   "walk": {
+    "strip": "res://assets/sprites/heroes/youmu_walk.png",
     "frames": 8,
     "frame_w": 102,
     "frame_h": 86,
-    "pivot_x": 63.96,
+    "pivot_x": 64.89,
     "pivot_y": 48.16
   },
   "dash": {
-    "frames": 4,
+    "strip": "res://assets/sprites/heroes/youmu_dash.png",
+    "frames": 8,
     "frame_w": 112,
-    "frame_h": 73,
-    "pivot_x": 83.68,
-    "pivot_y": 40.88
+    "frame_h": 74,
+    "pivot_x": 83.67,
+    "pivot_y": 41.44
+  },
+  "attack": {
+    "strip": "res://assets/sprites/heroes/youmu_attack.png",
+    "frames": 7,
+    "frame_w": 102,
+    "frame_h": 85,
+    "pivot_x": 56.71,
+    "pivot_y": 47.6
+  },
+  "shot": {
+    "strip": "res://assets/sprites/heroes/youmu_shot.png",
+    "frames": 8,
+    "frame_w": 112,
+    "frame_h": 85,
+    "pivot_x": 54.27,
+    "pivot_y": 47.6
+  },
+  "spell": {
+    "strip": "res://assets/sprites/heroes/youmu_spell.png",
+    "frames": 8,
+    "frame_w": 100,
+    "frame_h": 96,
+    "pivot_x": 51.45,
+    "pivot_y": 53.76
+  },
+  "hit": {
+    "strip": "res://assets/sprites/heroes/youmu_hit.png",
+    "frames": 3,
+    "frame_w": 96,
+    "frame_h": 81,
+    "pivot_x": 52.7,
+    "pivot_y": 45.36
+  },
+  "death": {
+    "strip": "res://assets/sprites/heroes/youmu_death.png",
+    "frames": 8,
+    "frame_w": 95,
+    "frame_h": 96,
+    "pivot_x": 47.06,
+    "pivot_y": 53.76
   }
 }

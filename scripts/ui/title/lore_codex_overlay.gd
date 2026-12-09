@@ -790,6 +790,9 @@ func _render_right_page() -> void:
 
 	_right_content.add_child(InkTheme.make_book_rule(430.0))
 
+	if discovered and CodexAnimStage.can_display(entry):
+		_right_content.add_child(CodexAnimStage.create(entry))
+
 	if not discovered:
 		_add_book_section("【阿求采风传闻】", InkTheme.BOOK_GOLD_INK)
 		var rumor := Label.new()

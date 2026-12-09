@@ -58,7 +58,7 @@ func setup(entry: Dictionary, discovered: bool, cracked: bool, is_detail: bool =
 		var tr := TextureRect.new()
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if tex.get_width() < 160 else CanvasItem.TEXTURE_FILTER_LINEAR
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		# Use KEEP_ASPECT_CENTERED for detail cards/portraits so full artwork stays cleanly framed;
 		# KEEP_ASPECT_COVERED for small thumbnails so they fill cleanly without ugly gaps.

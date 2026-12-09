@@ -1,12 +1,14 @@
 {
   "idle": {
+    "strip": "res://assets/sprites/heroes/reimu_idle.png",
     "frames": 8,
-    "frame_w": 91,
+    "frame_w": 90,
     "frame_h": 96,
-    "pivot_x": 32.3,
+    "pivot_x": 32.54,
     "pivot_y": 53.76
   },
   "walk": {
+    "strip": "res://assets/sprites/heroes/reimu_walk.png",
     "frames": 8,
     "frame_w": 100,
     "frame_h": 96,
@@ -14,10 +16,51 @@
     "pivot_y": 53.76
   },
   "dash": {
-    "frames": 4,
-    "frame_w": 86,
+    "strip": "res://assets/sprites/heroes/reimu_dash.png",
+    "frames": 5,
+    "frame_w": 85,
     "frame_h": 96,
-    "pivot_x": 48.53,
+    "pivot_x": 48.07,
     "pivot_y": 53.76
+  },
+  "attack": {
+    "strip": "res://assets/sprites/heroes/reimu_attack.png",
+    "frames": 7,
+    "frame_w": 80,
+    "frame_h": 96,
+    "pivot_x": 35.78,
+    "pivot_y": 53.76
+  },
+  "shot": {
+    "strip": "res://assets/sprites/heroes/reimu_shot.png",
+    "frames": 8,
+    "frame_w": 96,
+    "frame_h": 96,
+    "pivot_x": 32.74,
+    "pivot_y": 53.76
+  },
+  "spell": {
+    "strip": "res://assets/sprites/heroes/reimu_spell.png",
+    "frames": 8,
+    "frame_w": 63,
+    "frame_h": 96,
+    "pivot_x": 27.93,
+    "pivot_y": 53.76
+  },
+  "hit": {
+    "strip": "res://assets/sprites/heroes/reimu_hit.png",
+    "frames": 3,
+    "frame_w": 109,
+    "frame_h": 96,
+    "pivot_x": 39.11,
+    "pivot_y": 53.76
+  },
+  "death": {
+    "strip": "res://assets/sprites/heroes/reimu_death.png",
+    "frames": 8,
+    "frame_w": 99,
+    "frame_h": 62,
+    "pivot_x": 50.78,
+    "pivot_y": 34.72
   }
 }
