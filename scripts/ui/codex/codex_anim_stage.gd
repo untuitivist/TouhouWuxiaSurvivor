@@ -20,8 +20,7 @@ var _accent: Color = Color(0.45, 0.78, 0.68, 1.0)
 
 var _states_meta: Dictionary = {} # state_key -> {tex, frames, fw, fh, pivot_x, pivot_y}
 var _fallback_tex: Texture2D = null
-var _orb_tex: Texture2D = null
-var _knife_tex: Texture2D = null
+var _bullet_texs: Dictionary = {} # shape_id -> Texture2D
 
 var _state_defs: Array[Dictionary] = []
 var _active_state: String = "idle"
@@ -105,8 +104,17 @@ func setup(entry: Dictionary) -> void:
 		Color(0.45, 0.78, 0.68) if _is_hero else Color(0.86, 0.44, 0.36)
 	)
 
-	_orb_tex = ArtResolver.load_texture("res://assets/sprites/bullet_orb_white.png")
-	_knife_tex = ArtResolver.load_texture("res://assets/sprites/bullet_knife_white.png")
+	_bullet_texs = {
+		"orb": ArtResolver.load_texture("res://assets/sprites/bullet_orb_white.png"),
+		"big_orb": ArtResolver.load_texture("res://assets/sprites/bullet_big_orb_white.png"),
+		"blade": ArtResolver.load_texture("res://assets/sprites/bullet_blade_white.png"),
+		"kunai": ArtResolver.load_texture("res://assets/sprites/bullet_kunai_white.png"),
+		"knife": ArtResolver.load_texture("res://assets/sprites/bullet_knife_white.png"),
+		"scale": ArtResolver.load_texture("res://assets/sprites/bullet_scale_white.png"),
+		"rice": ArtResolver.load_texture("res://assets/sprites/bullet_rice_white.png"),
+		"butterfly": ArtResolver.load_texture("res://assets/sprites/bullet_butterfly_white.png"),
+		"star": ArtResolver.load_texture("res://assets/sprites/bullet_star_white.png"),
+	}
 	_load_sprite_states()
 	_build_attack_variants()
 	_build_state_defs()
@@ -158,9 +166,68 @@ func _build_state_defs() -> void:
 		_state_defs.append({"id": "death", "label": "消散"})
 
 
+func _character_bullet_profile() -> Dictionary:
+	# Canonical per-character bullet shapes & spell choreography (Sakuya keeps knives!)
+	match _entry_id:
+		"hero_youmu", "boss_youmu":
+			return {"primary": "blade", "spell": "blade", "spell_style": "sword_cross", "palette": [Color.html("#7FE0C6"), Color.html("#E6F8F2")]}
+		"hero_reimu", "boss_reimu":
+			return {"primary": "kunai", "spell": "big_orb", "spell_style": "dream_seal", "palette": [Color.html("#E64B42"), Color.html("#F2A65A"), Color.html("#7CC7E8"), Color.html("#C57BE8")]}
+		"hero_marisa":
+			return {"primary": "star", "spell": "star", "spell_style": "star_spark", "palette": [Color.html("#FFD54F"), Color.html("#64D2FF"), Color.html("#FF70A6")]}
+		"hero_sakuya":
+			return {"primary": "knife", "spell": "knife", "spell_style": "radial", "palette": [Color.html("#9AD8FF"), Color.html("#E8F2FF")]}
+		"hero_alice":
+			return {"primary": "rice", "spell": "orb", "spell_style": "radial", "palette": [Color.html("#6CA8FF"), Color.html("#F5C85B"), Color.html("#E86B8A")]}
+		"hero_koishi":
+			return {"primary": "star", "spell": "star", "spell_style": "radial", "palette": [Color.html("#68D8A0"), Color.html("#F07898")]}
+		"hero_mokou":
+			return {"primary": "rice", "spell": "big_orb", "spell_style": "phoenix", "palette": [Color.html("#FF5232"), Color.html("#FFB84D")]}
+		"hero_meiling":
+			return {"primary": "scale", "spell": "scale", "spell_style": "rainbow", "palette": [Color.html("#FF5A5A"), Color.html("#FFB84D"), Color.html("#5CE08A"), Color.html("#5CC8FF"), Color.html("#B87CFF")]}
+		"hero_reisen":
+			return {"primary": "rice", "spell": "rice", "spell_style": "radial", "palette": [Color.html("#E84A6A"), Color.html("#B87CFF")]}
+		"hero_aya":
+			return {"primary": "scale", "spell": "scale", "spell_style": "wind_slash", "palette": [Color.html("#8CE6D0"), Color.html("#F0F6F5")]}
+		"hero_sanae":
+			return {"primary": "kunai", "spell": "star", "spell_style": "radial", "palette": [Color.html("#62D69A"), Color.html("#7CC7FF")]}
+		"enemy_cirno":
+			return {"primary": "blade", "spell": "blade", "spell_style": "radial", "palette": [Color.html("#6CD4FF"), Color.html("#B8ECFF")]}
+		"enemy_ice_fairy":
+			return {"primary": "blade", "spell": "orb", "spell_style": "radial", "palette": [Color.html("#7CC7E8"), Color.html("#CBEFFF")]}
+		"enemy_lantern_spirit":
+			return {"primary": "orb", "spell": "orb", "spell_style": "radial", "palette": [Color.html("#F29D4B"), Color.html("#FFE082")]}
+		"boss_yuyuko":
+			return {"primary": "butterfly", "spell": "butterfly", "spell_style": "butterfly_dance", "palette": [Color.html("#FF9EC4"), Color.html("#88D4FF")]}
+		"boss_yukari":
+			return {"primary": "butterfly", "spell": "butterfly", "spell_style": "butterfly_dance", "palette": [Color.html("#C57BFF"), Color.html("#FFD54F")]}
+		"boss_remilia", "boss_flandre":
+			return {"primary": "big_orb", "spell": "big_orb", "spell_style": "crimson_burst", "palette": [Color.html("#E63232"), Color.html("#FF8080")]}
+		"boss_patchouli":
+			return {"primary": "orb", "spell": "big_orb", "spell_style": "rainbow", "palette": [Color.html("#FF5A5A"), Color.html("#5CC8FF"), Color.html("#5CE08A"), Color.html("#FFD54F"), Color.html("#C57BFF")]}
+		"boss_eirin", "boss_kaguya":
+			return {"primary": "rice", "spell": "big_orb", "spell_style": "rainbow", "palette": [Color.html("#7CC7FF"), Color.html("#FF7AA2"), Color.html("#FFD54F")]}
+		"boss_satori":
+			return {"primary": "orb", "spell": "star", "spell_style": "radial", "palette": [Color.html("#E874B8"), Color.html("#7CC7FF")]}
+		"boss_clownpiece":
+			return {"primary": "star", "spell": "big_orb", "spell_style": "radial", "palette": [Color.html("#FF4D4D"), Color.html("#58A8FF"), Color.html("#FFF2CC")]}
+		"enemy_larva":
+			return {"primary": "butterfly", "spell": "butterfly", "spell_style": "radial", "palette": [Color.html("#9CE062"), Color.html("#FFE066")]}
+		"enemy_sunny_milk":
+			return {"primary": "star", "spell": "orb", "spell_style": "radial", "palette": [Color.html("#FFB84D"), Color.html("#FFF0A0")]}
+		"enemy_luna_child":
+			return {"primary": "orb", "spell": "orb", "spell_style": "radial", "palette": [Color.html("#FFE89A"), Color.html("#E6ECFF")]}
+		"enemy_star_sapphire":
+			return {"primary": "star", "spell": "star", "spell_style": "radial", "palette": [Color.html("#6CA8FF"), Color.html("#A8D8FF")]}
+		_:
+			return {"primary": "blade" if _is_hero else "orb", "spell": "orb", "spell_style": "radial", "palette": [_accent, _accent.lightened(0.22)]}
+
+
 func _build_attack_variants() -> void:
 	_attack_variants.clear()
 	_active_variant_idx = 0
+	var prof := _character_bullet_profile()
+	var bshape := str(prof.get("primary", "orb"))
 	if _is_hero:
 		# Pull authentic owned techniques directly from GameData
 		for t in GameData.get_all_techniques():
@@ -172,15 +239,45 @@ func _build_attack_variants() -> void:
 					"id": tid,
 					"label": str(t.get("name", tid)),
 					"pattern": _tech_to_preview_pattern(tid),
+					"shape": bshape,
 					"color": col,
 					"anim": "attack" if ("louguan" in tid or "hakurou" in tid) else "shot",
 				})
 		if _attack_variants.is_empty():
-			# Unimplemented roster heroes still preview crisp signature melee & shot danmaku
-			_attack_variants = [
-				{"id": "sig_melee", "label": "近身招式", "pattern": "slash_arc", "color": _accent, "anim": "attack"},
-				{"id": "sig_shot", "label": "远程暗器", "pattern": "hero_fan_knife", "color": _accent.lightened(0.15), "anim": "shot"},
-			]
+			# Unimplemented roster heroes preview their own signature Touhou bullet shapes & patterns
+			match _entry_id:
+				"hero_marisa":
+					_attack_variants = [
+						{"id": "marisa_star", "label": "星屑散弹", "pattern": "fan_spread", "shape": "star", "color": Color.html("#FFD54F"), "anim": "shot"},
+						{"id": "marisa_laser", "label": "星光魔炮", "pattern": "ink_line", "shape": "big_orb", "color": Color.html("#FFE082"), "anim": "attack"},
+					]
+				"hero_sakuya":
+					_attack_variants = [
+						{"id": "sakuya_fan", "label": "银刃飞刀", "pattern": "fan_spread", "shape": "knife", "color": Color.html("#9AD8FF"), "anim": "shot"},
+						{"id": "sakuya_ring", "label": "时停环刀", "pattern": "ring_burst", "shape": "knife", "color": Color.html("#D6ECFF"), "anim": "attack"},
+					]
+				"hero_aya":
+					_attack_variants = [
+						{"id": "aya_wind", "label": "疾风羽刃", "pattern": "fan_spread", "shape": "scale", "color": Color.html("#8CE6D0"), "anim": "shot"},
+						{"id": "aya_gust", "label": "突风贯斩", "pattern": "ink_line", "shape": "scale", "color": Color.html("#D6F8EE"), "anim": "attack"},
+					]
+				"hero_sanae":
+					_attack_variants = [
+						{"id": "sanae_ofuda", "label": "风祝御札", "pattern": "ofuda_burst", "shape": "kunai", "color": Color.html("#62D69A"), "anim": "shot"},
+						{"id": "sanae_star", "label": "奇迹星弹", "pattern": "ring_burst", "shape": "star", "color": Color.html("#7CC7FF"), "anim": "attack"},
+					]
+				"hero_mokou":
+					_attack_variants = [
+						{"id": "mokou_feather", "label": "不死火羽", "pattern": "fan_spread", "shape": "rice", "color": Color.html("#FF6B3D"), "anim": "shot"},
+						{"id": "mokou_orb", "label": "爆炎火球", "pattern": "aimed_single", "shape": "big_orb", "color": Color.html("#FFB84D"), "anim": "attack"},
+					]
+				_:
+					var pal: Array = prof.get("palette", [_accent]) as Array
+					var c0: Color = pal[0] as Color if not pal.is_empty() else _accent
+					_attack_variants = [
+						{"id": "sig_shot", "label": "招牌弹幕", "pattern": "fan_spread", "shape": bshape, "color": c0, "anim": "shot"},
+						{"id": "sig_ring", "label": "周身护弹", "pattern": "ring_burst", "shape": str(prof.get("spell", bshape)), "color": c0.lightened(0.15), "anim": "attack"},
+					]
 	else:
 		var en := GameData.get_enemy(_entry_id)
 		if not en.is_empty():
@@ -192,26 +289,29 @@ func _build_attack_variants() -> void:
 				"id": pid,
 				"label": _pattern_label(pid),
 				"pattern": pid,
+				"shape": bshape,
 				"params": pp,
 				"color": col,
 				"anim": "shot",
 			})
-			# Add complementary secondary bullet variant so players can compare patterns
 			var alt := _secondary_enemy_pattern(pid)
 			_attack_variants.append({
 				"id": alt,
 				"label": _pattern_label(alt),
 				"pattern": alt,
+				"shape": "orb" if bshape != "orb" else str(prof.get("spell", "orb")),
 				"params": pp,
 				"color": col.lightened(0.18),
 				"anim": "attack",
 			})
 		else:
+			var pal: Array = prof.get("palette", [_accent]) as Array
+			var c0: Color = pal[0] as Color if not pal.is_empty() else _accent
 			var p1 := "spiral_stream" if _is_boss_or_elite else "fan_spread"
 			var p2 := "ring_burst" if _is_boss_or_elite else "aimed_single"
 			_attack_variants = [
-				{"id": p1, "label": _pattern_label(p1), "pattern": p1, "params": {}, "color": _accent, "anim": "shot"},
-				{"id": p2, "label": _pattern_label(p2), "pattern": p2, "params": {}, "color": _accent.lightened(0.18), "anim": "attack"},
+				{"id": p1, "label": _pattern_label(p1), "pattern": p1, "shape": bshape, "params": {}, "color": c0, "anim": "shot"},
+				{"id": p2, "label": _pattern_label(p2), "pattern": p2, "shape": str(prof.get("spell", bshape)), "params": {}, "color": c0.lightened(0.18), "anim": "attack"},
 			]
 
 
@@ -542,6 +642,7 @@ func _process(delta: float) -> void:
 func _fire_attack_demo(center: Vector2) -> void:
 	var v := _current_variant()
 	var pat := str(v.get("pattern", "aimed_single"))
+	var shape := str(v.get("shape", "orb"))
 	var col: Color = v.get("color", _accent) as Color
 	var origin := _actor_pos + Vector2(14.0, -4.0)
 	match pat:
@@ -556,10 +657,10 @@ func _fire_attack_demo(center: Vector2) -> void:
 			})
 			_projectiles.append({
 				"pos": origin + Vector2(18.0, 0.0),
-				"vel": Vector2(210.0, 0.0),
-				"radius": 7.5,
+				"vel": Vector2(215.0, 0.0),
+				"radius": 8.0,
 				"color": col,
-				"kind": "knife",
+				"kind": shape,
 				"age": 0.0,
 				"max_age": 1.1,
 			})
@@ -585,10 +686,10 @@ func _fire_attack_demo(center: Vector2) -> void:
 			})
 			_projectiles.append({
 				"pos": _actor_pos + Vector2(44.0, -14.0),
-				"vel": Vector2(185.0, 12.0),
-				"radius": 6.5,
+				"vel": Vector2(190.0, 10.0),
+				"radius": 7.0,
 				"color": col,
-				"kind": "knife",
+				"kind": shape,
 				"age": 0.0,
 				"max_age": 1.0,
 			})
@@ -602,7 +703,7 @@ func _fire_attack_demo(center: Vector2) -> void:
 					"vel": dir * 230.0,
 					"radius": 7.5,
 					"color": col,
-					"kind": "knife",
+					"kind": shape,
 					"age": 0.0,
 					"max_age": 1.1,
 				})
@@ -633,9 +734,9 @@ func _fire_attack_demo(center: Vector2) -> void:
 				_projectiles.append({
 					"pos": origin,
 					"vel": dir * 210.0,
-					"radius": 7.0,
+					"radius": 7.5,
 					"color": col,
-					"kind": "knife",
+					"kind": shape,
 					"age": 0.0,
 					"max_age": 1.1,
 				})
@@ -644,29 +745,29 @@ func _fire_attack_demo(center: Vector2) -> void:
 			_projectiles.append({
 				"pos": origin,
 				"vel": Vector2(155.0, 0.0),
-				"radius": 7.5,
+				"radius": 9.5 if shape == "big_orb" else 7.5,
 				"color": col,
-				"kind": "orb",
+				"kind": shape,
 				"age": 0.0,
 				"max_age": 1.4,
 			})
 			_fire_cd = 0.58
 		"fan_spread":
-			var cnt := 5 if _is_boss_or_elite else 3
-			var half_span := 0.55 if _is_boss_or_elite else 0.34
+			var cnt := 5 if (_is_boss_or_elite or _is_hero) else 3
+			var half_span := 0.50 if cnt >= 5 else 0.34
 			for i in cnt:
 				var frac := (float(i) / float(maxi(1, cnt - 1))) * 2.0 - 1.0
 				var dir := Vector2.from_angle(frac * half_span)
 				_projectiles.append({
 					"pos": origin,
-					"vel": dir * 145.0,
-					"radius": 7.0,
+					"vel": dir * 155.0,
+					"radius": 8.0 if shape in ["star", "butterfly", "knife", "big_orb"] else 7.0,
 					"color": col,
-					"kind": "orb",
+					"kind": shape,
 					"age": 0.0,
-					"max_age": 1.45,
+					"max_age": 1.4,
 				})
-			_fire_cd = 0.82
+			_fire_cd = 0.78
 		"ring_burst":
 			var cnt := 12
 			for i in cnt:
@@ -674,14 +775,14 @@ func _fire_attack_demo(center: Vector2) -> void:
 				_projectiles.append({
 					"pos": _actor_pos,
 					"vel": Vector2.from_angle(ang) * 110.0,
-					"radius": 6.5,
+					"radius": 8.0 if shape in ["star", "butterfly", "knife", "big_orb"] else 6.8,
 					"color": col,
-					"kind": "orb",
+					"kind": shape,
 					"age": 0.0,
 					"max_age": 1.35,
 				})
 			_spiral_angle += 0.25
-			_fire_cd = 0.95
+			_fire_cd = 0.92
 		"spiral_stream":
 			var arms := 6
 			for i in arms:
@@ -689,9 +790,9 @@ func _fire_attack_demo(center: Vector2) -> void:
 				_projectiles.append({
 					"pos": _actor_pos,
 					"vel": Vector2.from_angle(ang) * 115.0,
-					"radius": 6.5,
+					"radius": 8.0 if shape in ["star", "butterfly", "knife", "big_orb"] else 6.8,
 					"color": col,
-					"kind": "orb",
+					"kind": shape,
 					"age": 0.0,
 					"max_age": 1.35,
 				})
@@ -702,26 +803,142 @@ func _fire_attack_demo(center: Vector2) -> void:
 
 
 func _spawn_spell_wave() -> void:
+	var prof := _character_bullet_profile()
+	var spell_shape := str(prof.get("spell", "orb"))
+	var style := str(prof.get("spell_style", "radial"))
+	var pal: Array = prof.get("palette", [_accent, _accent.lightened(0.25)]) as Array
+	if pal.is_empty():
+		pal = [_accent]
+
 	_fx_items.append({
 		"kind": "ring",
 		"pos": _actor_pos,
 		"radius": 62.0,
-		"color": _accent,
+		"color": pal[0] as Color,
 		"age": 0.0,
 		"max_age": 0.65,
 	})
-	var cnt := 10 if _is_hero else 14
-	for i in cnt:
-		var ang := _spiral_angle + TAU * float(i) / float(cnt)
-		_projectiles.append({
-			"pos": _actor_pos,
-			"vel": Vector2.from_angle(ang) * 125.0,
-			"radius": 7.0,
-			"color": _accent if i % 2 == 0 else _accent.lightened(0.25),
-			"kind": "knife" if _is_hero else "orb",
-			"age": 0.0,
-			"max_age": 1.25,
-		})
+
+	match style:
+		"sword_cross":
+			# Youmu "永劫无间斩": criss-cross ink blade slashes + radial sword-qi blades!
+			for k in 3:
+				var ang := _spiral_angle + float(k) * (PI / 3.0)
+				var d := Vector2.from_angle(ang) * 76.0
+				_fx_items.append({
+					"kind": "ink_line",
+					"pos": _actor_pos - d,
+					"end": _actor_pos + d,
+					"color": pal[k % pal.size()] as Color,
+					"age": 0.0,
+					"max_age": 0.48,
+				})
+			for i in 8:
+				var ang := _spiral_angle + TAU * float(i) / 8.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 145.0,
+					"radius": 7.8,
+					"color": pal[i % pal.size()] as Color,
+					"kind": "blade",
+					"age": 0.0,
+					"max_age": 1.15,
+				})
+		"dream_seal":
+			# Reimu "梦想封印": giant multi-colored glowing orbs + inner talisman ring!
+			for i in 7:
+				var ang := _spiral_angle + TAU * float(i) / 7.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 105.0,
+					"radius": 10.5,
+					"color": pal[i % pal.size()] as Color,
+					"kind": "big_orb",
+					"age": 0.0,
+					"max_age": 1.35,
+				})
+			for i in 7:
+				var ang := _spiral_angle + TAU * (float(i) + 0.5) / 7.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 155.0,
+					"radius": 7.0,
+					"color": pal[0] as Color,
+					"kind": "kunai",
+					"age": 0.0,
+					"max_age": 1.1,
+				})
+		"star_spark":
+			# Marisa: colorful Master Spark starlight burst + blazing core beam!
+			_fx_items.append({
+				"kind": "ink_line",
+				"pos": _actor_pos + Vector2(8.0, 0.0),
+				"end": _actor_pos + Vector2(160.0, 0.0),
+				"color": pal[0] as Color,
+				"age": 0.0,
+				"max_age": 0.55,
+			})
+			for i in 12:
+				var ang := _spiral_angle + TAU * float(i) / 12.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 125.0,
+					"radius": 8.5,
+					"color": pal[i % pal.size()] as Color,
+					"kind": "star",
+					"age": 0.0,
+					"max_age": 1.25,
+				})
+		"butterfly_dance":
+			# Yuyuko / Yukari: twin counter-rotating ghost butterfly rings!
+			for i in 10:
+				var ang := _spiral_angle + TAU * float(i) / 10.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 105.0,
+					"radius": 9.0,
+					"color": pal[i % pal.size()] as Color,
+					"kind": "butterfly",
+					"age": 0.0,
+					"max_age": 1.35,
+				})
+		"phoenix", "crimson_burst":
+			for i in 8:
+				var ang := _spiral_angle + TAU * float(i) / 8.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 110.0,
+					"radius": 10.0,
+					"color": pal[i % pal.size()] as Color,
+					"kind": "big_orb",
+					"age": 0.0,
+					"max_age": 1.3,
+				})
+			for i in 8:
+				var ang := _spiral_angle + TAU * (float(i) + 0.5) / 8.0
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 155.0,
+					"radius": 7.2,
+					"color": pal[(i + 1) % pal.size()] as Color,
+					"kind": "rice" if style == "phoenix" else "blade",
+					"age": 0.0,
+					"max_age": 1.15,
+				})
+		_:
+			var cnt := 10 if _is_hero else 12
+			var rad := 9.0 if spell_shape in ["big_orb", "butterfly", "star", "knife"] else 7.2
+			for i in cnt:
+				var ang := _spiral_angle + TAU * float(i) / float(cnt)
+				_projectiles.append({
+					"pos": _actor_pos,
+					"vel": Vector2.from_angle(ang) * 125.0,
+					"radius": rad,
+					"color": pal[i % pal.size()] as Color,
+					"kind": spell_shape,
+					"age": 0.0,
+					"max_age": 1.25,
+				})
 	_spiral_angle += 0.38
 
 
@@ -875,7 +1092,7 @@ func _draw_stage(canvas: Control) -> void:
 		canvas.draw_circle(_actor_pos, 5.5, Color(0.92, 0.22, 0.22, 0.96))
 		canvas.draw_circle(_actor_pos, 3.2, Color(1.0, 0.98, 0.95, 1.0))
 
-	# Top-most projectiles (real Touhou etama orbs / knives / pickup orbs)
+	# Top-most projectiles (real per-character Touhou etama shapes / pickup orbs)
 	for pr in _projectiles:
 		var pos: Vector2 = pr["pos"] as Vector2
 		var r := float(pr["radius"])
@@ -886,17 +1103,26 @@ func _draw_stage(canvas: Control) -> void:
 			canvas.draw_circle(pos, r + 1.5, Color(col.r, col.g, col.b, 0.32 * pa))
 			canvas.draw_circle(pos, r, Color(col.r, col.g, col.b, 0.95 * pa))
 			canvas.draw_circle(pos, r * 0.45, Color(1.0, 0.99, 0.96, 0.95 * pa))
-		elif kind == "knife" and _knife_tex != null:
+			continue
+
+		var tex: Texture2D = _bullet_texs.get(kind, _bullet_texs.get("orb")) as Texture2D
+		if tex != null:
 			var vel: Vector2 = pr["vel"] as Vector2
-			var ang := vel.angle() + PI * 0.5
-			canvas.draw_set_transform(pos, ang, Vector2.ONE)
-			canvas.draw_texture_rect(_knife_tex, Rect2(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8), false, col.lightened(0.25))
-			canvas.draw_set_transform(Vector2.ZERO)
-		elif _orb_tex != null:
-			# Glow halo + crisp white-core Touhou etama orb
-			canvas.draw_circle(pos, r * 1.25, Color(col.r, col.g, col.b, 0.42))
-			canvas.draw_texture_rect(_orb_tex, Rect2(pos - Vector2(r * 1.45, r * 1.45), Vector2(r * 2.9, r * 2.9)), false, col.lightened(0.18))
-			canvas.draw_circle(pos, r * 0.48, Color(1.0, 0.99, 0.97, 0.95))
+			if kind in ["orb", "big_orb"]:
+				canvas.draw_circle(pos, r * 1.22, Color(col.r, col.g, col.b, 0.40))
+				canvas.draw_texture_rect(tex, Rect2(pos - Vector2(r * 1.45, r * 1.45), Vector2(r * 2.9, r * 2.9)), false, col.lightened(0.18))
+				canvas.draw_circle(pos, r * 0.45, Color(1.0, 0.99, 0.97, 0.92))
+			elif kind == "star":
+				canvas.draw_set_transform(pos, _sim_time * 4.5, Vector2.ONE)
+				canvas.draw_texture_rect(tex, Rect2(-r * 1.5, -r * 1.5, r * 3.0, r * 3.0), false, col.lightened(0.22))
+				canvas.draw_set_transform(Vector2.ZERO)
+			else:
+				# Oriented projectiles: blade, kunai, knife, scale, rice, butterfly
+				var ang := vel.angle() + PI * 0.5
+				var mult := 1.55 if kind in ["knife", "butterfly"] else 1.45
+				canvas.draw_set_transform(pos, ang, Vector2.ONE)
+				canvas.draw_texture_rect(tex, Rect2(-r * mult, -r * mult, r * mult * 2.0, r * mult * 2.0), false, col.lightened(0.22))
+				canvas.draw_set_transform(Vector2.ZERO)
 		else:
 			canvas.draw_circle(pos, r, col)
 			canvas.draw_circle(pos, r * 0.5, Color(1.0, 0.99, 0.96, 0.96))

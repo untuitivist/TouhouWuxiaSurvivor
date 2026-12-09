@@ -414,23 +414,33 @@ def extract_enemies(manifest: dict) -> None:
 def extract_bullets() -> None:
     etama = Image.open(UNPACKED_ROOT / "TH07 东方妖妖梦" / "ANM" / "ANM" / "etama" / "etama.png").convert("RGBA")
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
-    # Row y=48..64 (16x16): classic white-core round orb
-    orb = etama.crop((240, 48, 256, 64))
-    orb.save(SPRITES_DIR / "bullet_orb_white.png", format="PNG", optimize=True)
-    # Row y=144..176 (32x32): full white knife pointing straight UP (last 32x32 column x=224..256)
-    knife = etama.crop((224, 144, 256, 176))
-    knife.save(SPRITES_DIR / "bullet_knife_white.png", format="PNG", optimize=True)
-    # Compact 16x16 reference sheet (orb white, orb green, kunai white, blade/amulet white)
+    # Verified pixel coordinates on TH07 256x256 etama.png (all white-tintable rightmost columns):
+    crops = {
+        "bullet_scale_white.png": (240, 16, 256, 32),        # 16x16 arrowhead / wind scale
+        "bullet_orb_white.png": (240, 48, 256, 64),          # 16x16 classic Touhou round orb
+        "bullet_rice_white.png": (240, 64, 256, 80),         # 16x16 rice / needle / flame pellet
+        "bullet_kunai_white.png": (240, 80, 256, 96),        # 16x16 kunai / talisman dart
+        "bullet_blade_white.png": (240, 96, 256, 112),       # 16x16 sword-qi / ice crystal blade
+        "bullet_big_orb_white.png": (224, 112, 256, 144),    # 32x32 giant glowing orb (Dream Seal / Master Spark)
+        "bullet_knife_white.png": (224, 144, 256, 176),      # 32x32 Sakuya throwing knife
+        "bullet_butterfly_white.png": (224, 176, 256, 208),  # 32x32 Yuyuko / Yukari ghost butterfly
+        "bullet_star_white.png": (224, 208, 256, 240),       # 32x32 Marisa / Koishi / Sanae starlight burst
+    }
+    extracted: dict[str, Image.Image] = {}
+    for fname, box in crops.items():
+        im = etama.crop(box)
+        im.save(SPRITES_DIR / fname, format="PNG", optimize=True)
+        extracted[fname] = im
+
+    # Compact 16x16 reference sheet (orb white, orb green, kunai white, blade white)
     sheet = Image.new("RGBA", (64, 16), (0, 0, 0, 0))
-    sheet.paste(orb, (0, 0), orb)
+    sheet.paste(extracted["bullet_orb_white.png"], (0, 0), extracted["bullet_orb_white.png"])
     g_orb = etama.crop((160, 48, 176, 64))
     sheet.paste(g_orb, (16, 0), g_orb)
-    kunai = etama.crop((240, 80, 256, 96))
-    sheet.paste(kunai, (32, 0), kunai)
-    blade = etama.crop((240, 96, 256, 112))
-    sheet.paste(blade, (48, 0), blade)
+    sheet.paste(extracted["bullet_kunai_white.png"], (32, 0), extracted["bullet_kunai_white.png"])
+    sheet.paste(extracted["bullet_blade_white.png"], (48, 0), extracted["bullet_blade_white.png"])
     sheet.save(SPRITES_DIR / "bullets_sheet.png", format="PNG", optimize=True)
-    print("[OK] Bullets extracted: bullet_orb_white (16x16), bullet_knife_white (32x32), bullets_sheet")
+    print(f"[OK] Bullets extracted: {len(crops)} shapes + bullets_sheet")
 
 
 if __name__ == "__main__":

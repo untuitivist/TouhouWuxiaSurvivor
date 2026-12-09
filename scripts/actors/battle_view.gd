@@ -116,12 +116,14 @@ func _ensure_batches() -> void:
 	_overlay_node.owner_view = self
 	add_child(_overlay_node)
 
-	# 4. Player Projectiles MultiMesh (z = 19) — uses unpacked Touhou knife/talisman if available
+	# 4. Player Projectiles MultiMesh (z = 19) — per-hero signature projectile from characters.json
 	var etama_mat := ShaderMaterial.new()
 	etama_mat.shader = load("res://shaders/etama_tint.gdshader") as Shader
-	var knife_tex := ArtResolver.load_texture("res://assets/sprites/bullet_knife_white.png")
-	if knife_tex != null:
-		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, knife_tex, etama_mat, 19)
+	var art_dict: Dictionary = world.hero_def.get("art", {}) as Dictionary if world != null else {}
+	var pb_path := str(art_dict.get("projectile_sprite", "res://assets/sprites/bullet_blade_white.png"))
+	var pb_tex := ArtResolver.load_texture(pb_path)
+	if pb_tex != null:
+		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, pb_tex, etama_mat, 19)
 	else:
 		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, bullet_mask_tex, bullet_mat, 19)
 	_pb_buf = _init_multimesh_buf(BulletPool.MAX_PLAYER_BULLETS, 0.95)
