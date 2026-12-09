@@ -440,7 +440,39 @@ def extract_bullets() -> None:
     sheet.paste(extracted["bullet_kunai_white.png"], (32, 0), extracted["bullet_kunai_white.png"])
     sheet.paste(extracted["bullet_blade_white.png"], (48, 0), extracted["bullet_blade_white.png"])
     sheet.save(SPRITES_DIR / "bullets_sheet.png", format="PNG", optimize=True)
-    print(f"[OK] Bullets extracted: {len(crops)} shapes + bullets_sheet")
+
+    # Authentic signature player projectiles & objects for our two playable heroes (Reimu & Youmu):
+    th07_reimu = Image.open(UNPACKED_ROOT / "TH07 东方妖妖梦/ANM/ANM/player/player00.png").convert("RGBA")
+    th08_youmu = Image.open(UNPACKED_ROOT / "TH08 东方永夜抄/ANM/ANM/player/player03.png").convert("RGBA")
+
+    def pad_square(im: Image.Image) -> Image.Image:
+        s = max(im.width, im.height)
+        sq = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+        sq.paste(im, ((s - im.width) // 2, (s - im.height) // 2), im)
+        return sq
+
+    # 1. Reimu official red-and-white Ofuda talisman (TH10.5 bulletA000, rotated CCW so leading edge points UP)
+    r_ofuda_raw = Image.open(TH105_CHAR / "reimu" / "bulletA000.png").convert("RGBA")
+    bb = r_ofuda_raw.getbbox()
+    if bb:
+        r_ofuda_raw = r_ofuda_raw.crop(bb)
+    pad_square(r_ofuda_raw.transpose(Image.Transpose.ROTATE_90)).save(HEROES_DIR / "reimu_ofuda.png", format="PNG", optimize=True)
+
+    # 2. Reimu official Yin-Yang orb (TH07 player00.png) & crimson Barrier mandala (TH07 player00.png)
+    th07_reimu.crop((128, 16, 144, 32)).save(HEROES_DIR / "reimu_yinyang.png", format="PNG", optimize=True)
+    th07_reimu.crop((128, 128, 256, 256)).save(HEROES_DIR / "reimu_barrier.png", format="PNG", optimize=True)
+
+    # 3. Youmu official cyan-white crescent sword-wave (TH08 player03.png, rotated CCW so arc leads UP)
+    y_wave_raw = th08_youmu.crop((0, 240, 48, 256))
+    bb2 = y_wave_raw.getbbox()
+    if bb2:
+        y_wave_raw = y_wave_raw.crop(bb2)
+    pad_square(y_wave_raw.transpose(Image.Transpose.ROTATE_90)).save(HEROES_DIR / "youmu_sword_wave.png", format="PNG", optimize=True)
+
+    # 4. Youmu official Myon half-phantom (TH08 player03.png)
+    th08_youmu.crop((0, 192, 32, 224)).save(HEROES_DIR / "youmu_myon.png", format="PNG", optimize=True)
+
+    print(f"[OK] Bullets extracted: {len(crops)} shapes + Reimu(ofuda/yinyang/barrier) + Youmu(sword_wave/myon)")
 
 
 if __name__ == "__main__":

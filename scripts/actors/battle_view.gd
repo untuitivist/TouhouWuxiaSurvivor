@@ -30,6 +30,11 @@ var _enemy_fallback_buf: PackedFloat32Array = PackedFloat32Array()
 
 var _pb_mmi: MultiMeshInstance2D
 var _pb_buf: PackedFloat32Array = PackedFloat32Array()
+var _pb_full_color: bool = false
+
+var _yinyang_tex: Texture2D = null
+var _barrier_tex: Texture2D = null
+var _myon_tex: Texture2D = null
 
 var _eb_mmi: MultiMeshInstance2D
 var _eb_buf: PackedFloat32Array = PackedFloat32Array()
@@ -121,13 +126,18 @@ func _ensure_batches() -> void:
 	etama_mat.shader = load("res://shaders/etama_tint.gdshader") as Shader
 	var art_dict: Dictionary = world.hero_def.get("art", {}) as Dictionary if world != null else {}
 	var pb_path := str(art_dict.get("projectile_sprite", "res://assets/sprites/bullet_blade_white.png"))
+	_pb_full_color = bool(art_dict.get("projectile_full_color", false))
 	var pb_tex := ArtResolver.load_texture(pb_path)
 	if pb_tex != null:
-		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, pb_tex, etama_mat, 19)
+		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, pb_tex, null if _pb_full_color else etama_mat, 19)
 	else:
 		_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, bullet_mask_tex, bullet_mat, 19)
 	_pb_buf = _init_multimesh_buf(BulletPool.MAX_PLAYER_BULLETS, 0.95)
 	add_child(_pb_mmi)
+
+	_yinyang_tex = ArtResolver.load_texture("res://assets/sprites/heroes/reimu_yinyang.png")
+	_barrier_tex = ArtResolver.load_texture("res://assets/sprites/heroes/reimu_barrier.png")
+	_myon_tex = ArtResolver.load_texture("res://assets/sprites/heroes/youmu_myon.png")
 
 	# 5. Enemy Danmaku MultiMesh — STRICTLY TOP-MOST (z = 20)
 	var etama_orb := ArtResolver.load_texture("res://assets/sprites/bullet_orb_white.png")
@@ -301,12 +311,12 @@ func _upload_player_bullets_batch(cam: Vector2) -> void:
 		if absf(p.x - cx) > hx or absf(p.y - cy) > hy:
 			continue
 		var o := vis * 12
-		var r := rad_arr[i] * 1.45
+		var r := rad_arr[i] * (2.35 if _pb_full_color else 1.45)
 		var spd := vel.length()
 		var ca := 1.0
 		var sa := 0.0
 		if spd > 1.0:
-			# Rotate knife/talisman upright (+90 deg offset because etama knife points UP)
+			# Rotate projectile upright (+90 deg offset because sprite leading edge points UP)
 			var nx := vel.x / spd
 			var ny := vel.y / spd
 			ca = -ny
@@ -317,10 +327,15 @@ func _upload_player_bullets_batch(cam: Vector2) -> void:
 		buf[o + 4] = sa * r
 		buf[o + 5] = ca * r
 		buf[o + 7] = p.y
-		var c := col_arr[i]
-		buf[o + 8] = c.r
-		buf[o + 9] = c.g
-		buf[o + 10] = c.b
+		if _pb_full_color:
+			buf[o + 8] = 1.0
+			buf[o + 9] = 1.0
+			buf[o + 10] = 1.0
+		else:
+			var c := col_arr[i]
+			buf[o + 8] = c.r
+			buf[o + 9] = c.g
+			buf[o + 10] = c.b
 		vis += 1
 	mm.visible_instance_count = vis
 	if vis > 0:
@@ -402,21 +417,34 @@ func _draw_mid_overlay(canvas: CanvasItem) -> void:
 			var pos: Vector2 = obj["pos"]
 			var r: float = float(obj["radius"])
 			var ratio: float = float(obj.get("ratio", 1.0))
-			canvas.draw_circle(pos, r, Color(col.r, col.g, col.b, 0.12 * ratio))
-			canvas.draw_arc(pos, r, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.78 * ratio), 2.5)
-			var sq := r * 0.707
-			canvas.draw_rect(Rect2(pos - Vector2(sq, sq), Vector2(sq * 2.0, sq * 2.0)), Color(col.r, col.g, col.b, 0.42 * ratio), false, 1.5)
+			if _barrier_tex != null:
+				canvas.draw_set_transform(pos, _hero_anim_time * 0.55, Vector2.ONE)
+				canvas.draw_texture_rect(_barrier_tex, Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(1.0, 1.0, 1.0, 0.42 * ratio))
+				canvas.draw_set_transform(Vector2.ZERO)
+			else:
+				canvas.draw_circle(pos, r, Color(col.r, col.g, col.b, 0.12 * ratio))
+			canvas.draw_arc(pos, r, 0.0, TAU, 36, Color(col.r, col.g, col.b, 0.78 * ratio), 2.2)
 		elif kind == "yinyang":
 			var pos: Vector2 = obj["pos"]
 			var r: float = float(obj["radius"])
-			canvas.draw_circle(pos, r, Color(0.96, 0.94, 0.90, 0.95))
-			canvas.draw_arc(pos, r, 0.0, PI, 14, col, r * 0.45)
-			canvas.draw_arc(pos, r, 0.0, TAU, 16, Color(0.22, 0.08, 0.08, 0.95), 2.0)
+			if _yinyang_tex != null:
+				canvas.draw_set_transform(pos, _hero_anim_time * 5.0, Vector2.ONE)
+				var d := r * 1.25
+				canvas.draw_texture_rect(_yinyang_tex, Rect2(-d, -d, d * 2.0, d * 2.0), false, Color.WHITE)
+				canvas.draw_set_transform(Vector2.ZERO)
+			else:
+				canvas.draw_circle(pos, r, Color(0.96, 0.94, 0.90, 0.95))
+				canvas.draw_arc(pos, r, 0.0, PI, 14, col, r * 0.45)
+				canvas.draw_arc(pos, r, 0.0, TAU, 16, Color(0.22, 0.08, 0.08, 0.95), 2.0)
 		elif kind == "myon":
 			var pos: Vector2 = obj["pos"]
 			var r: float = float(obj["radius"])
-			canvas.draw_circle(pos, r * 1.15, Color(col.r, col.g, col.b, 0.32))
-			canvas.draw_circle(pos, r * 0.75, Color(0.96, 0.99, 0.98, 0.96))
+			if _myon_tex != null:
+				var d := r * 1.6
+				canvas.draw_texture_rect(_myon_tex, Rect2(pos - Vector2(d, d), Vector2(d * 2.0, d * 2.0)), false, Color(0.85, 1.0, 0.96, 0.95))
+			else:
+				canvas.draw_circle(pos, r * 1.15, Color(col.r, col.g, col.b, 0.32))
+				canvas.draw_circle(pos, r * 0.75, Color(0.96, 0.99, 0.98, 0.96))
 		elif kind == "ink_line":
 			canvas.draw_line(obj["start"] as Vector2, obj["end"] as Vector2, col, float(obj.get("width", 12.0)))
 		elif kind == "afterimage_bomb":

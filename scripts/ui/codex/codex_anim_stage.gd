@@ -114,6 +114,11 @@ func setup(entry: Dictionary) -> void:
 		"rice": ArtResolver.load_texture("res://assets/sprites/bullet_rice_white.png"),
 		"butterfly": ArtResolver.load_texture("res://assets/sprites/bullet_butterfly_white.png"),
 		"star": ArtResolver.load_texture("res://assets/sprites/bullet_star_white.png"),
+		"reimu_ofuda": ArtResolver.load_texture("res://assets/sprites/heroes/reimu_ofuda.png"),
+		"reimu_yinyang": ArtResolver.load_texture("res://assets/sprites/heroes/reimu_yinyang.png"),
+		"reimu_barrier": ArtResolver.load_texture("res://assets/sprites/heroes/reimu_barrier.png"),
+		"youmu_wave": ArtResolver.load_texture("res://assets/sprites/heroes/youmu_sword_wave.png"),
+		"youmu_myon": ArtResolver.load_texture("res://assets/sprites/heroes/youmu_myon.png"),
 	}
 	_load_sprite_states()
 	_build_attack_variants()
@@ -170,9 +175,9 @@ func _character_bullet_profile() -> Dictionary:
 	# Canonical per-character bullet shapes & spell choreography (Sakuya keeps knives!)
 	match _entry_id:
 		"hero_youmu", "boss_youmu":
-			return {"primary": "blade", "spell": "blade", "spell_style": "sword_cross", "palette": [Color.html("#7FE0C6"), Color.html("#E6F8F2")]}
+			return {"primary": "youmu_wave", "spell": "youmu_wave", "spell_style": "sword_cross", "palette": [Color.html("#7FE0C6"), Color.html("#E6F8F2")]}
 		"hero_reimu", "boss_reimu":
-			return {"primary": "kunai", "spell": "big_orb", "spell_style": "dream_seal", "palette": [Color.html("#E64B42"), Color.html("#F2A65A"), Color.html("#7CC7E8"), Color.html("#C57BE8")]}
+			return {"primary": "reimu_ofuda", "spell": "big_orb", "spell_style": "dream_seal", "palette": [Color.html("#E64B42"), Color.html("#F2A65A"), Color.html("#7CC7E8"), Color.html("#C57BE8")]}
 		"hero_marisa":
 			return {"primary": "star", "spell": "star", "spell_style": "star_spark", "palette": [Color.html("#FFD54F"), Color.html("#64D2FF"), Color.html("#FF70A6")]}
 		"hero_sakuya":
@@ -677,18 +682,18 @@ func _fire_attack_demo(center: Vector2) -> void:
 			_fire_cd = 0.95
 		"myon_orbit":
 			_fx_items.append({
-				"kind": "ring",
+				"kind": "myon",
 				"pos": _actor_pos + Vector2(44.0, -14.0),
-				"radius": 34.0,
+				"radius": 24.0,
 				"color": col,
 				"age": 0.0,
-				"max_age": 0.45,
+				"max_age": 0.62,
 			})
 			_projectiles.append({
 				"pos": _actor_pos + Vector2(44.0, -14.0),
 				"vel": Vector2(190.0, 10.0),
-				"radius": 7.0,
-				"color": col,
+				"radius": 9.5,
+				"color": Color.WHITE,
 				"kind": shape,
 				"age": 0.0,
 				"max_age": 1.0,
@@ -838,14 +843,14 @@ func _spawn_spell_wave() -> void:
 				_projectiles.append({
 					"pos": _actor_pos,
 					"vel": Vector2.from_angle(ang) * 145.0,
-					"radius": 7.8,
-					"color": pal[i % pal.size()] as Color,
-					"kind": "blade",
+					"radius": 11.0,
+					"color": Color.WHITE,
+					"kind": "youmu_wave",
 					"age": 0.0,
 					"max_age": 1.15,
 				})
 		"dream_seal":
-			# Reimu "梦想封印": giant multi-colored glowing orbs + inner talisman ring!
+			# Reimu "梦想封印": giant multi-colored glowing orbs + authentic TH10.5 red-white Ofuda talismans!
 			for i in 7:
 				var ang := _spiral_angle + TAU * float(i) / 7.0
 				_projectiles.append({
@@ -861,10 +866,10 @@ func _spawn_spell_wave() -> void:
 				var ang := _spiral_angle + TAU * (float(i) + 0.5) / 7.0
 				_projectiles.append({
 					"pos": _actor_pos,
-					"vel": Vector2.from_angle(ang) * 155.0,
-					"radius": 7.0,
-					"color": pal[0] as Color,
-					"kind": "kunai",
+					"vel": Vector2.from_angle(ang) * 160.0,
+					"radius": 10.0,
+					"color": Color.WHITE,
+					"kind": "reimu_ofuda",
 					"age": 0.0,
 					"max_age": 1.1,
 				})
@@ -1048,18 +1053,34 @@ func _draw_stage(canvas: Control) -> void:
 			canvas.draw_line(pos, end_p, Color(0.97, 0.99, 0.98, 0.9 * ratio), 2.5)
 		elif kind == "barrier":
 			var r := float(fx["radius"])
-			canvas.draw_circle(pos, r, Color(col.r, col.g, col.b, 0.14 * ratio))
-			canvas.draw_arc(pos, r, 0.0, TAU, 32, Color(col.r, col.g, col.b, 0.82 * ratio), 2.2)
-			var sq := r * 0.707
-			canvas.draw_rect(Rect2(pos - Vector2(sq, sq), Vector2(sq * 2.0, sq * 2.0)), Color(col.r, col.g, col.b, 0.48 * ratio), false, 1.4)
+			var btex: Texture2D = _bullet_texs.get("reimu_barrier") as Texture2D
+			if btex != null:
+				canvas.draw_set_transform(pos, _sim_time * 0.65, Vector2.ONE)
+				canvas.draw_texture_rect(btex, Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(1.0, 1.0, 1.0, 0.55 * ratio))
+				canvas.draw_set_transform(Vector2.ZERO)
+			else:
+				canvas.draw_circle(pos, r, Color(col.r, col.g, col.b, 0.14 * ratio))
+			canvas.draw_arc(pos, r, 0.0, TAU, 32, Color(col.r, col.g, col.b, 0.82 * ratio), 2.0)
 		elif kind == "yinyang":
 			var orb_r := float(fx["radius"])
+			var ytex: Texture2D = _bullet_texs.get("reimu_yinyang") as Texture2D
 			for k in 2:
 				var ang := _sim_time * 4.5 + float(k) * PI
 				var op := pos + Vector2.from_angle(ang) * orb_r
-				canvas.draw_circle(op, 8.5, Color(0.96, 0.94, 0.90, 0.95))
-				canvas.draw_arc(op, 8.5, 0.0, PI, 12, col, 3.6)
-				canvas.draw_arc(op, 8.5, 0.0, TAU, 16, Color(0.22, 0.08, 0.08, 0.95), 1.6)
+				if ytex != null:
+					canvas.draw_set_transform(op, _sim_time * 5.0, Vector2.ONE)
+					canvas.draw_texture_rect(ytex, Rect2(-10.0, -10.0, 20.0, 20.0), false, Color.WHITE)
+					canvas.draw_set_transform(Vector2.ZERO)
+				else:
+					canvas.draw_circle(op, 8.5, Color(0.96, 0.94, 0.90, 0.95))
+					canvas.draw_arc(op, 8.5, 0.0, PI, 12, col, 3.6)
+					canvas.draw_arc(op, 8.5, 0.0, TAU, 16, Color(0.22, 0.08, 0.08, 0.95), 1.6)
+		elif kind == "myon":
+			var r := float(fx["radius"])
+			var mtex: Texture2D = _bullet_texs.get("youmu_myon") as Texture2D
+			if mtex != null:
+				canvas.draw_texture_rect(mtex, Rect2(pos - Vector2(r, r), Vector2(r * 2.0, r * 2.0)), false, Color(0.85, 1.0, 0.96, 0.95))
+			canvas.draw_arc(pos, r * (1.3 - ratio * 0.5), 0.0, TAU, 24, Color(col.r, col.g, col.b, 0.72 * ratio), 1.8)
 		elif kind == "ring":
 			var r := float(fx["radius"]) * (1.25 - ratio * 0.85)
 			canvas.draw_arc(pos, r, 0.0, TAU, 28, Color(col.r, col.g, col.b, 0.85 * ratio), 2.4 * ratio + 0.6)
@@ -1115,6 +1136,13 @@ func _draw_stage(canvas: Control) -> void:
 			elif kind == "star":
 				canvas.draw_set_transform(pos, _sim_time * 4.5, Vector2.ONE)
 				canvas.draw_texture_rect(tex, Rect2(-r * 1.5, -r * 1.5, r * 3.0, r * 3.0), false, col.lightened(0.22))
+				canvas.draw_set_transform(Vector2.ZERO)
+			elif kind in ["reimu_ofuda", "youmu_wave"]:
+				# Authentic full-color TH10.5 Reimu Ofuda / TH08 Youmu crescent sword-wave (no color washout!)
+				var ang := vel.angle() + PI * 0.5
+				var mult := 2.1
+				canvas.draw_set_transform(pos, ang, Vector2.ONE)
+				canvas.draw_texture_rect(tex, Rect2(-r * mult, -r * mult, r * mult * 2.0, r * mult * 2.0), false, Color.WHITE)
 				canvas.draw_set_transform(Vector2.ZERO)
 			else:
 				# Oriented projectiles: blade, kunai, knife, scale, rice, butterfly

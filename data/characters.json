@@ -43,7 +43,8 @@
         "portrait": "res://assets/portraits/youmu_select.png",
         "sprite_sheet": "res://assets/sprites/heroes/youmu_sheet.png",
         "sprite_meta": "res://assets/sprites/heroes/youmu_sheet.json",
-        "projectile_sprite": "res://assets/sprites/bullet_blade_white.png"
+        "projectile_sprite": "res://assets/sprites/heroes/youmu_sword_wave.png",
+        "projectile_full_color": true
       }
     },
     {
@@ -88,7 +89,8 @@
         "portrait": "res://assets/portraits/reimu_select.png",
         "sprite_sheet": "res://assets/sprites/heroes/reimu_sheet.png",
         "sprite_meta": "res://assets/sprites/heroes/reimu_sheet.json",
-        "projectile_sprite": "res://assets/sprites/bullet_kunai_white.png"
+        "projectile_sprite": "res://assets/sprites/heroes/reimu_ofuda.png",
+        "projectile_full_color": true
       }
     }
   ]
