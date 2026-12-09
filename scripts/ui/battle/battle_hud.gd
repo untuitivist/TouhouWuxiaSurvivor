@@ -5,12 +5,17 @@ extends CanvasLayer
 ## Never mutates BattleWorld arrays directly; emits pure intent signals back to BattleScene.
 
 signal upgrade_picked(choice: Dictionary)
+signal skill_node_invested(node_id: String)
+signal vital_fallback_picked
+signal upgrade_mode_toggled
+signal skill_tree_closed
 signal pause_resume_requested
 signal retry_requested
 signal return_title_requested
 signal continue_endless_requested
 
 var touch_overlay: TouchOverlay
+var skill_tree_overlay: SkillTreeOverlay
 
 var _hero_label: Label
 var _hp_bar: ProgressBar
@@ -122,6 +127,8 @@ func show_banner(text: String, accent: Color = InkTheme.GOLD, duration: float = 
 
 
 func open_upgrade_choices(new_level: int, choices: Array[Dictionary]) -> void:
+	if skill_tree_overlay != null:
+		skill_tree_overlay.visible = false
 	_current_choices = choices.duplicate(true)
 	for c in _upgrade_cards_box.get_children():
 		c.queue_free()
@@ -129,16 +136,40 @@ func open_upgrade_choices(new_level: int, choices: Array[Dictionary]) -> void:
 		var ch := _current_choices[i]
 		var card := _make_upgrade_card(i, ch)
 		_upgrade_cards_box.add_child(card)
-	show_banner("境界突破 · Lv.%d" % new_level, InkTheme.GOLD, 1.4)
+	if new_level > 0:
+		show_banner("境界突破 · Lv.%d" % new_level, InkTheme.GOLD, 1.4)
 	_upgrade_modal.visible = true
 	if touch_overlay != null:
 		touch_overlay.set_combat_active(false)
 
 
+func open_skill_tree(tree: SkillTreeState, inspect_only: bool = false, new_level: int = 0) -> void:
+	_upgrade_modal.visible = false
+	if new_level > 0:
+		show_banner("境界突破 · Lv.%d" % new_level, InkTheme.GOLD, 1.4)
+	if skill_tree_overlay != null:
+		skill_tree_overlay.open_tree(tree, inspect_only)
+	if touch_overlay != null:
+		touch_overlay.set_combat_active(false)
+
+
+func refresh_skill_tree() -> void:
+	if skill_tree_overlay != null and skill_tree_overlay.visible:
+		skill_tree_overlay.refresh()
+
+
+func close_skill_tree() -> void:
+	if skill_tree_overlay != null:
+		skill_tree_overlay.visible = false
+	if touch_overlay != null:
+		touch_overlay.set_combat_active(not _pause_modal.visible and not _upgrade_modal.visible and not _result_modal.visible)
+
+
 func set_pause_visible(show_pause: bool) -> void:
 	_pause_modal.visible = show_pause
+	var tree_vis := skill_tree_overlay != null and skill_tree_overlay.visible
 	if touch_overlay != null:
-		touch_overlay.set_combat_active(not show_pause and not _upgrade_modal.visible and not _result_modal.visible)
+		touch_overlay.set_combat_active(not show_pause and not _upgrade_modal.visible and not tree_vis and not _result_modal.visible)
 
 
 func open_result(victory: bool, summary: Dictionary) -> void:
@@ -343,6 +374,18 @@ func _build_hud() -> void:
 	_upgrade_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_upgrade_cards_box.add_theme_constant_override("separation", 18)
 	up_v.add_child(_upgrade_cards_box)
+
+	# Interactive Skill Tree Overlay (primary upgrade view; 3-choice draft above uses same hidden SkillTreeState)
+	skill_tree_overlay = SkillTreeOverlay.new()
+	root.add_child(skill_tree_overlay)
+	skill_tree_overlay.node_invest_requested.connect(func(nid: String) -> void: skill_node_invested.emit(nid))
+	skill_tree_overlay.vital_fallback_requested.connect(func() -> void: vital_fallback_picked.emit())
+	skill_tree_overlay.switch_to_draft_requested.connect(func() -> void: upgrade_mode_toggled.emit())
+	skill_tree_overlay.closed.connect(func() -> void:
+		if touch_overlay != null:
+			touch_overlay.set_combat_active(not _pause_modal.visible and not _upgrade_modal.visible and not _result_modal.visible)
+		skill_tree_closed.emit()
+	)
 
 	# Pause modal
 	_pause_modal = _make_modal_scrim()

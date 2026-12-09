@@ -17,6 +17,13 @@ const MAX_ULTIMATES := 3
 
 static func roll_choices(world: Object, count: int = 3) -> Array[Dictionary]:
 	var pool: Array[Dictionary] = []
+
+	# Hidden-state Skill Tree mode: when BattleWorld has a SkillTreeState, 3-pick-1 samples
+	# STRICTLY from legal frontier nodes of the skill tree DAG (zero duplicated upgrade rules!).
+	if world.get("skill_tree") != null and world.skill_tree.has_tree():
+		pool = world.skill_tree.get_frontier_choices()
+		return _sample_weighted_or_fallback(world, pool, count)
+
 	var hero_def: Dictionary = world.hero_def
 	var hero_id := str(hero_def.get("id", ""))
 	var exclusive_techs: Array = hero_def.get("exclusive_techniques", [])
@@ -118,6 +125,10 @@ static func roll_choices(world: Object, count: int = 3) -> Array[Dictionary]:
 				"weight": 9,
 			})
 
+	return _sample_weighted_or_fallback(world, pool, count)
+
+
+static func _sample_weighted_or_fallback(world: Object, pool: Array[Dictionary], count: int) -> Array[Dictionary]:
 	# Weighted sampling without replacement using BattleWorld's deterministic RNG
 	var chosen: Array[Dictionary] = []
 	var available := pool.duplicate()

@@ -39,6 +39,7 @@ func _run_all() -> void:
 	_test_inner_arts_counter_breath_afterimage_focus_sutra()
 	_test_decoupled_ultimate_triggers()
 	_test_pool_a_upgrade_roller_and_plug_extensibility()
+	_test_skill_tree_dag_and_hidden_draft()
 	_test_codex_bridge_auto_unlock()
 	_test_curve_model_and_difficulty_scaling()
 
@@ -179,8 +180,11 @@ func _test_decoupled_ultimate_triggers() -> void:
 func _test_pool_a_upgrade_roller_and_plug_extensibility() -> void:
 	var w := BattleWorld.new()
 	w.initialize("hero_youmu", "stage_01_bamboo", 2026)
+	# Unlock y_hakurou (prereq for common flying dagger) so Pool-A frontier includes universal common wuxia
+	w.skill_tree.skill_points = 1
+	_assert(w.invest_skill_node("y_hakurou"), "Invest y_hakurou unlocks common wuxia branch")
 	var seen_ids: Dictionary = {}
-	for _round in 16:
+	for _round in 20:
 		var choices := UpgradeRoller.roll_choices(w, 3)
 		_assert(choices.size() == 3, "UpgradeRoller always returns 3 choices")
 		for ch in choices:
@@ -190,8 +194,55 @@ func _test_pool_a_upgrade_roller_and_plug_extensibility() -> void:
 			_assert(not cid.begins_with("ult_reimu_"), "Youmu Pool-A never rolls Reimu exclusive ult: %s" % cid)
 	_assert(
 		seen_ids.has("tech_common_flying_dagger") or seen_ids.has("tech_common_taiji_wave"),
-		"Pool-A includes universal common wuxia techniques"
+		"Pool-A includes universal common wuxia techniques once tree branch unlocked"
 	)
+
+
+func _test_skill_tree_dag_and_hidden_draft() -> void:
+	var w := BattleWorld.new()
+	w.initialize("hero_youmu", "stage_01_bamboo", 42)
+	_assert(w.upgrade_mode == "tree", "Default upgrade_mode is visual Skill Tree ('tree')")
+	_assert(w.skill_tree.has_tree() and w.skill_tree.node_order.size() == 14, "Youmu SkillTreeState loads 14-node 20MTD DAG")
+	_assert(w.skill_tree.get_rank("y_louguan") == 1, "Starter node y_louguan begins at Lv.1")
+	_assert(not w.skill_tree.are_prereqs_met("y_ult_sakura"), "1->2->1 apex y_ult_sakura locked before both sibling forks")
+	_assert(not w.skill_tree.are_prereqs_met("y_syn_blade_storm"), "Cross-branch synergy locked before both parent schools")
+
+	# Verify hidden-tree UpgradeRoller NEVER offers locked apex or synergy nodes!
+	for _r in 12:
+		for ch in UpgradeRoller.roll_choices(w, 3):
+			var nid := str(ch.get("node_id", ""))
+			_assert(nid != "y_ult_sakura" and nid != "y_syn_blade_storm", "Hidden-tree draft never leaks locked apex/synergy")
+
+	# Level up via XP -> grants 1 skill point and pauses combat
+	w.orbs.spawn_orb(w.player_pos, "xp", w.xp_to_next + 5.0)
+	w.step(1.0 / 60.0, {"move": Vector2.ZERO, "focus": false, "dash": false})
+	_assert(w.waiting_for_upgrade and w.skill_tree.skill_points == 1, "Level-up grants 1 skill point and opens tree")
+
+	# Invest both Louguan forks -> unlocks 1->2->1 apex y_ult_sakura!
+	_assert(w.invest_skill_node("y_stat_edge"), "Invest left fork y_stat_edge")
+	_assert(not w.waiting_for_upgrade and w.skill_tree.skill_points == 0, "Spending last point resumes combat")
+	w.skill_tree.skill_points = 4
+	_assert(w.invest_skill_node("y_art_parry"), "Invest right fork y_art_parry")
+	_assert(w.skill_tree.are_prereqs_met("y_ult_sakura"), "Taking both forks unlocks 1->2->1 apex y_ult_sakura")
+
+	# Invest into Hakurou branch -> unlocks cross-branch Synergy y_syn_blade_storm!
+	_assert(w.invest_skill_node("y_hakurou"), "Unlock second school y_hakurou")
+	_assert(w.invest_skill_node("y_common_dagger"), "Invest y_common_dagger branch")
+	_assert(w.skill_tree.are_prereqs_met("y_syn_blade_storm"), "Cross-branch synergy unlocks once both schools invested")
+	_assert(w.invest_skill_node("y_syn_blade_storm"), "Invest cross-branch synergy y_syn_blade_storm")
+
+	# Switch to hidden-tree 3-pick-1 mode ('draft3') and pick a rolled choice -> advances exact same SkillTreeState!
+	w.upgrade_mode = "draft3"
+	var draft := UpgradeRoller.roll_choices(w, 3)
+	var picked := draft[0]
+	var prev_r := w.skill_tree.get_rank(str(picked["node_id"]))
+	w.apply_upgrade_choice(picked)
+	_assert(w.skill_tree.get_rank(str(picked["node_id"])) == prev_r + 1, "Draft3 choice mutates exact same hidden SkillTreeState")
+
+	# Verify Reimu 14-node 20MTD tree loads cleanly too
+	var wr := BattleWorld.new()
+	wr.initialize("hero_reimu", "stage_01_bamboo", 99)
+	_assert(wr.skill_tree.has_tree() and wr.skill_tree.get_rank("r_ofuda") == 1, "Reimu SkillTreeState loads with r_ofuda Lv.1")
 
 
 func _test_codex_bridge_auto_unlock() -> void:

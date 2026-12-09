@@ -9,6 +9,7 @@ const CHARACTERS_PATH := "res://data/characters.json"
 const TECHNIQUES_PATH := "res://data/abilities/techniques.json"
 const INNER_ARTS_PATH := "res://data/abilities/inner_arts.json"
 const ULTIMATES_PATH := "res://data/abilities/ultimates.json"
+const SKILL_TREES_PATH := "res://data/abilities/skill_trees.json"
 const ENEMIES_PATH := "res://data/enemies/enemies.json"
 const WAVES_DIR := "res://data/waves/"
 
@@ -18,6 +19,8 @@ static var _character_order: Array[String] = []
 static var _techniques: Dictionary = {}
 static var _inner_arts: Dictionary = {}
 static var _ultimates: Dictionary = {}
+static var _skill_trees: Dictionary = {}
+static var _default_upgrade_mode: String = "tree"
 static var _enemies: Dictionary = {}
 static var _stages: Dictionary = {}
 
@@ -29,6 +32,8 @@ static func reload() -> void:
 	_techniques.clear()
 	_inner_arts.clear()
 	_ultimates.clear()
+	_skill_trees.clear()
+	_default_upgrade_mode = "tree"
 	_enemies.clear()
 	_stages.clear()
 	ensure_loaded()
@@ -42,6 +47,11 @@ static func ensure_loaded() -> void:
 	_load_indexed_list(TECHNIQUES_PATH, "techniques", _techniques)
 	_load_indexed_list(INNER_ARTS_PATH, "inner_arts", _inner_arts)
 	_load_indexed_list(ULTIMATES_PATH, "ultimates", _ultimates)
+	var st_raw := _read_json_dict(SKILL_TREES_PATH)
+	_default_upgrade_mode = str(st_raw.get("default_upgrade_mode", "tree"))
+	var trees_raw: Variant = st_raw.get("trees", {})
+	if trees_raw is Dictionary:
+		_skill_trees = (trees_raw as Dictionary).duplicate(true)
 	_load_indexed_list(ENEMIES_PATH, "enemies", _enemies)
 	_load_stage("stage_01_bamboo")
 
@@ -103,6 +113,21 @@ static func get_all_ultimates() -> Array[Dictionary]:
 static func get_enemy(enemy_id: String) -> Dictionary:
 	ensure_loaded()
 	return (_enemies.get(enemy_id, {}) as Dictionary).duplicate(true)
+
+
+static func get_skill_tree(hero_id: String) -> Dictionary:
+	ensure_loaded()
+	if _skill_trees.has(hero_id):
+		return (_skill_trees[hero_id] as Dictionary).duplicate(true)
+	var prefixed := "hero_" + hero_id
+	if _skill_trees.has(prefixed):
+		return (_skill_trees[prefixed] as Dictionary).duplicate(true)
+	return {}
+
+
+static func get_default_upgrade_mode() -> String:
+	ensure_loaded()
+	return _default_upgrade_mode
 
 
 static func get_stage(stage_id: String) -> Dictionary:

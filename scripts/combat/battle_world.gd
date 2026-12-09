@@ -21,6 +21,8 @@ var orbs: OrbPool = OrbPool.new()
 var techniques: Array[TechniqueBase] = []
 var inner_arts: Array[InnerArtBase] = []
 var ultimates: Array[UltimateSlot] = []
+var skill_tree: SkillTreeState = SkillTreeState.new()
+var upgrade_mode: String = "tree"
 
 # Player kinematic & vital state
 var player_pos: Vector2 = Vector2.ZERO
@@ -104,6 +106,9 @@ func initialize(
 	if starter_ult != "":
 		equip_ultimate(starter_ult)
 
+	upgrade_mode = GameData.get_default_upgrade_mode()
+	skill_tree.initialize(hero_id)
+
 
 func step(dt: float, input: Dictionary) -> void:
 	if is_game_over or waiting_for_upgrade:
@@ -164,7 +169,42 @@ func equip_ultimate(ult_id: String) -> UltimateSlot:
 	return slot
 
 
+func invest_skill_node(node_id: String) -> bool:
+	if not skill_tree.has_tree():
+		return false
+	var ok := skill_tree.invest_node(node_id, self, true)
+	if not ok:
+		return false
+	if skill_tree.skill_points <= 0:
+		waiting_for_upgrade = false
+		pending_choices.clear()
+	else:
+		pending_choices = UpgradeRoller.roll_choices(self, 3)
+	return true
+
+
+func apply_vital_fallback() -> void:
+	if skill_tree.skill_points > 0:
+		skill_tree.skill_points = maxi(0, skill_tree.skill_points - 1)
+	hp = minf(stats.get_value("max_hp", 100.0), hp + 30.0)
+	_vital_bonus_stacks += 1
+	stats.set_mod("damage_mult", "vital_elixir", "pct", 0.06 * float(_vital_bonus_stacks), -1.0)
+	if skill_tree.skill_points <= 0:
+		waiting_for_upgrade = false
+		pending_choices.clear()
+
+
 func apply_upgrade_choice(choice: Dictionary) -> void:
+	var node_id := str(choice.get("node_id", ""))
+	if node_id != "" and skill_tree.has_tree():
+		var spend := skill_tree.skill_points > 0
+		if skill_tree.invest_node(node_id, self, spend):
+			if skill_tree.skill_points <= 0:
+				waiting_for_upgrade = false
+				pending_choices.clear()
+			else:
+				pending_choices = UpgradeRoller.roll_choices(self, 3)
+			return
 	var kind := str(choice.get("kind", ""))
 	var cid := str(choice.get("id", ""))
 	if kind == "technique":
@@ -174,9 +214,10 @@ func apply_upgrade_choice(choice: Dictionary) -> void:
 	elif kind == "ultimate":
 		equip_ultimate(cid)
 	elif kind == "vitality":
-		hp = minf(stats.get_value("max_hp", 100.0), hp + 30.0)
-		_vital_bonus_stacks += 1
-		stats.set_mod("damage_mult", "vital_elixir", "pct", 0.06 * float(_vital_bonus_stacks), -1.0)
+		apply_vital_fallback()
+		return
+	if skill_tree.skill_points > 0:
+		skill_tree.skill_points = maxi(0, skill_tree.skill_points - 1)
 	waiting_for_upgrade = false
 	pending_choices.clear()
 
@@ -417,6 +458,7 @@ func _step_orbs(dt: float) -> void:
 			xp -= xp_to_next
 			level += 1
 			xp_to_next = CurveModel.xp_required_for_level(stage_def, level)
+			skill_tree.skill_points += 1
 			pending_choices = UpgradeRoller.roll_choices(self, 3)
 			waiting_for_upgrade = true
 			bus.level_up_ready.emit(level, pending_choices)

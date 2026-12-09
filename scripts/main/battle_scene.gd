@@ -11,6 +11,7 @@ var hud: BattleHud
 var cam: Camera2D
 
 var _paused: bool = false
+var _inspecting_tree: bool = false
 var _result_shown: bool = false
 var _hud_accum: float = 0.0
 
@@ -46,13 +47,21 @@ func _ready() -> void:
 	hud = BattleHud.new()
 	add_child(hud)
 	hud.upgrade_picked.connect(_on_upgrade_picked)
+	hud.skill_node_invested.connect(_on_skill_node_invested)
+	hud.vital_fallback_picked.connect(_on_vital_fallback_picked)
+	hud.upgrade_mode_toggled.connect(_on_upgrade_mode_toggled)
+	hud.skill_tree_closed.connect(_on_skill_tree_closed)
 	hud.pause_resume_requested.connect(_toggle_pause)
 	hud.retry_requested.connect(_on_retry)
 	hud.return_title_requested.connect(_on_return_title)
 	hud.continue_endless_requested.connect(_on_continue_endless)
 
 	world.bus.level_up_ready.connect(func(lvl: int, choices: Array[Dictionary]) -> void:
-		hud.open_upgrade_choices(lvl, choices)
+		_inspecting_tree = false
+		if world.upgrade_mode == "tree" and world.skill_tree.has_tree():
+			hud.open_skill_tree(world.skill_tree, false, lvl)
+		else:
+			hud.open_upgrade_choices(lvl, choices)
 	)
 	world.bus.ultimate_triggered.connect(func(_id: String, surface: String, _crack: String, accent: Color) -> void:
 		hud.show_banner(surface, accent, 1.8)
@@ -67,6 +76,7 @@ func _ready() -> void:
 
 	InputRig.pause_requested.connect(_on_pause_requested)
 	InputRig.focus_lost_pause_requested.connect(_on_focus_lost_pause)
+	InputRig.inspect_requested.connect(_on_inspect_requested)
 	InputRig.clear_transient_state()
 
 	hud.update_snapshot(world.get_hud_snapshot())
@@ -77,10 +87,12 @@ func _exit_tree() -> void:
 		InputRig.pause_requested.disconnect(_on_pause_requested)
 	if InputRig.focus_lost_pause_requested.is_connected(_on_focus_lost_pause):
 		InputRig.focus_lost_pause_requested.disconnect(_on_focus_lost_pause)
+	if InputRig.inspect_requested.is_connected(_on_inspect_requested):
+		InputRig.inspect_requested.disconnect(_on_inspect_requested)
 
 
 func _physics_process(delta: float) -> void:
-	if _paused or _result_shown or world.waiting_for_upgrade:
+	if _paused or _inspecting_tree or _result_shown or world.waiting_for_upgrade:
 		return
 	if vfx.hitstop_left > 0.0:
 		return
@@ -99,7 +111,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Render & VFX run at native 240Hz+ with physics interpolation (simulation locked at 60Hz).
-	if _paused or _result_shown or world.waiting_for_upgrade:
+	if _paused or _inspecting_tree or _result_shown or world.waiting_for_upgrade:
 		return
 	vfx.tick_visuals(delta)
 	var frac := Engine.get_physics_interpolation_fraction()
@@ -113,8 +125,57 @@ func _on_upgrade_picked(choice: Dictionary) -> void:
 	hud.update_snapshot(world.get_hud_snapshot())
 
 
+func _on_skill_node_invested(node_id: String) -> void:
+	if world.invest_skill_node(node_id):
+		hud.update_snapshot(world.get_hud_snapshot())
+		if world.skill_tree.skill_points <= 0 and not _inspecting_tree:
+			hud.close_skill_tree()
+		else:
+			hud.refresh_skill_tree()
+
+
+func _on_vital_fallback_picked() -> void:
+	world.apply_vital_fallback()
+	hud.update_snapshot(world.get_hud_snapshot())
+	if world.skill_tree.skill_points <= 0 and not _inspecting_tree:
+		hud.close_skill_tree()
+	else:
+		hud.refresh_skill_tree()
+
+
+func _on_upgrade_mode_toggled() -> void:
+	if world.upgrade_mode == "tree":
+		world.upgrade_mode = "draft3"
+		world.pending_choices = UpgradeRoller.roll_choices(world, 3)
+		hud.open_upgrade_choices(0, world.pending_choices)
+	else:
+		world.upgrade_mode = "tree"
+		hud.open_skill_tree(world.skill_tree, false, 0)
+
+
+func _on_skill_tree_closed() -> void:
+	_inspecting_tree = false
+
+
+func _on_inspect_requested() -> void:
+	if _paused or _result_shown or world.waiting_for_upgrade:
+		return
+	if not world.skill_tree.has_tree():
+		return
+	if _inspecting_tree:
+		_inspecting_tree = false
+		hud.close_skill_tree()
+	else:
+		_inspecting_tree = true
+		hud.open_skill_tree(world.skill_tree, true, 0)
+
+
 func _on_pause_requested() -> void:
 	if world.waiting_for_upgrade or _result_shown:
+		return
+	if _inspecting_tree:
+		_inspecting_tree = false
+		hud.close_skill_tree()
 		return
 	_toggle_pause()
 
