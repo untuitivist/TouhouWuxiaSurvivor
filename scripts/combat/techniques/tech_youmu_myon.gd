@@ -34,7 +34,7 @@ func on_tick(world: Object, dt: float) -> void:
 	var near_idx: int = world.enemies.query_nearest_enemy(_myon_pos, 240.0)
 	var hit_center := _myon_pos
 	if near_idx >= 0:
-		hit_center = _myon_pos.lerp(world.enemies.enemies[near_idx]["pos"] as Vector2, 0.35)
+		hit_center = _myon_pos.lerp(world.enemies.e_pos[near_idx], 0.35)
 
 	world.enemies.damage_enemies_in_circle(hit_center, slash_r, dmg, id, world.bus, 35.0 if level >= 3 else 0.0)
 	world.bullets.clear_bullets_in_circle(hit_center, slash_r * 0.85, id, "slash", world.bus)

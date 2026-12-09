@@ -1,75 +1,96 @@
 class_name OrbPool
 extends RefCounted
 
-## Compact XP & Qi spirit orb pool with magnetic pull toward the player.
+## Data-Oriented Struct-of-Arrays (SoA) Spirit Orb Pool with swap-and-pop compaction.
 
-const MAX_ORBS := 420
+const MAX_ORBS := 480
 
-var orbs: Array[Dictionary] = []
-var _free: Array[int] = []
+const KIND_XP := 0
+const KIND_QI := 1
+const KIND_HEAL := 2
+
+var o_pos: PackedVector2Array = PackedVector2Array()
+var o_amount: PackedFloat32Array = PackedFloat32Array()
+var o_life: PackedFloat32Array = PackedFloat32Array()
+var o_kind: PackedByteArray = PackedByteArray()
+var o_magnet: PackedByteArray = PackedByteArray()
+var o_count: int = 0
 var active_count: int = 0
 
 
 func _init() -> void:
-	orbs.resize(MAX_ORBS)
-	_free.resize(MAX_ORBS)
-	for i in MAX_ORBS:
-		orbs[i] = {"active": false, "pos": Vector2.ZERO, "kind": "xp", "amount": 0.0, "magnet": false, "life": 0.0}
-		_free[i] = MAX_ORBS - 1 - i
+	o_pos.resize(MAX_ORBS)
+	o_amount.resize(MAX_ORBS)
+	o_life.resize(MAX_ORBS)
+	o_kind.resize(MAX_ORBS)
+	o_magnet.resize(MAX_ORBS)
 
 
-func spawn_orb(pos: Vector2, kind: String, amount: float) -> int:
-	if _free.is_empty():
+func spawn_orb(pos: Vector2, kind_str: String, amount: float) -> int:
+	if o_count >= MAX_ORBS:
 		return -1
-	var idx: int = _free.pop_back()
-	var o := orbs[idx]
-	o["active"] = true
-	o["pos"] = pos
-	o["kind"] = kind # "xp" | "qi" | "heal"
-	o["amount"] = amount
-	o["magnet"] = false
-	o["life"] = 35.0
-	active_count += 1
+	var idx := o_count
+	o_count += 1
+	active_count = o_count
+	o_pos[idx] = pos
+	o_amount[idx] = amount
+	o_life[idx] = 35.0
+	o_kind[idx] = KIND_QI if kind_str == "qi" else (KIND_HEAL if kind_str == "heal" else KIND_XP)
+	o_magnet[idx] = 0
 	return idx
 
 
 func step(dt: float, player_pos: Vector2, pickup_radius: float, bus: CombatBus) -> Dictionary:
-	var gained := {"xp": 0.0, "qi": 0.0, "heal": 0.0}
+	var gained_xp := 0.0
+	var gained_qi := 0.0
+	var gained_heal := 0.0
 	var magnet_r2 := pickup_radius * pickup_radius
-	var collect_r2 := 20.0 * 20.0
+	var collect_r2 := 400.0
+	var pull_step := 440.0 * dt
 
-	for i in MAX_ORBS:
-		var o := orbs[i]
-		if not o["active"]:
-			continue
-		var life := float(o["life"]) - dt
+	var i := 0
+	while i < o_count:
+		var life := o_life[i] - dt
 		if life <= 0.0:
-			_recycle(i)
+			_swap_pop(i)
 			continue
-		o["life"] = life
+		o_life[i] = life
 
-		var pos: Vector2 = o["pos"]
+		var pos := o_pos[i]
 		var offset := player_pos - pos
 		var d2 := offset.length_squared()
 		if d2 <= magnet_r2:
-			o["magnet"] = true
-		if bool(o["magnet"]):
+			o_magnet[i] = 1
+		if o_magnet[i] != 0:
 			var dist := sqrt(maxf(0.001, d2))
-			pos += (offset / dist) * (440.0 * dt)
-			o["pos"] = pos
+			pos += (offset / dist) * pull_step
+			o_pos[i] = pos
 			d2 = player_pos.distance_squared_to(pos)
 
 		if d2 <= collect_r2:
-			var kind := str(o["kind"])
-			var amt := float(o["amount"])
-			gained[kind] = float(gained.get(kind, 0.0)) + amt
-			_recycle(i)
+			var k := o_kind[i]
+			var amt := o_amount[i]
+			if k == KIND_QI:
+				gained_qi += amt
+			elif k == KIND_HEAL:
+				gained_heal += amt
+			else:
+				gained_xp += amt
+			_swap_pop(i)
 			if bus != null:
-				bus.orb_collected.emit(kind, amt, pos)
-	return gained
+				bus.orb_collected.emit("qi" if k == KIND_QI else ("heal" if k == KIND_HEAL else "xp"), amt, pos)
+			continue
+		i += 1
+	return {"xp": gained_xp, "qi": gained_qi, "heal": gained_heal}
 
 
-func _recycle(idx: int) -> void:
-	orbs[idx]["active"] = false
-	active_count = maxi(0, active_count - 1)
-	_free.append(idx)
+func _swap_pop(idx: int) -> void:
+	var last := o_count - 1
+	o_count = last
+	active_count = last
+	if idx != last:
+		o_pos[idx] = o_pos[last]
+		o_amount[idx] = o_amount[last]
+		o_life[idx] = o_life[last]
+		o_kind[idx] = o_kind[last]
+		o_magnet[idx] = o_magnet[last]

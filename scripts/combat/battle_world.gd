@@ -203,7 +203,7 @@ func refund_dash_cooldown_ratio(ratio: float) -> void:
 func get_aim_direction(max_range: float = 380.0) -> Vector2:
 	var near_idx := enemies.query_nearest_enemy(player_pos, max_range)
 	if near_idx >= 0:
-		var diff := (enemies.enemies[near_idx]["pos"] as Vector2) - player_pos
+		var diff := enemies.e_pos[near_idx] - player_pos
 		if diff.length_squared() > 0.01:
 			return diff.normalized()
 	return facing_dir if facing_dir.length_squared() > 0.01 else Vector2.RIGHT
@@ -337,29 +337,31 @@ func _step_abilities(dt: float) -> void:
 func _step_player_collisions() -> void:
 	var hit_r := stats.get_value("hitbox_radius", 5.5)
 	var graze_r := stats.get_value("graze_radius", 40.0)
-	var candidates := bullets.enemy_hash.query_circle(player_pos, graze_r + 24.0)
+	var b_n := bullets.enemy_hash.query_circle_scratch(player_pos, graze_r + 24.0)
+	var b_scratch := bullets.enemy_hash.get_scratch()
 
-	for idx in candidates:
-		var b := bullets.enemy_bullets[idx]
-		if not b["active"]:
+	for k in b_n:
+		var idx := b_scratch[k]
+		var fl := bullets.eb_flags[idx]
+		if (fl & BulletPool.FLAG_ALIVE) == 0:
 			continue
-		var bpos: Vector2 = b["pos"]
-		var br := float(b["radius"])
+		var bpos := bullets.eb_pos[idx]
+		var br := bullets.eb_radius[idx]
 		var d2 := player_pos.distance_squared_to(bpos)
 
 		# Inner core hit check
 		var hit_sum := hit_r + br
 		if invuln_timer <= 0.0 and d2 <= hit_sum * hit_sum:
-			var dmg := float(b["damage"])
-			bullets.recycle_enemy_bullet(idx)
+			var dmg := bullets.eb_damage[idx]
+			bullets.kill_enemy_bullet(idx)
 			_apply_player_damage(dmg)
 			continue
 
 		# Outer graze ring check (once per bullet)
-		if not bool(b["grazed"]):
+		if (fl & BulletPool.FLAG_GRAZED) == 0:
 			var graze_sum := graze_r + br
 			if d2 <= graze_sum * graze_sum:
-				b["grazed"] = true
+				bullets.eb_flags[idx] = fl | BulletPool.FLAG_GRAZED
 				graze_count += 1
 				var is_perfect := dash_graze_window > 0.0
 				if is_perfect:
@@ -371,14 +373,15 @@ func _step_player_collisions() -> void:
 
 	# Contact collision against enemies
 	if invuln_timer <= 0.0:
-		var e_cands := enemies.enemy_hash.query_circle(player_pos, 48.0)
-		for e_idx in e_cands:
-			var e := enemies.enemies[e_idx]
-			if not e["active"]:
+		var e_n := enemies.enemy_hash.query_circle_scratch(player_pos, 48.0)
+		var e_scratch := enemies.enemy_hash.get_scratch()
+		for k in e_n:
+			var e_idx := e_scratch[k]
+			if (enemies.e_flags[e_idx] & EnemyPool.FLAG_ALIVE) == 0:
 				continue
-			var limit := hit_r + float(e["radius"])
-			if player_pos.distance_squared_to(e["pos"] as Vector2) <= limit * limit:
-				_apply_player_damage(float(e["contact_damage"]))
+			var limit := hit_r + enemies.e_radius[e_idx]
+			if player_pos.distance_squared_to(enemies.e_pos[e_idx]) <= limit * limit:
+				_apply_player_damage(enemies.e_contact_dmg[e_idx])
 				break
 
 

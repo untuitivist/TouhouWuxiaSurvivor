@@ -103,11 +103,13 @@ func _draw() -> void:
 		draw_line(l["start"] as Vector2, l["end"] as Vector2, Color(0.05, 0.07, 0.09, 0.85 * ratio), float(l["width"]) * 0.55 * ratio)
 		draw_line(l["start"] as Vector2, l["end"] as Vector2, Color(col.r, col.g, col.b, 0.95 * ratio), maxf(2.0, float(l["width"]) * 0.22 * ratio))
 
-	# Bullet-clear sparks
+	# Bullet-clear sparks (crisp pixel quads — 1 quad vs 32-gon circle!)
 	for sp in _sparks:
 		var ratio := float(sp["t"]) / float(sp["max_t"])
 		var col: Color = sp["color"]
-		draw_circle(sp["pos"] as Vector2, maxf(1.5, 4.0 * ratio), Color(col.r, col.g, col.b, ratio))
+		var sz := maxf(2.0, 6.0 * ratio)
+		var p: Vector2 = sp["pos"]
+		draw_rect(Rect2(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz), Color(col.r, col.g, col.b, ratio), true)
 
 	# Floating damage / graze numbers
 	var font := ThemeDB.fallback_font

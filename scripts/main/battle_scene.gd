@@ -12,6 +12,7 @@ var cam: Camera2D
 
 var _paused: bool = false
 var _result_shown: bool = false
+var _hud_accum: float = 0.0
 
 
 func _ready() -> void:
@@ -94,7 +95,10 @@ func _physics_process(delta: float) -> void:
 	world.step(delta, input_snap)
 	cam.position = world.player_pos + vfx.get_shake_offset()
 	view.refresh_view()
-	hud.update_snapshot(world.get_hud_snapshot())
+	_hud_accum += delta
+	if _hud_accum >= 0.066:
+		_hud_accum = 0.0
+		hud.update_snapshot(world.get_hud_snapshot())
 
 
 func _on_upgrade_picked(choice: Dictionary) -> void:

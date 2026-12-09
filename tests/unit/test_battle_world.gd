@@ -126,8 +126,7 @@ func _test_reimu_barrier_slow_and_yinyang_dissolve() -> void:
 	w.step(1.0 / 60.0, {"move": Vector2.ZERO, "focus": false, "dash": false})
 	var b_idx := w.bullets.spawn_enemy_bullet(Vector2(45.0, 0.0), Vector2(100.0, 0.0), 6.0, 10.0, Color.ORANGE)
 	w.step(1.0 / 60.0, {"move": Vector2.ZERO, "focus": false, "dash": false})
-	var b := w.bullets.enemy_bullets[b_idx]
-	_assert(float(b["slow_mult"]) < 0.5, "Reimu barrier slows enemy bullets inside zone")
+	_assert(w.bullets.eb_slow[b_idx] < 0.5, "Reimu barrier slows enemy bullets inside zone")
 
 
 func _test_inner_arts_counter_breath_afterimage_focus_sutra() -> void:

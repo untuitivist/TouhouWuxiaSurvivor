@@ -1,179 +1,216 @@
 class_name BulletPool
 extends RefCounted
 
-## Compact data-array projectile pools (Enemy Danmaku + Player Projectiles) with SpatialHash.
-## Zero Area2D/Node overhead so Web & Mobile hold 60 FPS under 1000+ bullets.
-## Exposes unified spatial primitives: clear_bullets_in_arc/circle/line, slow_bullets_in_circle.
+## Data-Oriented Struct-of-Arrays (SoA) Projectile Pool with flat intrusive SpatialHash.
+## - Zero Dictionary hashing, zero per-frame allocations, cache-contiguous Packed*Arrays.
+## - Dense active prefix [0 .. eb_count) & [0 .. pb_count) compacted via swap-and-pop.
+## - Mid-frame clears mark FLAG_DEAD so spatial indices remain valid within the same tick,
+##   while enemy_active_count updates immediately.
 
-const MAX_ENEMY_BULLETS := 1400
+const MAX_ENEMY_BULLETS := 2400
 const MAX_PLAYER_BULLETS := 512
 
-# Enemy bullets (compact parallel dictionaries reused via free_list)
-var enemy_bullets: Array[Dictionary] = []
-var _enemy_free: Array[int] = []
-var enemy_active_count: int = 0
-var enemy_hash: SpatialHash = SpatialHash.new(96.0)
+const FLAG_ALIVE := 1
+const FLAG_CLEARABLE := 2
+const FLAG_GRAZED := 4
 
-# Player projectiles (ofuda, sword waves, flying daggers)
-var player_bullets: Array[Dictionary] = []
-var _player_free: Array[int] = []
+# --- Enemy Danmaku SoA ---
+var eb_pos: PackedVector2Array = PackedVector2Array()
+var eb_vel: PackedVector2Array = PackedVector2Array()
+var eb_radius: PackedFloat32Array = PackedFloat32Array()
+var eb_damage: PackedFloat32Array = PackedFloat32Array()
+var eb_life: PackedFloat32Array = PackedFloat32Array()
+var eb_slow: PackedFloat32Array = PackedFloat32Array()
+var eb_color: PackedColorArray = PackedColorArray()
+var eb_flags: PackedByteArray = PackedByteArray()
+var eb_count: int = 0
+var enemy_active_count: int = 0
+var enemy_hash: SpatialHash = SpatialHash.new(96.0, MAX_ENEMY_BULLETS)
+
+# --- Player Projectile SoA ---
+var pb_pos: PackedVector2Array = PackedVector2Array()
+var pb_vel: PackedVector2Array = PackedVector2Array()
+var pb_radius: PackedFloat32Array = PackedFloat32Array()
+var pb_damage: PackedFloat32Array = PackedFloat32Array()
+var pb_life: PackedFloat32Array = PackedFloat32Array()
+var pb_homing: PackedFloat32Array = PackedFloat32Array()
+var pb_pierce: PackedInt32Array = PackedInt32Array()
+var pb_color: PackedColorArray = PackedColorArray()
+var pb_flags: PackedByteArray = PackedByteArray() # bit 0: clear_enemy_bullets
+var pb_source: PackedStringArray = PackedStringArray()
+var pb_hit_ids: Array[PackedInt32Array] = []
+var pb_count: int = 0
 var player_active_count: int = 0
 
 
 func _init() -> void:
-	enemy_bullets.resize(MAX_ENEMY_BULLETS)
-	_enemy_free.resize(MAX_ENEMY_BULLETS)
-	for i in MAX_ENEMY_BULLETS:
-		enemy_bullets[i] = _blank_enemy_bullet()
-		_enemy_free[i] = MAX_ENEMY_BULLETS - 1 - i
+	eb_pos.resize(MAX_ENEMY_BULLETS)
+	eb_vel.resize(MAX_ENEMY_BULLETS)
+	eb_radius.resize(MAX_ENEMY_BULLETS)
+	eb_damage.resize(MAX_ENEMY_BULLETS)
+	eb_life.resize(MAX_ENEMY_BULLETS)
+	eb_slow.resize(MAX_ENEMY_BULLETS)
+	eb_color.resize(MAX_ENEMY_BULLETS)
+	eb_flags.resize(MAX_ENEMY_BULLETS)
 
-	player_bullets.resize(MAX_PLAYER_BULLETS)
-	_player_free.resize(MAX_PLAYER_BULLETS)
+	pb_pos.resize(MAX_PLAYER_BULLETS)
+	pb_vel.resize(MAX_PLAYER_BULLETS)
+	pb_radius.resize(MAX_PLAYER_BULLETS)
+	pb_damage.resize(MAX_PLAYER_BULLETS)
+	pb_life.resize(MAX_PLAYER_BULLETS)
+	pb_homing.resize(MAX_PLAYER_BULLETS)
+	pb_pierce.resize(MAX_PLAYER_BULLETS)
+	pb_color.resize(MAX_PLAYER_BULLETS)
+	pb_flags.resize(MAX_PLAYER_BULLETS)
+	pb_source.resize(MAX_PLAYER_BULLETS)
+	pb_hit_ids.resize(MAX_PLAYER_BULLETS)
 	for i in MAX_PLAYER_BULLETS:
-		player_bullets[i] = _blank_player_bullet()
-		_player_free[i] = MAX_PLAYER_BULLETS - 1 - i
+		pb_hit_ids[i] = PackedInt32Array()
 
 
 func spawn_enemy_bullet(pos: Vector2, vel: Vector2, radius: float, damage: float, color: Color, lifetime: float = 8.0, clearable: bool = true) -> int:
-	if _enemy_free.is_empty():
+	if eb_count >= MAX_ENEMY_BULLETS:
 		return -1
-	var idx: int = _enemy_free.pop_back()
-	var b := enemy_bullets[idx]
-	b["active"] = true
-	b["pos"] = pos
-	b["vel"] = vel
-	b["radius"] = radius
-	b["damage"] = damage
-	b["color"] = color
-	b["life"] = lifetime
-	b["clearable"] = clearable
-	b["grazed"] = false
-	b["slow_mult"] = 1.0
+	var idx := eb_count
+	eb_count += 1
 	enemy_active_count += 1
+	eb_pos[idx] = pos
+	eb_vel[idx] = vel
+	eb_radius[idx] = radius
+	eb_damage[idx] = damage
+	eb_life[idx] = lifetime
+	eb_slow[idx] = 1.0
+	eb_color[idx] = color
+	eb_flags[idx] = FLAG_ALIVE | (FLAG_CLEARABLE if clearable else 0)
 	return idx
 
 
 func spawn_player_bullet(pos: Vector2, vel: Vector2, radius: float, damage: float, color: Color, pierce: int = 1, homing: float = 0.0, lifetime: float = 2.4, source_tag: String = "player_proj", clear_enemy_bullets: bool = false) -> int:
-	if _player_free.is_empty():
+	if pb_count >= MAX_PLAYER_BULLETS:
 		return -1
-	var idx: int = _player_free.pop_back()
-	var b := player_bullets[idx]
-	b["active"] = true
-	b["pos"] = pos
-	b["vel"] = vel
-	b["radius"] = radius
-	b["damage"] = damage
-	b["color"] = color
-	b["pierce"] = maxi(1, pierce)
-	b["homing"] = homing
-	b["life"] = lifetime
-	b["source_tag"] = source_tag
-	b["clear_enemy_bullets"] = clear_enemy_bullets
-	(b["hit_ids"] as Dictionary).clear()
+	var idx := pb_count
+	pb_count += 1
 	player_active_count += 1
+	pb_pos[idx] = pos
+	pb_vel[idx] = vel
+	pb_radius[idx] = radius
+	pb_damage[idx] = damage
+	pb_life[idx] = lifetime
+	pb_homing[idx] = homing
+	pb_pierce[idx] = maxi(1, pierce)
+	pb_color[idx] = color
+	pb_flags[idx] = 1 if clear_enemy_bullets else 0
+	pb_source[idx] = source_tag
+	pb_hit_ids[idx] = PackedInt32Array()
 	return idx
 
 
 func step_enemy_bullets(dt: float, arena_limit: float) -> void:
 	enemy_hash.clear()
-	for i in MAX_ENEMY_BULLETS:
-		var b := enemy_bullets[i]
-		if not b["active"]:
+	var i := 0
+	while i < eb_count:
+		var fl := eb_flags[i]
+		if (fl & FLAG_ALIVE) == 0:
+			_swap_pop_eb(i)
 			continue
-		var life: float = float(b["life"]) - dt
+		var life := eb_life[i] - dt
 		if life <= 0.0:
-			_recycle_enemy(i)
+			enemy_active_count = maxi(0, enemy_active_count - 1)
+			_swap_pop_eb(i)
 			continue
-		var vel: Vector2 = b["vel"]
-		var slow: float = float(b["slow_mult"])
-		var pos: Vector2 = (b["pos"] as Vector2) + vel * (slow * dt)
-		b["slow_mult"] = 1.0 # Reset per-tick slow zone factor; active zones re-apply each step
+		var slow := eb_slow[i]
+		var pos := eb_pos[i] + eb_vel[i] * (slow * dt)
+		eb_slow[i] = 1.0
 		if absf(pos.x) > arena_limit or absf(pos.y) > arena_limit:
-			_recycle_enemy(i)
+			enemy_active_count = maxi(0, enemy_active_count - 1)
+			_swap_pop_eb(i)
 			continue
-		b["pos"] = pos
-		b["life"] = life
+		eb_pos[i] = pos
+		eb_life[i] = life
 		enemy_hash.insert(i, pos)
+		i += 1
 
 
 func step_player_bullets(dt: float, arena_limit: float, enemies: EnemyPool, bus: CombatBus) -> void:
-	for i in MAX_PLAYER_BULLETS:
-		var b := player_bullets[i]
-		if not b["active"]:
-			continue
-		var life: float = float(b["life"]) - dt
+	var e_scratch := enemies.enemy_hash.get_scratch()
+	var i := 0
+	while i < pb_count:
+		var life := pb_life[i] - dt
 		if life <= 0.0:
-			_recycle_player(i)
+			_swap_pop_pb(i)
 			continue
-		var pos: Vector2 = b["pos"]
-		var vel: Vector2 = b["vel"]
-		var homing: float = float(b["homing"])
+		var pos := pb_pos[i]
+		var vel := pb_vel[i]
+		var homing := pb_homing[i]
 		if homing > 0.0:
 			var target_idx := enemies.query_nearest_enemy(pos, 380.0)
 			if target_idx >= 0:
-				var desired := ((enemies.enemies[target_idx]["pos"] as Vector2) - pos).normalized()
+				var desired := (enemies.e_pos[target_idx] - pos).normalized()
 				var spd := vel.length()
 				if spd > 1.0 and desired.length_squared() > 0.01:
-					var cur_dir := vel / spd
-					var next_dir := cur_dir.lerp(desired, clampf(homing * dt, 0.0, 1.0)).normalized()
-					vel = next_dir * spd
-					b["vel"] = vel
+					vel = (vel / spd).lerp(desired, clampf(homing * dt, 0.0, 1.0)).normalized() * spd
+					pb_vel[i] = vel
 		pos += vel * dt
 		if absf(pos.x) > arena_limit or absf(pos.y) > arena_limit:
-			_recycle_player(i)
+			_swap_pop_pb(i)
 			continue
-		b["pos"] = pos
-		b["life"] = life
+		pb_pos[i] = pos
+		pb_life[i] = life
 
-		var br := float(b["radius"])
-		if bool(b["clear_enemy_bullets"]):
-			clear_bullets_in_circle(pos, br + 10.0, str(b["source_tag"]), "slash", bus)
+		var br := pb_radius[i]
+		if (pb_flags[i] & 1) != 0:
+			clear_bullets_in_circle(pos, br + 10.0, pb_source[i], "slash", bus)
 
-		var candidates := enemies.enemy_hash.query_circle(pos, br + 36.0)
-		var hit_ids: Dictionary = b["hit_ids"]
+		var cand_n := enemies.enemy_hash.query_circle_scratch(pos, br + 36.0)
+		var hit_arr := pb_hit_ids[i]
 		var alive := true
-		for e_idx in candidates:
-			if hit_ids.has(e_idx):
+		for k in cand_n:
+			var e_idx := e_scratch[k]
+			if (enemies.e_flags[e_idx] & EnemyPool.FLAG_ALIVE) == 0:
 				continue
-			var e := enemies.enemies[e_idx]
-			if not e["active"]:
+			if hit_arr.has(e_idx):
 				continue
-			var sum_r := br + float(e["radius"])
-			if pos.distance_squared_to(e["pos"] as Vector2) <= sum_r * sum_r:
-				hit_ids[e_idx] = true
-				enemies.apply_damage(e_idx, float(b["damage"]), str(b["source_tag"]), bus)
-				var rem_pierce := int(b["pierce"]) - 1
-				b["pierce"] = rem_pierce
-				if rem_pierce <= 0:
-					_recycle_player(i)
+			var sum_r := br + enemies.e_radius[e_idx]
+			if pos.distance_squared_to(enemies.e_pos[e_idx]) <= sum_r * sum_r:
+				hit_arr.append(e_idx)
+				pb_hit_ids[i] = hit_arr
+				enemies.apply_damage(e_idx, pb_damage[i], pb_source[i], bus)
+				var rem_p := pb_pierce[i] - 1
+				pb_pierce[i] = rem_p
+				if rem_p <= 0:
+					_swap_pop_pb(i)
 					alive = false
 					break
-		if not alive:
-			continue
+		if alive:
+			i += 1
 
 
 func apply_slow_zone(center: Vector2, radius: float, slow_factor: float) -> void:
 	var r2 := radius * radius
-	var candidates := enemy_hash.query_circle(center, radius + 16.0)
-	for idx in candidates:
-		var b := enemy_bullets[idx]
-		if not b["active"]:
+	var n := enemy_hash.query_circle_scratch(center, radius + 16.0)
+	var scratch := enemy_hash.get_scratch()
+	for k in n:
+		var idx := scratch[k]
+		if (eb_flags[idx] & FLAG_ALIVE) == 0:
 			continue
-		if center.distance_squared_to(b["pos"] as Vector2) <= r2:
-			b["slow_mult"] = minf(float(b["slow_mult"]), slow_factor)
+		if center.distance_squared_to(eb_pos[idx]) <= r2:
+			eb_slow[idx] = minf(eb_slow[idx], slow_factor)
 
 
 func clear_bullets_in_circle(center: Vector2, radius: float, source_tag: String, clear_type: String, bus: CombatBus) -> int:
 	var cleared := 0
-	var candidates := enemy_hash.query_circle(center, radius + 16.0)
-	for idx in candidates:
-		var b := enemy_bullets[idx]
-		if not b["active"] or not b["clearable"]:
+	var n := enemy_hash.query_circle_scratch(center, radius + 16.0)
+	var scratch := enemy_hash.get_scratch()
+	for k in n:
+		var idx := scratch[k]
+		var fl := eb_flags[idx]
+		if (fl & (FLAG_ALIVE | FLAG_CLEARABLE)) != (FLAG_ALIVE | FLAG_CLEARABLE):
 			continue
-		var sum_r := radius + float(b["radius"])
-		var bpos: Vector2 = b["pos"]
+		var sum_r := radius + eb_radius[idx]
+		var bpos := eb_pos[idx]
 		if center.distance_squared_to(bpos) <= sum_r * sum_r:
-			_recycle_enemy(idx)
+			eb_flags[idx] = fl & ~FLAG_ALIVE
+			enemy_active_count = maxi(0, enemy_active_count - 1)
 			cleared += 1
 			if bus != null:
 				bus.bullet_cleared.emit(bpos, source_tag, clear_type)
@@ -184,20 +221,23 @@ func clear_bullets_in_arc(origin: Vector2, dir: Vector2, radius: float, half_ang
 	var cleared := 0
 	var norm_dir := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
 	var cos_limit := cos(half_angle_rad)
-	var candidates := enemy_hash.query_circle(origin, radius + 16.0)
-	for idx in candidates:
-		var b := enemy_bullets[idx]
-		if not b["active"] or not b["clearable"]:
+	var n := enemy_hash.query_circle_scratch(origin, radius + 16.0)
+	var scratch := enemy_hash.get_scratch()
+	for k in n:
+		var idx := scratch[k]
+		var fl := eb_flags[idx]
+		if (fl & (FLAG_ALIVE | FLAG_CLEARABLE)) != (FLAG_ALIVE | FLAG_CLEARABLE):
 			continue
-		var bpos: Vector2 = b["pos"]
+		var bpos := eb_pos[idx]
 		var offset := bpos - origin
-		var max_r := radius + float(b["radius"])
-		var dist_sq := offset.length_squared()
-		if dist_sq > max_r * max_r:
+		var max_r := radius + eb_radius[idx]
+		var d2 := offset.length_squared()
+		if d2 > max_r * max_r:
 			continue
-		if dist_sq > 9.0 and offset.normalized().dot(norm_dir) < cos_limit:
+		if d2 > 9.0 and offset.normalized().dot(norm_dir) < cos_limit:
 			continue
-		_recycle_enemy(idx)
+		eb_flags[idx] = fl & ~FLAG_ALIVE
+		enemy_active_count = maxi(0, enemy_active_count - 1)
 		cleared += 1
 		if bus != null:
 			bus.bullet_cleared.emit(bpos, source_tag, clear_type)
@@ -208,66 +248,58 @@ func clear_bullets_in_line(start_pos: Vector2, end_pos: Vector2, half_width: flo
 	var cleared := 0
 	var center := (start_pos + end_pos) * 0.5
 	var query_r := start_pos.distance_to(end_pos) * 0.5 + half_width + 16.0
-	var candidates := enemy_hash.query_circle(center, query_r)
-	for idx in candidates:
-		var b := enemy_bullets[idx]
-		if not b["active"] or not b["clearable"]:
+	var n := enemy_hash.query_circle_scratch(center, query_r)
+	var scratch := enemy_hash.get_scratch()
+	for k in n:
+		var idx := scratch[k]
+		var fl := eb_flags[idx]
+		if (fl & (FLAG_ALIVE | FLAG_CLEARABLE)) != (FLAG_ALIVE | FLAG_CLEARABLE):
 			continue
-		var bpos: Vector2 = b["pos"]
+		var bpos := eb_pos[idx]
 		var closest := Geometry2D.get_closest_point_to_segment(bpos, start_pos, end_pos)
-		var limit := half_width + float(b["radius"])
+		var limit := half_width + eb_radius[idx]
 		if bpos.distance_squared_to(closest) <= limit * limit:
-			_recycle_enemy(idx)
+			eb_flags[idx] = fl & ~FLAG_ALIVE
+			enemy_active_count = maxi(0, enemy_active_count - 1)
 			cleared += 1
 			if bus != null:
 				bus.bullet_cleared.emit(bpos, source_tag, clear_type)
 	return cleared
 
 
-func recycle_enemy_bullet(idx: int) -> void:
-	if idx >= 0 and idx < MAX_ENEMY_BULLETS and enemy_bullets[idx]["active"]:
-		_recycle_enemy(idx)
+func kill_enemy_bullet(idx: int) -> void:
+	if idx >= 0 and idx < eb_count and (eb_flags[idx] & FLAG_ALIVE) != 0:
+		eb_flags[idx] = eb_flags[idx] & ~FLAG_ALIVE
+		enemy_active_count = maxi(0, enemy_active_count - 1)
 
 
-func _recycle_enemy(idx: int) -> void:
-	enemy_bullets[idx]["active"] = false
-	enemy_active_count = maxi(0, enemy_active_count - 1)
-	_enemy_free.append(idx)
+func _swap_pop_eb(idx: int) -> void:
+	var last := eb_count - 1
+	eb_count = last
+	if idx != last:
+		eb_pos[idx] = eb_pos[last]
+		eb_vel[idx] = eb_vel[last]
+		eb_radius[idx] = eb_radius[last]
+		eb_damage[idx] = eb_damage[last]
+		eb_life[idx] = eb_life[last]
+		eb_slow[idx] = eb_slow[last]
+		eb_color[idx] = eb_color[last]
+		eb_flags[idx] = eb_flags[last]
 
 
-func _recycle_player(idx: int) -> void:
-	player_bullets[idx]["active"] = false
-	player_active_count = maxi(0, player_active_count - 1)
-	_player_free.append(idx)
-
-
-static func _blank_enemy_bullet() -> Dictionary:
-	return {
-		"active": false,
-		"pos": Vector2.ZERO,
-		"vel": Vector2.ZERO,
-		"radius": 6.0,
-		"damage": 10.0,
-		"color": Color.WHITE,
-		"life": 0.0,
-		"clearable": true,
-		"grazed": false,
-		"slow_mult": 1.0,
-	}
-
-
-static func _blank_player_bullet() -> Dictionary:
-	return {
-		"active": false,
-		"pos": Vector2.ZERO,
-		"vel": Vector2.ZERO,
-		"radius": 8.0,
-		"damage": 12.0,
-		"color": Color.WHITE,
-		"pierce": 1,
-		"homing": 0.0,
-		"life": 0.0,
-		"source_tag": "",
-		"clear_enemy_bullets": false,
-		"hit_ids": {},
-	}
+func _swap_pop_pb(idx: int) -> void:
+	var last := pb_count - 1
+	pb_count = last
+	player_active_count = last
+	if idx != last:
+		pb_pos[idx] = pb_pos[last]
+		pb_vel[idx] = pb_vel[last]
+		pb_radius[idx] = pb_radius[last]
+		pb_damage[idx] = pb_damage[last]
+		pb_life[idx] = pb_life[last]
+		pb_homing[idx] = pb_homing[last]
+		pb_pierce[idx] = pb_pierce[last]
+		pb_color[idx] = pb_color[last]
+		pb_flags[idx] = pb_flags[last]
+		pb_source[idx] = pb_source[last]
+		pb_hit_ids[idx] = pb_hit_ids[last]
