@@ -119,13 +119,13 @@ func _test_settings_persistence_and_rollback() -> void:
 	_assert(mgr2.focus_toggle_mode and is_equal_approx(mgr2.screen_shake, 0.5) and not mgr2.pause_on_focus_loss and not mgr2.mute_on_focus_loss, "Gameplay & focus prefs persisted")
 
 	mgr2.reset_all_defaults()
-	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and not mgr2.touch_swap_sides and mgr2.max_fps == 60, "reset_all_defaults restores baseline")
+	_assert(is_equal_approx(mgr2.player_vfx_opacity, 0.85) and not mgr2.focus_toggle_mode and not mgr2.touch_swap_sides and mgr2.max_fps == 240, "reset_all_defaults restores baseline")
 
 	# Test video confirmation rollback
-	mgr2.apply_video_with_confirm(2, Vector2i(1920, 1080), false, 144)
+	mgr2.apply_video_with_confirm(2, Vector2i(1920, 1080), true, 144)
 	_assert(mgr2.window_mode == 2 and mgr2.has_pending_video_confirm(), "Pending video confirm active")
 	mgr2.revert_pending_video()
-	_assert(mgr2.window_mode == 0 and mgr2.max_fps == 60 and not mgr2.has_pending_video_confirm(), "Video reverted cleanly")
+	_assert(mgr2.window_mode == 0 and mgr2.max_fps == 240 and not mgr2.has_pending_video_confirm(), "Video reverted cleanly")
 
 	# Corrupt file must not be overwritten
 	var f := FileAccess.open(test_path, FileAccess.WRITE)

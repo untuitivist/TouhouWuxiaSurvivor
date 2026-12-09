@@ -50,12 +50,12 @@ func _ensure_batches() -> void:
 
 	# 1. Orbs MultiMesh (z = 2)
 	_orb_mmi = _make_batch(OrbPool.MAX_ORBS, bullet_tex, bullet_mat, 2)
-	_orb_buf.resize(OrbPool.MAX_ORBS * 12)
+	_orb_buf = _init_multimesh_buf(OrbPool.MAX_ORBS, 0.95)
 	add_child(_orb_mmi)
 
 	# 2. Enemies MultiMesh (z = 5)
 	_enemy_mmi = _make_batch(EnemyPool.MAX_ENEMIES, disc_tex, null, 5)
-	_enemy_buf.resize(EnemyPool.MAX_ENEMIES * 12)
+	_enemy_buf = _init_multimesh_buf(EnemyPool.MAX_ENEMIES, 1.0)
 	add_child(_enemy_mmi)
 
 	# 3. Hero + Technique objects + Damaged enemy HP bars (z = 10)
@@ -66,18 +66,23 @@ func _ensure_batches() -> void:
 
 	# 4. Player Projectiles MultiMesh (z = 19)
 	_pb_mmi = _make_batch(BulletPool.MAX_PLAYER_BULLETS, bullet_tex, bullet_mat, 19)
-	_pb_buf.resize(BulletPool.MAX_PLAYER_BULLETS * 12)
+	_pb_buf = _init_multimesh_buf(BulletPool.MAX_PLAYER_BULLETS, 0.92)
 	add_child(_pb_mmi)
 
 	# 5. Enemy Danmaku MultiMesh — STRICTLY TOP-MOST (z = 20)
 	_eb_mmi = _make_batch(BulletPool.MAX_ENEMY_BULLETS, bullet_tex, bullet_mat, 20)
-	_eb_buf.resize(BulletPool.MAX_ENEMY_BULLETS * 12)
+	_eb_buf = _init_multimesh_buf(BulletPool.MAX_ENEMY_BULLETS, 1.0)
 	add_child(_eb_mmi)
 
 
-func refresh_view() -> void:
+var _interp_dt: float = 0.0
+
+
+func refresh_view(interp_fraction: float = 1.0) -> void:
 	if world == null:
 		return
+	# Exact linear interpolation from previous 60Hz tick (pos - vel*dt) to current tick (pos)
+	_interp_dt = (clampf(interp_fraction, 0.0, 1.0) - 1.0) * (1.0 / 60.0)
 	_upload_orbs_batch()
 	_upload_enemies_batch()
 	_upload_player_bullets_batch()
@@ -101,23 +106,17 @@ func _upload_orbs_batch() -> void:
 		var o := i * 12
 		var p := pos_arr[i]
 		buf[o] = 6.0
-		buf[o + 1] = 0.0
-		buf[o + 2] = 0.0
 		buf[o + 3] = p.x
-		buf[o + 4] = 0.0
 		buf[o + 5] = 6.0
-		buf[o + 6] = 0.0
 		buf[o + 7] = p.y
 		if kind_arr[i] == OrbPool.KIND_QI:
 			buf[o + 8] = 0.95
 			buf[o + 9] = 0.78
 			buf[o + 10] = 0.36
-			buf[o + 11] = 0.95
 		else:
 			buf[o + 8] = 0.45
 			buf[o + 9] = 0.88
 			buf[o + 10] = 0.72
-			buf[o + 11] = 0.95
 	mm.buffer = buf
 
 
@@ -125,37 +124,33 @@ func _upload_enemies_batch() -> void:
 	var ep := world.enemies
 	var total := ep.e_count
 	var pos_arr := ep.e_pos
+	var vel_arr := ep.e_vel
 	var rad_arr := ep.e_radius
 	var col_arr := ep.e_color
 	var flash_arr := ep.e_hit_flash
 	var flag_arr := ep.e_flags
 	var buf := _enemy_buf
+	var idt := _interp_dt
 	var vis := 0
 	for i in total:
 		if (flag_arr[i] & EnemyPool.FLAG_ALIVE) == 0:
 			continue
 		var o := vis * 12
-		var p := pos_arr[i]
+		var p := pos_arr[i] + vel_arr[i] * idt
 		var r := rad_arr[i]
 		buf[o] = r
-		buf[o + 1] = 0.0
-		buf[o + 2] = 0.0
 		buf[o + 3] = p.x
-		buf[o + 4] = 0.0
 		buf[o + 5] = r
-		buf[o + 6] = 0.0
 		buf[o + 7] = p.y
 		if flash_arr[i] > 0.0:
 			buf[o + 8] = 0.99
 			buf[o + 9] = 0.97
 			buf[o + 10] = 0.94
-			buf[o + 11] = 1.0
 		else:
 			var c := col_arr[i]
 			buf[o + 8] = c.r
 			buf[o + 9] = c.g
 			buf[o + 10] = c.b
-			buf[o + 11] = c.a
 		vis += 1
 	var mm := _enemy_mmi.multimesh
 	mm.visible_instance_count = vis
@@ -171,26 +166,23 @@ func _upload_player_bullets_batch() -> void:
 	if n == 0:
 		return
 	var pos_arr := bp.pb_pos
+	var vel_arr := bp.pb_vel
 	var rad_arr := bp.pb_radius
 	var col_arr := bp.pb_color
 	var buf := _pb_buf
+	var idt := _interp_dt
 	for i in n:
 		var o := i * 12
-		var p := pos_arr[i]
+		var p := pos_arr[i] + vel_arr[i] * idt
 		var r := rad_arr[i]
 		var c := col_arr[i]
 		buf[o] = r
-		buf[o + 1] = 0.0
-		buf[o + 2] = 0.0
 		buf[o + 3] = p.x
-		buf[o + 4] = 0.0
 		buf[o + 5] = r
-		buf[o + 6] = 0.0
 		buf[o + 7] = p.y
 		buf[o + 8] = c.r
 		buf[o + 9] = c.g
 		buf[o + 10] = c.b
-		buf[o + 11] = 0.92
 	mm.buffer = buf
 
 
@@ -198,35 +190,45 @@ func _upload_enemy_bullets_batch() -> void:
 	var bp := world.bullets
 	var total := bp.eb_count
 	var pos_arr := bp.eb_pos
+	var vel_arr := bp.eb_vel
 	var rad_arr := bp.eb_radius
 	var col_arr := bp.eb_color
 	var flag_arr := bp.eb_flags
 	var buf := _eb_buf
+	var idt := _interp_dt
 	var vis := 0
 	for i in total:
 		if (flag_arr[i] & BulletPool.FLAG_ALIVE) == 0:
 			continue
 		var o := vis * 12
-		var p := pos_arr[i]
+		var p := pos_arr[i] + vel_arr[i] * idt
 		var r := rad_arr[i] + 1.5
 		var c := col_arr[i]
 		buf[o] = r
-		buf[o + 1] = 0.0
-		buf[o + 2] = 0.0
 		buf[o + 3] = p.x
-		buf[o + 4] = 0.0
 		buf[o + 5] = r
-		buf[o + 6] = 0.0
 		buf[o + 7] = p.y
 		buf[o + 8] = c.r
 		buf[o + 9] = c.g
 		buf[o + 10] = c.b
-		buf[o + 11] = 1.0
 		vis += 1
 	var mm := _eb_mmi.multimesh
 	mm.visible_instance_count = vis
 	if vis > 0:
 		mm.buffer = buf
+
+
+static func _init_multimesh_buf(capacity: int, default_alpha: float) -> PackedFloat32Array:
+	var buf := PackedFloat32Array()
+	buf.resize(capacity * 12)
+	for i in capacity:
+		var o := i * 12
+		buf[o + 1] = 0.0
+		buf[o + 2] = 0.0
+		buf[o + 4] = 0.0
+		buf[o + 6] = 0.0
+		buf[o + 11] = default_alpha
+	return buf
 
 
 func _draw() -> void:
@@ -305,8 +307,8 @@ func _draw_mid_overlay(canvas: CanvasItem) -> void:
 		canvas.draw_rect(Rect2(bp, Vector2(bw, 4.0)), Color(0.05, 0.06, 0.08, 0.85), true)
 		canvas.draw_rect(Rect2(bp, Vector2(bw * clampf(hp / maxf(1.0, mhp), 0.0, 1.0), 4.0)), Color(0.86, 0.30, 0.26, 0.95), true)
 
-	# Player hero + double-ring hitbox/graze indicator
-	var p := world.player_pos
+	# Player hero + double-ring hitbox/graze indicator (240Hz interpolated!)
+	var p := world.player_pos + world.player_vel * _interp_dt
 	var invuln_blink := world.invuln_timer > 0.0 and int(floorf(world.elapsed_sec * 24.0)) % 2 == 0
 	canvas.draw_circle(p + Vector2(0.0, 16.0), 16.0, Color(0.02, 0.03, 0.04, 0.55))
 

@@ -36,8 +36,8 @@ var mute_on_focus_loss: bool = true
 var monitor_index: int = 0
 var window_mode: int = 0 # 0=windowed, 1=borderless maximized, 2=fullscreen
 var resolution: Vector2i = Vector2i(1280, 720)
-var vsync: bool = true
-var max_fps: int = 60
+var vsync: bool = false
+var max_fps: int = 240
 var show_fps: bool = false
 var reduced_motion: bool = false
 
@@ -253,7 +253,7 @@ func reset_audio_defaults() -> void:
 func reset_video_defaults() -> void:
 	reduced_motion = false
 	show_fps = false
-	apply_video_with_confirm(0, Vector2i(1280, 720), true, 60, 0)
+	apply_video_with_confirm(0, Vector2i(1280, 720), false, 240, 0)
 
 
 func reset_kbm_defaults() -> void:
@@ -296,8 +296,8 @@ func reset_all_defaults() -> void:
 	monitor_index = 0
 	window_mode = 0
 	resolution = Vector2i(1280, 720)
-	vsync = true
-	max_fps = 60
+	vsync = false
+	max_fps = 240
 	show_fps = false
 	kbm_bindings = ControlsCatalog.default_kbm_bindings()
 	gamepad_bindings = ControlsCatalog.default_gamepad_bindings()

@@ -12,7 +12,7 @@ const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(2560, 1440),
 	Vector2i(3840, 2160),
 ]
-const FRAME_LIMITS: Array[int] = [30, 60, 120, 144, 0]
+const FRAME_LIMITS: Array[int] = [30, 60, 120, 144, 240, 0]
 
 
 static func normalize_resolution(res: Vector2i) -> Vector2i:

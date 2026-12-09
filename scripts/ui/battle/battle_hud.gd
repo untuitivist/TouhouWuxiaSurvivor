@@ -21,6 +21,7 @@ var _lvl_label: Label
 var _timer_label: Label
 var _stats_label: Label
 var _dash_label: Label
+var _fps_label: Label
 var _ult_row: HBoxContainer
 var _boss_box: VBoxContainer
 var _boss_name_label: Label
@@ -47,6 +48,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _fps_label != null:
+		_fps_label.visible = Settings.show_fps
+		if _fps_label.visible:
+			_fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	if _banner_timer > 0.0:
 		_banner_timer = maxf(0.0, _banner_timer - delta)
 		if _banner_timer <= 0.0:
@@ -283,6 +288,13 @@ func _build_hud() -> void:
 	InkTheme.apply_pixel_font(_dash_label, 12)
 	_dash_label.add_theme_color_override("font_color", InkTheme.GOLD)
 	right_v.add_child(_dash_label)
+
+	_fps_label = Label.new()
+	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fps_label.visible = Settings.show_fps
+	InkTheme.apply_pixel_font(_fps_label, 14)
+	_fps_label.add_theme_color_override("font_color", Color(0.55, 0.92, 0.72))
+	right_v.add_child(_fps_label)
 
 	var mid_sp := Control.new()
 	mid_sp.size_flags_vertical = Control.SIZE_EXPAND_FILL

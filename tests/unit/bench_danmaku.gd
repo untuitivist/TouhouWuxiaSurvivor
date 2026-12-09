@@ -50,24 +50,28 @@ func _init() -> void:
 
 	var sim_us := 0
 	var upload_us := 0
-	for frame in 120:
-		var dir := Vector2.from_angle(float(frame) * 0.08)
+	for tick in 120:
+		var dir := Vector2.from_angle(float(tick) * 0.08)
 		var t0 := Time.get_ticks_usec()
-		w.step(1.0 / 60.0, {"move": dir, "focus": (frame % 40) < 15, "dash": false})
+		w.step(1.0 / 60.0, {"move": dir, "focus": (tick % 40) < 15, "dash": false})
 		var t1 := Time.get_ticks_usec()
-		view.refresh_view()
-		var t2 := Time.get_ticks_usec()
 		sim_us += (t1 - t0)
-		upload_us += (t2 - t1)
+		# Simulate 4x 240Hz interpolated render frames per 60Hz physics tick
+		for sub in 4:
+			var tu0 := Time.get_ticks_usec()
+			view.refresh_view(float(sub + 1) * 0.25)
+			upload_us += (Time.get_ticks_usec() - tu0)
 
 	view.queue_free()
-	print("BENCH_DOD_1500: sim=%.3fms/frame | multimesh_upload=%.3fms/frame | total=%.3fms/frame | active_e=%d | active_eb=%d | active_pb=%d | active_orb=%d" % [
-		float(sim_us) / 120000.0,
-		float(upload_us) / 120000.0,
-		float(sim_us + upload_us) / 120000.0,
+	var sim_per_tick := float(sim_us) / 120000.0
+	var upload_per_240 := float(upload_us) / 480000.0
+	var avg_240_frame := sim_per_tick * 0.25 + upload_per_240
+	print("BENCH_240HZ_1500: sim_60hz=%.3fms/tick | interp_upload=%.3fms/frame | avg_240hz=%.3fms/frame (budget=4.167ms) | active_e=%d | active_eb=%d | active_orb=%d" % [
+		sim_per_tick,
+		upload_per_240,
+		avg_240_frame,
 		w.enemies.active_count,
 		w.bullets.enemy_active_count,
-		w.bullets.player_active_count,
 		w.orbs.active_count,
 	])
 	quit(0)

@@ -82,9 +82,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if _paused or _result_shown or world.waiting_for_upgrade:
 		return
-	vfx.tick_visuals(delta)
 	if vfx.hitstop_left > 0.0:
-		cam.position = world.player_pos + vfx.get_shake_offset()
 		return
 
 	var input_snap := {
@@ -93,12 +91,21 @@ func _physics_process(delta: float) -> void:
 		"dash": InputRig.consume_dash_pressed(),
 	}
 	world.step(delta, input_snap)
-	cam.position = world.player_pos + vfx.get_shake_offset()
-	view.refresh_view()
 	_hud_accum += delta
 	if _hud_accum >= 0.066:
 		_hud_accum = 0.0
 		hud.update_snapshot(world.get_hud_snapshot())
+
+
+func _process(delta: float) -> void:
+	# Render & VFX run at native 240Hz+ with physics interpolation (simulation locked at 60Hz).
+	if _paused or _result_shown or world.waiting_for_upgrade:
+		return
+	vfx.tick_visuals(delta)
+	var frac := Engine.get_physics_interpolation_fraction()
+	var interp_dt := (frac - 1.0) * (1.0 / 60.0)
+	cam.position = world.player_pos + world.player_vel * interp_dt + vfx.get_shake_offset()
+	view.refresh_view(frac)
 
 
 func _on_upgrade_picked(choice: Dictionary) -> void:
