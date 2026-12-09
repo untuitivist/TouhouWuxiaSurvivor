@@ -301,6 +301,7 @@ func _build_ui() -> void:
 
 	_canvas = _StageCanvas.new()
 	_canvas.owner_stage = self
+	_canvas.clip_contents = true
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -385,6 +386,12 @@ func _rebuild_variant_buttons() -> void:
 		_variant_buttons.append(btn)
 
 
+func _stage_center() -> Vector2:
+	if _canvas != null and _canvas.size.x > 10.0 and _canvas.size.y > 10.0:
+		return _canvas.size * 0.5
+	return Vector2(210.0, STAGE_HEIGHT * 0.5)
+
+
 func _set_state(state_id: String) -> void:
 	_active_state = state_id
 	_state_time = 0.0
@@ -393,6 +400,8 @@ func _set_state(state_id: String) -> void:
 	_fx_items.clear()
 	_ghosts.clear()
 	_actor_facing = 1.0
+	if _actor_pos == Vector2.ZERO:
+		_actor_pos = _stage_center()
 	_refresh_button_styles()
 	if state_id == "death":
 		_spawn_death_burst()
