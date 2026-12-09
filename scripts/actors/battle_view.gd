@@ -492,6 +492,10 @@ static func _make_batch(capacity: int, tex: Texture2D, mat: Material, z: int) ->
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_colors = true
 	mm.mesh = _make_upright_2d_quad()
+	# Lock an arena-wide custom_aabb so:
+	# 1. Godot's 2D canvas culler never drops MultiMeshInstance2D when the camera moves away from (0, 0).
+	# 2. Godot skips per-frame CPU AABB scans on every mm.buffer upload (faster at 240Hz!).
+	mm.custom_aabb = AABB(Vector3(-32768.0, -32768.0, -10.0), Vector3(65536.0, 65536.0, 20.0))
 	mm.instance_count = capacity
 	mm.visible_instance_count = 0
 	mmi.multimesh = mm
