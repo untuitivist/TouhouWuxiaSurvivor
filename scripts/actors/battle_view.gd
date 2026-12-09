@@ -62,6 +62,8 @@ func _load_hero_animations(short_id: String) -> void:
 			"frames": maxi(1, int(info.get("frames", 1))),
 			"fw": maxi(1, int(info.get("frame_w", tex.get_width()))),
 			"fh": maxi(1, int(info.get("frame_h", tex.get_height()))),
+			"pivot_x": float(info.get("pivot_x", float(info.get("frame_w", tex.get_width())) * 0.5)),
+			"pivot_y": float(info.get("pivot_y", float(info.get("frame_h", tex.get_height())) * 0.56)),
 		}
 
 
@@ -455,13 +457,17 @@ func _draw_mid_overlay(canvas: CanvasItem) -> void:
 		var frames: int = int(anim["frames"])
 		var fw: int = int(anim["fw"])
 		var fh: int = int(anim["fh"])
+		var piv_x: float = float(anim.get("pivot_x", float(fw) * 0.5))
+		var piv_y: float = float(anim.get("pivot_y", float(fh) * 0.56))
 		var fps := 14.0 if anim_key == "dash" else (11.0 if anim_key == "walk" else 8.0)
 		var fidx := int(floorf(_hero_anim_time * fps)) % frames
 		var src := Rect2(float(fidx * fw), 0.0, float(fw), float(fh))
-		var draw_w := float(fw) * 0.72
-		var draw_h := float(fh) * 0.72
-		var dst := Rect2(p.x - draw_w * 0.5 * _hero_facing_x, p.y - draw_h * 0.62, draw_w * _hero_facing_x, draw_h)
+		var sc := 0.72
+		# Mirror cleanly around player center p using transform so body stays dead-center on hitbox!
+		canvas.draw_set_transform(p, 0.0, Vector2(_hero_facing_x, 1.0))
+		var dst := Rect2(-piv_x * sc, -piv_y * sc, float(fw) * sc, float(fh) * sc)
 		canvas.draw_texture_rect_region(tex, dst, src, Color(1.0, 1.0, 1.0, alpha))
+		canvas.draw_set_transform(Vector2.ZERO)
 	else:
 		canvas.draw_circle(p, 16.0, Color(_hero_accent.r, _hero_accent.g, _hero_accent.b, alpha))
 		canvas.draw_arc(p, 16.0, 0.0, TAU, 22, Color(0.95, 0.92, 0.85, alpha), 2.2)
@@ -485,13 +491,25 @@ static func _make_batch(capacity: int, tex: Texture2D, mat: Material, z: int) ->
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_colors = true
-	var qm := QuadMesh.new()
-	qm.size = Vector2(2.0, 2.0)
-	mm.mesh = qm
+	mm.mesh = _make_upright_2d_quad()
 	mm.instance_count = capacity
 	mm.visible_instance_count = 0
 	mmi.multimesh = mm
 	return mmi
+
+
+static func _make_upright_2d_quad() -> ArrayMesh:
+	# Upright 2D unit quad [-1..1] with UV (0,0) at top-left (-1,-1) and (1,1) at bottom-right (+1,+1).
+	# Fixes QuadMesh's 3D +Y-up UV inversion in Godot 2D MultiMeshInstance2D!
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(-1.0, -1.0, 0.0))
+	st.set_uv(Vector2(1.0, 0.0)); st.add_vertex(Vector3(1.0, -1.0, 0.0))
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(1.0, 1.0, 0.0))
+	st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(Vector3(-1.0, -1.0, 0.0))
+	st.set_uv(Vector2(1.0, 1.0)); st.add_vertex(Vector3(1.0, 1.0, 0.0))
+	st.set_uv(Vector2(0.0, 1.0)); st.add_vertex(Vector3(-1.0, 1.0, 0.0))
+	return st.commit()
 
 
 static func _init_multimesh_buf(capacity: int, default_alpha: float) -> PackedFloat32Array:

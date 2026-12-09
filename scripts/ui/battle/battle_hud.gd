@@ -22,6 +22,7 @@ var _timer_label: Label
 var _stats_label: Label
 var _dash_label: Label
 var _fps_label: Label
+var _right_top_spacer: Control
 var _ult_row: HBoxContainer
 var _boss_box: VBoxContainer
 var _boss_name_label: Label
@@ -48,6 +49,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _right_top_spacer != null and touch_overlay != null:
+		_right_top_spacer.custom_minimum_size.y = 58.0 if touch_overlay.visible else 0.0
 	if _fps_label != null:
 		_fps_label.visible = Settings.show_fps
 		if _fps_label.visible:
@@ -271,11 +274,15 @@ func _build_hud() -> void:
 	_banner_label.add_theme_constant_override("outline_size", 4)
 	center_v.add_child(_banner_label)
 
-	# Top-right telemetry
+	# Top-right telemetry (auto-shifts below TouchOverlay 构筑/暂停 chips when touch HUD is visible!)
 	var right_v := VBoxContainer.new()
 	right_v.custom_minimum_size = Vector2(260, 0)
 	right_v.add_theme_constant_override("separation", 4)
 	top_row.add_child(right_v)
+
+	_right_top_spacer = Control.new()
+	_right_top_spacer.custom_minimum_size = Vector2(0, 0)
+	right_v.add_child(_right_top_spacer)
 
 	_stats_label = Label.new()
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

@@ -2,16 +2,22 @@
   "idle": {
     "frames": 8,
     "frame_w": 109,
-    "frame_h": 81
+    "frame_h": 81,
+    "pivot_x": 68.19,
+    "pivot_y": 45.36
   },
   "walk": {
     "frames": 8,
     "frame_w": 102,
-    "frame_h": 86
+    "frame_h": 86,
+    "pivot_x": 63.96,
+    "pivot_y": 48.16
   },
   "dash": {
     "frames": 4,
     "frame_w": 112,
-    "frame_h": 73
+    "frame_h": 73,
+    "pivot_x": 83.68,
+    "pivot_y": 40.88
   }
 }

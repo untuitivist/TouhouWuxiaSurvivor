@@ -37,6 +37,7 @@ def pack_sequence(frame_paths: list[Path], out_png: Path, target_h: int = 96) ->
     cell_h = max(16, int(round(max_h * scale)))
 
     sheet = Image.new("RGBA", (cell_w * len(frames), cell_h), (0, 0, 0, 0))
+    torso_xs: list[float] = []
     for i, im in enumerate(frames):
         nw = max(1, int(round(im.width * scale)))
         nh = max(1, int(round(im.height * scale)))
@@ -44,10 +45,26 @@ def pack_sequence(frame_paths: list[Path], out_png: Path, target_h: int = 96) ->
         px = i * cell_w + (cell_w - nw) // 2
         py = cell_h - nh  # bottom-aligned feet baseline
         sheet.paste(resized, (px, py), resized)
+        # Measure horizontal center-of-mass of upper torso/head (y 15%..55%) so long weapons don't pull hitbox off-center
+        alpha = resized.getchannel("A")
+        w_sum = 0.0
+        wx_sum = 0.0
+        y0 = int(nh * 0.12)
+        y1 = max(y0 + 1, int(nh * 0.55))
+        for yy in range(y0, y1):
+            for xx in range(nw):
+                a_val = alpha.getpixel((xx, yy))
+                if a_val > 32:
+                    w_sum += a_val
+                    wx_sum += a_val * ((cell_w - nw) * 0.5 + xx)
+        if w_sum > 0.0:
+            torso_xs.append(wx_sum / w_sum)
 
+    pivot_x = round(sum(torso_xs) / len(torso_xs), 2) if torso_xs else cell_w * 0.5
+    pivot_y = round(cell_h * 0.56, 2)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_png, format="PNG", optimize=True)
-    return {"frames": len(frames), "frame_w": cell_w, "frame_h": cell_h}
+    return {"frames": len(frames), "frame_w": cell_w, "frame_h": cell_h, "pivot_x": pivot_x, "pivot_y": pivot_y}
 
 
 def extract_heroes() -> None:
