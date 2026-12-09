@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 	var frac := Engine.get_physics_interpolation_fraction()
 	var interp_dt := (frac - 1.0) * (1.0 / 60.0)
 	cam.position = world.player_pos + world.player_vel * interp_dt + vfx.get_shake_offset()
-	view.refresh_view(frac)
+	view.refresh_view(frac, delta)
 
 
 func _on_upgrade_picked(choice: Dictionary) -> void:

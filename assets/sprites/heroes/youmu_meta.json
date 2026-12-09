@@ -1,0 +1,17 @@
+{
+  "idle": {
+    "frames": 8,
+    "frame_w": 109,
+    "frame_h": 81
+  },
+  "walk": {
+    "frames": 8,
+    "frame_w": 102,
+    "frame_h": 86
+  },
+  "dash": {
+    "frames": 4,
+    "frame_w": 112,
+    "frame_h": 73
+  }
+}

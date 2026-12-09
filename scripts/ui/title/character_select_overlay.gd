@@ -21,7 +21,7 @@ const ROSTER: Array[Dictionary] = [
 		"seal_word": "剑",
 		"accent": Color(0.45, 0.78, 0.68, 1.0),
 		"portrait": "res://assets/portraits/youmu_select.png",
-		"idle_strip": "res://assets/sprites/youmu_idle_strip.png",
+		"idle_strip": "res://assets/sprites/heroes/youmu_idle.png",
 		"style": "近中程劈弹  ·  疾风居合",
 		"quote": "「楼观可斩形、斩气，亦可斩漫天暗器。」",
 		"skills": [
@@ -38,7 +38,7 @@ const ROSTER: Array[Dictionary] = [
 		"seal_word": "札",
 		"accent": Color(0.86, 0.30, 0.26, 1.0),
 		"portrait": "res://assets/portraits/reimu_select.png",
-		"idle_strip": "res://assets/sprites/reimu_idle_strip.png",
+		"idle_strip": "res://assets/sprites/heroes/reimu_idle.png",
 		"style": "游斗控场  ·  阵法化劲",
 		"quote": "「规矩乱了，便该下山以御札结界收拾干净。」",
 		"skills": [
@@ -450,8 +450,16 @@ func _setup_idle_sprite(cid: String, strip_path: String) -> void:
 	if strip_tex == null:
 		_sprite_rect.texture = null
 		return
-	var info: Dictionary = _idle_meta.get(cid, {})
-	_idle_frames = maxi(1, int(info.get("frame_count", 1)))
+	var meta_path := "res://assets/sprites/heroes/%s_meta.json" % cid
+	var info: Dictionary = {}
+	if FileAccess.file_exists(meta_path):
+		var mf := FileAccess.open(meta_path, FileAccess.READ)
+		if mf != null:
+			var j := JSON.new()
+			if j.parse(mf.get_as_text()) == OK and j.data is Dictionary:
+				info = ((j.data as Dictionary).get("idle", {}) as Dictionary)
+			mf.close()
+	_idle_frames = maxi(1, int(info.get("frames", 1)))
 	_idle_fw = maxi(1, int(info.get("frame_w", strip_tex.get_width())))
 	_idle_fh = maxi(1, int(info.get("frame_h", strip_tex.get_height())))
 	_idle_atlas = AtlasTexture.new()

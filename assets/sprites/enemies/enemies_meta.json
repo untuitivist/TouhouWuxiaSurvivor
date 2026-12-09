@@ -1,0 +1,37 @@
+{
+  "enemy_lantern_spirit": {
+    "strip": "res://assets/sprites/enemies/enemy_lantern_spirit_strip.png",
+    "frames": 4,
+    "frame_w": 32,
+    "frame_h": 32,
+    "scale": 1.35
+  },
+  "enemy_ice_fairy": {
+    "strip": "res://assets/sprites/enemies/enemy_ice_fairy_strip.png",
+    "frames": 4,
+    "frame_w": 32,
+    "frame_h": 32,
+    "scale": 1.5
+  },
+  "enemy_cirno": {
+    "strip": "res://assets/sprites/enemies/enemy_cirno_strip.png",
+    "frames": 6,
+    "frame_w": 63,
+    "frame_h": 78,
+    "scale": 0.9
+  },
+  "boss_youmu": {
+    "strip": "res://assets/sprites/heroes/youmu_idle.png",
+    "frames": 8,
+    "frame_w": 109,
+    "frame_h": 81,
+    "scale": 1.05
+  },
+  "boss_reimu": {
+    "strip": "res://assets/sprites/heroes/reimu_idle.png",
+    "frames": 8,
+    "frame_w": 91,
+    "frame_h": 96,
+    "scale": 1.05
+  }
+}
