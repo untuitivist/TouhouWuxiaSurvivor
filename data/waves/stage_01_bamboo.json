@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "stage_01_bamboo",
+  "name": "古夜竹林",
+  "target_duration_sec": 900.0,
+  "boss_spawn_sec": 780.0,
+  "arena_half_size": 1400.0,
+  "waves": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 180.0,
+      "spawn_interval": 1.35,
+      "max_enemies": 26,
+      "hp_scale": 1.0,
+      "weights": [
+        {"enemy_id": "enemy_lantern_spirit", "weight": 78},
+        {"enemy_id": "enemy_ice_fairy", "weight": 22}
+      ]
+    },
+    {
+      "start_sec": 180.0,
+      "end_sec": 420.0,
+      "spawn_interval": 1.05,
+      "max_enemies": 42,
+      "hp_scale": 1.35,
+      "weights": [
+        {"enemy_id": "enemy_lantern_spirit", "weight": 55},
+        {"enemy_id": "enemy_ice_fairy", "weight": 45}
+      ]
+    },
+    {
+      "start_sec": 420.0,
+      "end_sec": 780.0,
+      "spawn_interval": 0.80,
+      "max_enemies": 64,
+      "hp_scale": 1.85,
+      "weights": [
+        {"enemy_id": "enemy_lantern_spirit", "weight": 42},
+        {"enemy_id": "enemy_ice_fairy", "weight": 58}
+      ]
+    }
+  ],
+  "scheduled_events": [
+    {
+      "time_sec": 240.0,
+      "kind": "spawn_miniboss",
+      "enemy_id": "enemy_cirno",
+      "banner": "寒雾骤起 · 寒冰派掌门现身！"
+    }
+  ],
+  "endless": {
+    "spawn_interval": 0.65,
+    "max_enemies": 85,
+    "hp_scale_per_min": 0.22
+  }
+}

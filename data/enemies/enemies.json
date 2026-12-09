@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "enemies": [
+    {
+      "id": "enemy_lantern_spirit",
+      "name": "挑灯夜魂",
+      "kind": "minion",
+      "accent": "#E6B464",
+      "max_hp": 32.0,
+      "speed": 96.0,
+      "radius": 16.0,
+      "contact_damage": 10.0,
+      "xp_value": 10.0,
+      "qi_value": 4.0,
+      "preferred_range": 190.0,
+      "fire_interval": 2.3,
+      "pattern_id": "aimed_single",
+      "pattern_params": {
+        "speed": 175.0,
+        "radius": 6.5,
+        "damage": 12.0,
+        "color": "#F29D4B"
+      },
+      "art_slot": "res://assets/sprites/enemies/lantern_spirit_strip.png"
+    },
+    {
+      "id": "enemy_ice_fairy",
+      "name": "寒冰派外门小妖",
+      "kind": "elite",
+      "accent": "#7CC7E8",
+      "max_hp": 72.0,
+      "speed": 84.0,
+      "radius": 19.0,
+      "contact_damage": 12.0,
+      "xp_value": 24.0,
+      "qi_value": 9.0,
+      "preferred_range": 240.0,
+      "fire_interval": 2.8,
+      "pattern_id": "fan_spread",
+      "pattern_params": {
+        "count": 3,
+        "spread_deg": 38.0,
+        "speed": 190.0,
+        "radius": 6.5,
+        "damage": 14.0,
+        "color": "#7CC7E8"
+      },
+      "art_slot": "res://assets/sprites/enemies/ice_fairy_strip.png"
+    },
+    {
+      "id": "enemy_cirno",
+      "name": "寒冰派掌门 · 琪露诺",
+      "kind": "miniboss",
+      "accent": "#58B8E8",
+      "max_hp": 420.0,
+      "speed": 92.0,
+      "radius": 24.0,
+      "contact_damage": 15.0,
+      "xp_value": 90.0,
+      "qi_value": 25.0,
+      "preferred_range": 230.0,
+      "fire_interval": 2.2,
+      "pattern_id": "ring_burst",
+      "pattern_params": {
+        "count": 12,
+        "speed": 175.0,
+        "radius": 7.0,
+        "damage": 15.0,
+        "color": "#6CD4FF"
+      },
+      "art_slot": "res://assets/sprites/enemies/cirno_strip.png"
+    },
+    {
+      "id": "boss_reimu",
+      "name": "守关名宿 · 博丽灵梦",
+      "kind": "boss",
+      "accent": "#CF4038",
+      "max_hp": 1400.0,
+      "speed": 98.0,
+      "radius": 28.0,
+      "contact_damage": 18.0,
+      "xp_value": 220.0,
+      "qi_value": 50.0,
+      "preferred_range": 250.0,
+      "fire_interval": 1.65,
+      "pattern_id": "spiral_stream",
+      "pattern_params": {
+        "arms": 6,
+        "speed": 185.0,
+        "radius": 7.5,
+        "damage": 16.0,
+        "color": "#E64B42"
+      },
+      "crack_lore_id": "crack_reimu_p1",
+      "art_slot": "res://assets/sprites/bosses/reimu_boss_strip.png"
+    },
+    {
+      "id": "boss_youmu",
+      "name": "守关名宿 · 魂魄妖梦",
+      "kind": "boss",
+      "accent": "#73C2AB",
+      "max_hp": 1400.0,
+      "speed": 112.0,
+      "radius": 28.0,
+      "contact_damage": 18.0,
+      "xp_value": 220.0,
+      "qi_value": 50.0,
+      "preferred_range": 220.0,
+      "fire_interval": 1.55,
+      "pattern_id": "fan_spread",
+      "pattern_params": {
+        "count": 7,
+        "spread_deg": 78.0,
+        "speed": 215.0,
+        "radius": 7.0,
+        "damage": 16.0,
+        "color": "#7FE0C6"
+      },
+      "crack_lore_id": "crack_youmu_p1",
+      "art_slot": "res://assets/sprites/bosses/youmu_boss_strip.png"
+    }
+  ]
+}

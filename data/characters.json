@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "characters": [
+    {
+      "id": "hero_youmu",
+      "short_id": "youmu",
+      "name": "魂魄妖梦",
+      "sect": "白玉剑宗 · 双剑客",
+      "accent": "#73C2AB",
+      "rival_boss_id": "boss_reimu",
+      "starter_technique": "tech_youmu_louguan",
+      "starter_ultimate": "ult_youmu_eternal",
+      "exclusive_techniques": [
+        "tech_youmu_louguan",
+        "tech_youmu_hakurou",
+        "tech_youmu_myon"
+      ],
+      "exclusive_ultimates": [
+        "ult_youmu_eternal",
+        "ult_youmu_sakura",
+        "ult_youmu_twin"
+      ],
+      "base_stats": {
+        "max_hp": 100.0,
+        "move_speed": 265.0,
+        "focus_speed": 122.0,
+        "hitbox_radius": 5.5,
+        "graze_radius": 38.0,
+        "pickup_radius": 95.0,
+        "dash_distance": 168.0,
+        "dash_duration": 0.16,
+        "dash_cooldown": 1.35,
+        "dash_invuln": 0.24,
+        "hit_invuln": 0.60,
+        "hit_clear_radius": 115.0,
+        "max_qi": 100.0,
+        "qi_gain_mult": 1.0,
+        "attack_speed": 1.0,
+        "damage_mult": 1.0,
+        "area_mult": 1.0
+      },
+      "art": {
+        "portrait": "res://assets/portraits/youmu_select.png",
+        "sprite_sheet": "res://assets/sprites/heroes/youmu_sheet.png",
+        "sprite_meta": "res://assets/sprites/heroes/youmu_sheet.json"
+      }
+    },
+    {
+      "id": "hero_reimu",
+      "short_id": "reimu",
+      "name": "博丽灵梦",
+      "sect": "博丽古观 · 守山巫女",
+      "accent": "#CF4038",
+      "rival_boss_id": "boss_youmu",
+      "starter_technique": "tech_reimu_ofuda",
+      "starter_ultimate": "ult_reimu_fantasy",
+      "exclusive_techniques": [
+        "tech_reimu_ofuda",
+        "tech_reimu_yinyang",
+        "tech_reimu_barrier"
+      ],
+      "exclusive_ultimates": [
+        "ult_reimu_fantasy",
+        "ult_reimu_duplex",
+        "ult_reimu_dragon"
+      ],
+      "base_stats": {
+        "max_hp": 100.0,
+        "move_speed": 248.0,
+        "focus_speed": 112.0,
+        "hitbox_radius": 5.0,
+        "graze_radius": 46.0,
+        "pickup_radius": 112.0,
+        "dash_distance": 156.0,
+        "dash_duration": 0.16,
+        "dash_cooldown": 1.40,
+        "dash_invuln": 0.24,
+        "hit_invuln": 0.60,
+        "hit_clear_radius": 125.0,
+        "max_qi": 100.0,
+        "qi_gain_mult": 1.2,
+        "attack_speed": 1.0,
+        "damage_mult": 1.0,
+        "area_mult": 1.05
+      },
+      "art": {
+        "portrait": "res://assets/portraits/reimu_select.png",
+        "sprite_sheet": "res://assets/sprites/heroes/reimu_sheet.png",
+        "sprite_meta": "res://assets/sprites/heroes/reimu_sheet.json"
+      }
+    }
+  ]
+}

@@ -83,15 +83,39 @@ touhou-wuxia-survivor/
 
 ---
 
-## 三、核心模块解耦原则
+## 三、核心模块解耦契约（六条铁律 · 已定稿）
+
+为确保后续新增角色、招式、心法、绝学、敌妖、Boss、地标与美术资产均能**零入侵填入（核心引擎改 0 行）**，全项目严格执行以下六条解耦铁律：
+
+1. **模拟层与表现层彻底剥离（`BattleWorld` vs `BattleView` / `BattleHUD`）**
+   - `BattleWorld` 为纯逻辑 60Hz 模拟器（输入为 `InputSnapshot`、自带确定性 `RandomNumberGenerator`），严禁引用任何 `Sprite2D`、Shader、音频或 HUD 节点；可直接无头单测数百帧。
+   - `BattleView` 只读 `BattleWorld` 快照并订阅 `CombatBus`，严格按「底层水墨地砖 → 中层角色/敌群/刀光残影 → **顶层高对比弹幕** → 演出层 Cut-in/裂隙」分层渲染。
+   - `BattleHUD` 只读状态快照并上发纯意图信号（如 `upgrade_picked(id)`），严禁反向修改战斗数组。
+   - **美术热插槽隔离（`ArtResolver`）**：所有贴图/精灵条按 `docs/ART_SLOTS.md` 路径按需加载，缺省自动回退为干净几何/水墨占位；独立美术会话落盘即生效，主程零改动。
+2. **单局事件总线驱动跨系统联动（`CombatBus`）**
+   - 严禁在玩家或武器逻辑里写 `if has_inner_art("...")` 硬编码。
+   - 每局 `BattleWorld` 拥有实例级 `CombatBus`，对外仅广播核心领域信号：`dash_started`、`dash_finished`、`focus_tick`、`bullet_grazed`、`bullet_cleared`、`enemy_damaged`、`enemy_killed`、`player_damaged`、`orb_collected`、`boss_phase_broken`、`stele_cleared`。
+   - 江湖心法、解耦绝学触发器、VFX/Hitstop/震屏、《残卷录》自动解锁桥（`CodexBridge`）全部只订阅信号，互不耦合。
+3. **纯 JSON 数据定义 + 小脚本注册表（Data + `BehaviorRegistry`）**
+   - **静态数据载体统一为 JSON（`data/**/*.json`，只读）**，便于 `sync_feishu.py` 与飞书多维表格双向维护及脚本校验：
+     - `data/characters.json`（自机基础面板、双圈半径、起手招式、专属招式/绝学池、关底对手 `rival_boss_id`）
+     - `data/abilities/techniques.json`、`inner_arts.json`、`ultimates.json`
+     - `data/enemies/enemies.json`、`data/waves/stage_01_bamboo.json`
+   - **构筑池边界（方案 A · 自机特色 + 自由构筑）**：角色初始绑定 1 门招牌招式，局内三选一可抽取「本角色专属其余招式 + 通用江湖招式池 + 全部通用心法 + 多路解耦绝学」；绝学触发器（`qi_full` / `clear_count` / `perfect_graze` / `focus_charge` / `crisis_or_timer`）为全角色复用的通用状态机，仅效果按 ID 独立挂接。
+4. **统一属性修饰器管线（`StatBlock`）**
+   - 基础面板、升级成长、心法层数与限时 Buff 全部通过具名/限时修饰器（`base` + `flat` + `pct` + `mult`）计算，到期自动清除，严禁直接乘改裸变量。
+5. **紧凑数据池 + 统一空间查询原语（`BulletPool` / `EnemyPool` / `OrbPool` + `SpatialHash`）**
+   - 敌弹、己方弹体、敌人、灵珠全为纯数组对象池（free-list 复用，无每帧节点开销），所有招式/绝学统一调用空间原语：`clear_bullets_in_arc / circle`、`slow_bullets_in_circle`、`damage_enemies_in_arc / circle / line`、`query_nearest_enemy`。
+6. **全项目单一 ID 体系（对齐《残卷录》）**
+   - 战斗配置 ID（如 `hero_youmu`、`tech_youmu_louguan`、`art_counter_breath`、`ult_youmu_eternal`、`enemy_ice_fairy`、`boss_reimu`）与 `data/codex/entries.json` 100% 同名，`CodexBridge` 直接监听遇敌/破防/探碑事件写入 `CodexProgress`，零 ID 映射表。
 
 | 层级 | 职责 | 严禁越界 |
 | :--- | :--- | :--- |
-| **Data (`data/`)** | 静态 JSON 配置（招式数值、心法描述、残卷文案、波次表） | 严禁写入运行时状态；字段变更须同步 Schema |
-| **Core (`scripts/core/`)** | `RunState`、`DataLoader`、`SpatialHash`、`SaveManager`、`EventBus` | 不直接操控具体 Sprite 动画或 Shader 参数 |
-| **Combat (`scripts/combat/`)** | 玩家 3C、擦弹/劈弹判定、弹幕池更新、心法事件钩子 | 不耦合 UI 节点树路径 |
-| **VFX & Actors (`scripts/vfx/`, `scripts/actors/`)** | 格斗动作播放、水墨刀光、Hitstop、Cut-in、认知裂隙 | 不反向修改伤害数值或胜负状态 |
-| **UI (`scripts/ui/`)** | 读状态渲染 HUD、收集三选一结果、移动端触控覆盖层 | 不直接修改敌人/弹幕数组 |
+| **Data (`data/`)** | 静态 JSON 配置（角色、招式/心法/绝学、敌妖、波次、图鉴、残卷） | 严禁写入运行时状态 |
+| **Core (`scripts/core/`)** | `RunSession`、`GameData`、`StatBlock`、`SpatialHash`、`ArtResolver`、`PlatformInfo` | 不直接操控场景节点树或动画 |
+| **Combat (`scripts/combat/`)** | `BattleWorld`、`CombatBus`、对象池、`BehaviorRegistry`、招式/心法/绝学/升级抽选、`CodexBridge` | 不耦合 UI 路径或 Sprite 节点 |
+| **VFX & Actors (`scripts/vfx/`, `scripts/actors/`)** | `BattleView` 分层渲染、水墨刀光、残影、Hitstop、震屏、Cut-in 与裂隙演出 | 不反向修改伤害数值或胜负状态 |
+| **UI (`scripts/ui/`)** | 只读状态渲染 HUD、收集三选一意图、暂停与触控覆盖层 | 不直接修改敌人/弹幕数组 |
 
 ---
 

@@ -68,6 +68,5 @@
 | 编号 | 阶段 | 任务 | 输出目录 | 状态 |
 | :--- | :--- | :--- | :--- | :--- |
 | **WP-M0** | Stage 0 | 纯 GDScript 三端工程骨架、架构与分工契约 | `project.godot`, `docs/` | `DONE` |
-| **WP-M1** | Stage 1 | **妖梦 3C 白盒与水墨刀光手感原型**（移动/凝神/轻功闪身/水墨刀光劈弹/擦弹回气/Hitstop/触屏虚拟摇杆） | `scripts/combat/`, `scripts/vfx/`, `scenes/battle/`, `shaders/` | `NEXT` |
-| **WP-M2** | Stage 1.5 | 按 `asset_manifest.json` 编写 `tools/extract_assets.py`，一键生成精简 SpriteSheet 与 OGG 导入 Godot | `tools/extract_assets.py`, `assets/` | `WAITING WP-A` |
-| **WP-M3** | Stage 2 | **垂直切片 M1**：灵梦自机 + 自由构筑升级三选一 + 心法触发器 + 5 分钟波次 + 双身份 Boss（含 Cut-in 与破防裂隙演出）+ 三端验收 | `scripts/`, `scenes/` | `PLANNED` |
+| **WP-M1** | Stage 1 | **解耦战斗核心骨架与双自机 3C 白盒**（`BattleWorld` / `CombatBus` / `StatBlock` / `SpatialHash` / `BehaviorRegistry` / JSON 数据层 / 方案 A 三选一 / `BattleView` / `VfxLayer` / `BattleHud` / `Battle.tscn`） | `data/`, `scripts/core/`, `scripts/combat/`, `scripts/actors/`, `scripts/vfx/`, `scripts/ui/battle/`, `scenes/battle/` | `DONE` |
+| **WP-M2** | Stage 2 | **垂直切片 M1（15 分钟慢热局深化）**：古碑挑灯试炼实体、双身份关底 Boss 专属符卡阶段与 0.25s 认知撕裂 Cut-in 演出、奇门绝学融合进化、音频接入与三端性能压测 | `scripts/combat/`, `scripts/vfx/`, `scripts/actors/`, `data/waves/` | `NEXT` |

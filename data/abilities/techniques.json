@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "techniques": [
+    {
+      "id": "tech_youmu_louguan",
+      "name": "楼观斩",
+      "owner": "hero_youmu",
+      "pool": "exclusive",
+      "tag": "劈弹弧斩",
+      "accent": "#73C2AB",
+      "icon": "res://assets/icons/tech_youmu_louguan.png",
+      "max_level": 5,
+      "summary": "向近敌挥出飞白水墨刀光，造成范围斩击并直接劈碎路径上的普通敌弹。",
+      "params": {
+        "cooldown": 0.85,
+        "damage": 24.0,
+        "radius": 126.0,
+        "half_angle_deg": 62.0,
+        "can_clear_bullet": true,
+        "clear_qi_bonus": 2.4,
+        "sword_wave_damage": 16.0,
+        "sword_wave_speed": 520.0
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_louguan_wave",
+          "name": "破境 · 劈弹生剑气",
+          "desc": "每劈碎敌弹自动迸发一道远程追击剑气，弧斩范围 +18%。"
+        },
+        "5": {
+          "id": "bt_louguan_double",
+          "name": "破境 · 月牙回身连斩",
+          "desc": "每次挥斩追加一道反向宽幅月牙回斩，劈弹效率翻倍。"
+        }
+      }
+    },
+    {
+      "id": "tech_youmu_hakurou",
+      "name": "白楼居合",
+      "owner": "hero_youmu",
+      "pool": "exclusive",
+      "tag": "拔刀剑痕",
+      "accent": "#85D0BD",
+      "icon": "res://assets/icons/tech_youmu_hakurou.png",
+      "max_level": 5,
+      "summary": "周期性拔刀直线贯通敌群，劈散沿途弹幕并在地面留下一道延迟爆裂的墨痕。",
+      "params": {
+        "cooldown": 2.6,
+        "damage": 38.0,
+        "length": 270.0,
+        "width": 44.0,
+        "burst_delay": 0.45,
+        "burst_damage": 26.0,
+        "can_clear_bullet": true
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_hakurou_dash_reset",
+          "name": "破境 · 疾风收刀",
+          "desc": "每次轻功闪身立刻缩短 40% 拔刀蓄势并加宽剑痕。"
+        },
+        "5": {
+          "id": "bt_hakurou_reverse",
+          "name": "破境 · 折返拔刀",
+          "desc": "墨痕爆裂瞬间沿原路径逆向再贯通一次。"
+        }
+      }
+    },
+    {
+      "id": "tech_youmu_myon",
+      "name": "半灵协同",
+      "owner": "hero_youmu",
+      "pool": "exclusive",
+      "tag": "幽影合击",
+      "accent": "#9CD9C8",
+      "icon": "res://assets/icons/tech_youmu_myon.png",
+      "max_level": 5,
+      "summary": "半灵环身游弋护卫，低速凝神时收拢聚火，周期向近敌打出幽明追斩并削弹。",
+      "params": {
+        "cooldown": 1.05,
+        "damage": 18.0,
+        "orbit_radius": 64.0,
+        "focus_orbit_radius": 34.0,
+        "slash_radius": 68.0,
+        "can_clear_bullet": true
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_myon_twin",
+          "name": "破境 · 幽明双影",
+          "desc": "半灵追斩额外释放一圈幽白冲击环，推开贴身杂兵。"
+        },
+        "5": {
+          "id": "bt_myon_sync",
+          "name": "破境 · 心剑合一",
+          "desc": "半灵攻速大幅提升，且凝神时自动拦截贴近核心的敌弹。"
+        }
+      }
+    },
+    {
+      "id": "tech_reimu_ofuda",
+      "name": "灵札飞渡",
+      "owner": "hero_reimu",
+      "pool": "exclusive",
+      "tag": "高频追札",
+      "accent": "#CF4038",
+      "icon": "res://assets/icons/tech_reimu_ofuda.png",
+      "max_level": 5,
+      "summary": "高频抛出朱砂灵札追击敌群，低速凝神时收束为高穿透直刺札束。",
+      "params": {
+        "cooldown": 0.42,
+        "damage": 15.0,
+        "speed": 600.0,
+        "count": 2,
+        "homing": 4.2,
+        "pierce": 1
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_ofuda_graze",
+          "name": "破境 · 擦弹连射札",
+          "desc": "每次擦弹立即额外追加 2 枚高诱导追魂灵札。"
+        },
+        "5": {
+          "id": "bt_ofuda_fan",
+          "name": "破境 · 五札封魔阵",
+          "desc": "单轮灵札增至 4 枚并提升穿透与命中溅射。"
+        }
+      }
+    },
+    {
+      "id": "tech_reimu_yinyang",
+      "name": "阴阳双玉",
+      "owner": "hero_reimu",
+      "pool": "exclusive",
+      "tag": "化劲消弹",
+      "accent": "#E06D58",
+      "icon": "res://assets/icons/tech_reimu_yinyang.png",
+      "max_level": 5,
+      "summary": "赤白宝玉环身运转，直接撞击伤敌并化劲消去触碰到的普通敌弹，化弹积劲可迸发太极震波。",
+      "params": {
+        "orb_count": 2,
+        "orbit_radius": 78.0,
+        "orbit_speed": 3.1,
+        "orb_radius": 18.0,
+        "damage": 20.0,
+        "shockwave_threshold": 6,
+        "shockwave_radius": 135.0,
+        "shockwave_damage": 34.0,
+        "can_clear_bullet": true
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_yinyang_tri",
+          "name": "破境 · 三才周天",
+          "desc": "绕身宝玉增至 3 枚，化弹触发震波所需计数降至 4。"
+        },
+        "5": {
+          "id": "bt_yinyang_nova",
+          "name": "破境 · 生生不息",
+          "desc": "太极震波半径 +40% 且顺带净化范围内全部普通敌弹。"
+        }
+      }
+    },
+    {
+      "id": "tech_reimu_barrier",
+      "name": "封魔结界",
+      "owner": "hero_reimu",
+      "pool": "exclusive",
+      "tag": "缓弹聚灵",
+      "accent": "#D88955",
+      "icon": "res://assets/icons/tech_reimu_barrier.png",
+      "max_level": 5,
+      "summary": "周期在身旁展开古观朱印方阵，阵内敌人受持续灵压且敌弹速度大幅放缓，构成绝佳擦弹池。",
+      "params": {
+        "cooldown": 5.2,
+        "duration": 3.8,
+        "radius": 122.0,
+        "slow_factor": 0.36,
+        "tick_damage": 12.0,
+        "burst_damage": 36.0
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_barrier_convert",
+          "name": "破境 · 入阵化灵珠",
+          "desc": "结界收束瞬间震碎阵内全部普通敌弹并转化为真气与灵珠。"
+        },
+        "5": {
+          "id": "bt_barrier_wide",
+          "name": "破境 · 古观大方阵",
+          "desc": "方阵半径 +32%，持续时间延长并加速阵内擦弹回气。"
+        }
+      }
+    },
+    {
+      "id": "tech_common_flying_dagger",
+      "name": "漫天花雨暗器",
+      "owner": "common",
+      "pool": "common",
+      "tag": "通用飞刃",
+      "accent": "#A6BDD9",
+      "icon": "res://assets/icons/tech_common_flying_dagger.png",
+      "max_level": 5,
+      "summary": "江湖通用的扇形快刃手法，向移动方向或近敌撒出成排寒光短匕压制杂兵。",
+      "params": {
+        "cooldown": 1.15,
+        "damage": 14.0,
+        "count": 3,
+        "spread_deg": 32.0,
+        "speed": 560.0,
+        "pierce": 1
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_dagger_volley",
+          "name": "破境 · 五锋连掷",
+          "desc": "单轮短匕增至 5 枚并提升穿透与飞行速度。"
+        },
+        "5": {
+          "id": "bt_dagger_cross",
+          "name": "破境 · 八方散花",
+          "desc": "额外向身后补发一轮短匕，前后合围清杂。"
+        }
+      }
+    },
+    {
+      "id": "tech_common_taiji_wave",
+      "name": "震山卸力波",
+      "owner": "common",
+      "pool": "common",
+      "tag": "通用震弹",
+      "accent": "#D9B36C",
+      "icon": "res://assets/icons/tech_common_taiji_wave.png",
+      "max_level": 5,
+      "summary": "运转内家卸力劲，周期向周身震出一圈金墨气浪，击退贴脸小妖并震碎近身敌弹。",
+      "params": {
+        "cooldown": 3.4,
+        "radius": 108.0,
+        "damage": 22.0,
+        "knockback": 120.0,
+        "can_clear_bullet": true
+      },
+      "breakthroughs": {
+        "3": {
+          "id": "bt_taiji_double",
+          "name": "破境 · 二重劲",
+          "desc": "首次震波 0.35 秒后再发一圈外扩余波，范围 +25%。"
+        },
+        "5": {
+          "id": "bt_taiji_qi",
+          "name": "破境 · 借力返真",
+          "desc": "每次震碎敌弹额外返还真气并缩短冷却。"
+        }
+      }
+    }
+  ]
+}

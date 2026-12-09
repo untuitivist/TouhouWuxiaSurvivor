@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "inner_arts": [
+    {
+      "id": "art_counter_breath",
+      "name": "逆息步",
+      "tag": "惊鸿反击",
+      "accent": "#F7DF98",
+      "icon": "res://assets/icons/art_counter_breath.png",
+      "max_level": 3,
+      "summary": "轻功闪身贴弹触发「惊鸿擦弹」时，大幅缩短下次闪身调息、回复真气并获得 2 秒攻伤增幅。",
+      "params": {
+        "cooldown_refund_ratio": 0.45,
+        "qi_bonus": 10.0,
+        "damage_buff_pct": 0.20,
+        "buff_duration": 2.2
+      }
+    },
+    {
+      "id": "art_afterimage",
+      "name": "残影诀",
+      "tag": "闪身留影",
+      "accent": "#98B8D9",
+      "icon": "res://assets/icons/art_afterimage.png",
+      "max_level": 3,
+      "summary": "每次轻功闪身在起点留下水墨残影，0.45 秒后爆裂清弹并伤害附近敌群。",
+      "params": {
+        "delay": 0.45,
+        "radius": 92.0,
+        "damage": 28.0,
+        "can_clear_bullet": true
+      }
+    },
+    {
+      "id": "art_parry_stance",
+      "name": "破招势",
+      "tag": "拆招回馈",
+      "accent": "#73C2AB",
+      "icon": "res://assets/icons/art_parry_stance.png",
+      "max_level": 3,
+      "summary": "每次劈碎或化去敌弹叠一层「见招」势能（提升攻速与范围），叠满 8 层自动震出一圈卸力墨浪。",
+      "params": {
+        "max_stacks": 8,
+        "stack_duration": 4.0,
+        "attack_speed_per_stack": 0.04,
+        "area_per_stack": 0.03,
+        "wave_radius": 118.0,
+        "wave_damage": 30.0
+      }
+    },
+    {
+      "id": "art_focus_sutra",
+      "name": "凝神心经",
+      "tag": "凝神蓄势",
+      "accent": "#E5B567",
+      "icon": "res://assets/icons/art_focus_sutra.png",
+      "max_level": 3,
+      "summary": "低速凝神时扩大擦弹环并蓄积「定心」层数；松开凝神瞬间释放敛气冲波震伤周围敌人。",
+      "params": {
+        "graze_radius_bonus": 14.0,
+        "charge_threshold": 1.2,
+        "pulse_radius": 124.0,
+        "pulse_damage": 32.0,
+        "qi_bonus": 8.0
+      }
+    }
+  ]
+}

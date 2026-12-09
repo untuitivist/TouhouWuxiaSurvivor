@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "ultimates": [
+    {
+      "id": "ult_youmu_eternal",
+      "name": "秘剑「永劫无间斩」",
+      "crack_true_name": "人鬼「未来永劫斩」",
+      "owner": "hero_youmu",
+      "accent": "#73C2AB",
+      "trigger_kind": "qi_full",
+      "threshold": 100.0,
+      "cooldown": 3.0,
+      "summary": "真气满槽自动发动：展开纵横水墨剑网斩切全场，清空普通敌弹并赋予短时无敌。",
+      "params": {
+        "radius": 440.0,
+        "damage": 115.0,
+        "invuln_duration": 0.85
+      }
+    },
+    {
+      "id": "ult_youmu_sakura",
+      "name": "剑技「落樱残影」",
+      "crack_true_name": "剑技「樱花闪闪」",
+      "owner": "hero_youmu",
+      "accent": "#E8A2B0",
+      "trigger_kind": "clear_count",
+      "threshold": 18.0,
+      "cooldown": 2.5,
+      "summary": "累计劈碎 18 枚敌弹自动绽放：向四周连贯挥出落樱剑阵削弹贯敌。",
+      "params": {
+        "radius": 240.0,
+        "damage": 68.0,
+        "invuln_duration": 0.35
+      }
+    },
+    {
+      "id": "ult_youmu_twin",
+      "name": "魂魄「幽明双身」",
+      "crack_true_name": "魂符「幽明苦轮」",
+      "owner": "hero_youmu",
+      "accent": "#9ED8D0",
+      "trigger_kind": "perfect_graze",
+      "threshold": 1.0,
+      "cooldown": 4.5,
+      "summary": "惊鸿擦弹闪身瞬间自动发动：半灵与本体交叉合斩撕开前方弹幕缺口。",
+      "params": {
+        "radius": 185.0,
+        "damage": 62.0,
+        "invuln_duration": 0.30
+      }
+    },
+    {
+      "id": "ult_reimu_fantasy",
+      "name": "道法「七星封印阵」",
+      "crack_true_name": "灵符「梦想封印」",
+      "owner": "hero_reimu",
+      "accent": "#CF4038",
+      "trigger_kind": "qi_full",
+      "threshold": 100.0,
+      "cooldown": 3.0,
+      "summary": "真气满槽自动发动：唤出七枚彩光灵玉锁敌轰爆并大范围净化普通敌弹。",
+      "params": {
+        "radius": 420.0,
+        "damage": 105.0,
+        "orb_bursts": 7,
+        "invuln_duration": 0.85
+      }
+    },
+    {
+      "id": "ult_reimu_duplex",
+      "name": "结界「二重古观阵」",
+      "crack_true_name": "结界「二重结界」",
+      "owner": "hero_reimu",
+      "accent": "#E8B668",
+      "trigger_kind": "focus_charge",
+      "threshold": 3.2,
+      "cooldown": 4.0,
+      "summary": "累计低速凝神 3.2 秒自动展开：内外双层朱印结界化弹为灵珠并震伤近敌。",
+      "params": {
+        "radius": 215.0,
+        "damage": 58.0,
+        "invuln_duration": 0.40
+      }
+    },
+    {
+      "id": "ult_reimu_dragon",
+      "name": "神技「八方镇岳阵」",
+      "crack_true_name": "神技「八方龙杀阵」",
+      "owner": "hero_reimu",
+      "accent": "#E35D52",
+      "trigger_kind": "crisis_or_timer",
+      "threshold": 18.0,
+      "cooldown": 6.0,
+      "summary": "受击危境或每 18 秒自动镇场：八方符柱拔地而起，瞬间清开周身敌弹并击退强敌。",
+      "params": {
+        "radius": 265.0,
+        "damage": 74.0,
+        "invuln_duration": 0.55
+      }
+    }
+  ]
+}

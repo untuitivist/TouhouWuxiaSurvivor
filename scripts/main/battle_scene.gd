@@ -1,0 +1,130 @@
+extends Node2D
+
+## Thin Battle Scene orchestrator wiring:
+##   InputRig -> BattleWorld (60Hz simulation) -> BattleView + VfxLayer + BattleHud + CodexBridge.
+
+var world: BattleWorld
+var codex_bridge: CodexBridge
+var view: BattleView
+var vfx: VfxLayer
+var hud: BattleHud
+var cam: Camera2D
+
+var _paused: bool = false
+var _result_shown: bool = false
+
+
+func _ready() -> void:
+	world = BattleWorld.new()
+	world.initialize(RunSession.hero_id, RunSession.stage_id, RunSession.run_seed)
+
+	codex_bridge = CodexBridge.new()
+	codex_bridge.bind_to_bus(world.bus)
+
+	view = BattleView.new()
+	view.bind_world(world)
+	add_child(view)
+
+	vfx = VfxLayer.new()
+	vfx.z_index = 15
+	vfx.bind_to_bus(world.bus)
+	add_child(vfx)
+
+	cam = Camera2D.new()
+	cam.enabled = true
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 10.0
+	add_child(cam)
+
+	hud = BattleHud.new()
+	add_child(hud)
+	hud.upgrade_picked.connect(_on_upgrade_picked)
+	hud.pause_resume_requested.connect(_toggle_pause)
+	hud.retry_requested.connect(_on_retry)
+	hud.return_title_requested.connect(_on_return_title)
+	hud.continue_endless_requested.connect(_on_continue_endless)
+
+	world.bus.level_up_ready.connect(func(lvl: int, choices: Array[Dictionary]) -> void:
+		hud.open_upgrade_choices(lvl, choices)
+	)
+	world.bus.ultimate_triggered.connect(func(_id: String, surface: String, _crack: String, accent: Color) -> void:
+		hud.show_banner(surface, accent, 1.8)
+	)
+	world.bus.boss_spawned.connect(func(_bid: String, bname: String) -> void:
+		hud.show_banner("守关名宿现身 · %s" % bname, Color(0.95, 0.36, 0.32), 2.8)
+	)
+	world.bus.boss_phase_broken.connect(func(_bid: String, _phase: int, _lore_id: String) -> void:
+		hud.show_banner("【认知裂隙】画皮剥落一瞬！", Color(0.96, 0.25, 0.28), 2.2)
+	)
+	world.bus.run_ended.connect(_on_run_ended)
+
+	InputRig.pause_requested.connect(_on_pause_requested)
+	InputRig.focus_lost_pause_requested.connect(_on_focus_lost_pause)
+	InputRig.clear_transient_state()
+
+	hud.update_snapshot(world.get_hud_snapshot())
+
+
+func _exit_tree() -> void:
+	if InputRig.pause_requested.is_connected(_on_pause_requested):
+		InputRig.pause_requested.disconnect(_on_pause_requested)
+	if InputRig.focus_lost_pause_requested.is_connected(_on_focus_lost_pause):
+		InputRig.focus_lost_pause_requested.disconnect(_on_focus_lost_pause)
+
+
+func _physics_process(delta: float) -> void:
+	if _paused or _result_shown or world.waiting_for_upgrade:
+		return
+	vfx.tick_visuals(delta)
+	if vfx.hitstop_left > 0.0:
+		cam.position = world.player_pos + vfx.get_shake_offset()
+		return
+
+	var input_snap := {
+		"move": InputRig.get_move_vector(),
+		"focus": InputRig.is_focusing(),
+		"dash": InputRig.consume_dash_pressed(),
+	}
+	world.step(delta, input_snap)
+	cam.position = world.player_pos + vfx.get_shake_offset()
+	view.refresh_view()
+	hud.update_snapshot(world.get_hud_snapshot())
+
+
+func _on_upgrade_picked(choice: Dictionary) -> void:
+	world.apply_upgrade_choice(choice)
+	hud.update_snapshot(world.get_hud_snapshot())
+
+
+func _on_pause_requested() -> void:
+	if world.waiting_for_upgrade or _result_shown:
+		return
+	_toggle_pause()
+
+
+func _on_focus_lost_pause() -> void:
+	if not _paused and not world.waiting_for_upgrade and not _result_shown:
+		_toggle_pause()
+
+
+func _toggle_pause() -> void:
+	_paused = not _paused
+	hud.set_pause_visible(_paused)
+
+
+func _on_run_ended(victory: bool, summary: Dictionary) -> void:
+	RunSession.last_run_summary = summary
+	_result_shown = true
+	hud.open_result(victory, summary)
+
+
+func _on_continue_endless() -> void:
+	_result_shown = false
+
+
+func _on_retry() -> void:
+	get_tree().reload_current_scene()
+
+
+func _on_return_title() -> void:
+	get_tree().change_scene_to_file("res://scenes/main/Main.tscn")

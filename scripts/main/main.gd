@@ -282,6 +282,7 @@ func _restore_title_focus() -> void:
 
 
 func _on_start_run_requested(character_id: String) -> void:
+	RunSession.configure_run(character_id)
 	var battle_scene := "res://scenes/battle/Battle.tscn"
 	if ResourceLoader.exists(battle_scene):
 		get_tree().change_scene_to_file(battle_scene)
