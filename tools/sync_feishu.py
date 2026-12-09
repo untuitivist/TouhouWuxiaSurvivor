@@ -375,7 +375,7 @@ def _codex_category_and_sub(entry: dict) -> tuple[str, str]:
             return "势力", "独行散妖"
         return "势力", "门派"
     if cat == "hero":
-        return "侠客", ("首发自机" if badge == "首发自机" else "江湖传闻")
+        return "侠客", ("首发自机" if eid in ("hero_youmu", "hero_reimu") else "江湖传闻")
     if cat == "martial":
         sub_map = {"technique": "招式", "inner_art": "心法", "ultimate": "绝学"}
         return "武学", sub_map.get(sub, "招式")

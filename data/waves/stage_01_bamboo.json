@@ -1,45 +1,170 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "id": "stage_01_bamboo",
   "name": "古夜竹林",
+  "duration_min": 15.0,
   "target_duration_sec": 900.0,
   "boss_spawn_sec": 780.0,
   "arena_half_size": 1400.0,
-  "waves": [
+  "curve_interpolation": "smooth",
+  "difficulties": [
     {
-      "start_sec": 0.0,
-      "end_sec": 180.0,
-      "spawn_interval": 1.35,
-      "max_enemies": 26,
-      "hp_scale": 1.0,
-      "weights": [
-        {"enemy_id": "enemy_lantern_spirit", "weight": 78},
-        {"enemy_id": "enemy_ice_fairy", "weight": 22}
+      "id": "normal",
+      "name": "寻常夜境",
+      "subtitle": "月色尚明，群妖有序而至，适合初探江湖与从容参悟构筑。",
+      "badge": "常境",
+      "accent": "#73C2AB",
+      "spawn_mult": 1.0,
+      "hp_mult": 1.0,
+      "danmaku_mult": 1.0,
+      "xp_mult": 1.0,
+      "qi_mult": 1.0
+    },
+    {
+      "id": "hard",
+      "name": "险峻夜境",
+      "subtitle": "夜雾渐浓，寒冰妖众与密弹蜂拥压境，极考凝神穿弹与拆招节奏。",
+      "badge": "险境",
+      "accent": "#E6B85C",
+      "spawn_mult": 1.28,
+      "hp_mult": 1.32,
+      "danmaku_mult": 1.22,
+      "xp_mult": 1.08,
+      "qi_mult": 1.12
+    },
+    {
+      "id": "lunatic",
+      "name": "绝境夜境",
+      "subtitle": "残月如血，漫天暗器几乎不留喘息之隙，唯见招拆招方有一线生机。",
+      "badge": "绝境",
+      "accent": "#CF4038",
+      "spawn_mult": 1.58,
+      "hp_mult": 1.68,
+      "danmaku_mult": 1.45,
+      "xp_mult": 1.18,
+      "qi_mult": 1.25
+    }
+  ],
+  "enemy_channels": [
+    {
+      "id": "enemy_lantern_spirit",
+      "label": "挑灯夜魂",
+      "color": "#F29D4B",
+      "max_y": 3.0,
+      "unit": "只/秒",
+      "threat_weight": 1.0,
+      "max_concurrent": 48,
+      "points": [
+        [0.0, 0.55],
+        [3.0, 0.95],
+        [7.0, 1.25],
+        [11.0, 1.55],
+        [13.0, 1.20],
+        [15.0, 1.85]
       ]
     },
     {
-      "start_sec": 180.0,
-      "end_sec": 420.0,
-      "spawn_interval": 1.05,
-      "max_enemies": 42,
-      "hp_scale": 1.35,
-      "weights": [
-        {"enemy_id": "enemy_lantern_spirit", "weight": 55},
-        {"enemy_id": "enemy_ice_fairy", "weight": 45}
+      "id": "enemy_ice_fairy",
+      "label": "寒冰外门小妖",
+      "color": "#7CC7E8",
+      "max_y": 2.0,
+      "unit": "只/秒",
+      "threat_weight": 1.9,
+      "max_concurrent": 32,
+      "points": [
+        [0.0, 0.10],
+        [2.5, 0.25],
+        [6.0, 0.52],
+        [10.0, 0.82],
+        [13.0, 0.72],
+        [15.0, 1.05]
       ]
     },
     {
-      "start_sec": 420.0,
-      "end_sec": 780.0,
-      "spawn_interval": 0.80,
-      "max_enemies": 64,
-      "hp_scale": 1.85,
-      "weights": [
-        {"enemy_id": "enemy_lantern_spirit", "weight": 42},
-        {"enemy_id": "enemy_ice_fairy", "weight": 58}
+      "id": "enemy_cirno",
+      "label": "琪露诺精英",
+      "color": "#58A8FF",
+      "max_y": 0.25,
+      "unit": "只/秒",
+      "threat_weight": 6.5,
+      "max_concurrent": 3,
+      "points": [
+        [0.0, 0.0],
+        [3.5, 0.0],
+        [4.0, 0.04],
+        [8.0, 0.03],
+        [11.5, 0.07],
+        [15.0, 0.10]
       ]
     }
   ],
+  "global_channels": [
+    {
+      "id": "hp_scale",
+      "label": "气血倍率",
+      "color": "#E05252",
+      "max_y": 4.0,
+      "unit": "×",
+      "points": [
+        [0.0, 1.0],
+        [3.0, 1.18],
+        [7.0, 1.58],
+        [11.0, 2.15],
+        [15.0, 2.95]
+      ]
+    },
+    {
+      "id": "danmaku_rate",
+      "label": "弹幕密度",
+      "color": "#B57AE8",
+      "max_y": 2.5,
+      "unit": "×",
+      "points": [
+        [0.0, 0.85],
+        [4.0, 1.0],
+        [8.0, 1.24],
+        [12.0, 1.52],
+        [15.0, 1.85]
+      ]
+    },
+    {
+      "id": "qi_drop_mult",
+      "label": "真气回流",
+      "color": "#E6C25A",
+      "max_y": 2.5,
+      "unit": "×",
+      "points": [
+        [0.0, 1.0],
+        [5.0, 1.05],
+        [10.0, 1.15],
+        [15.0, 1.30]
+      ]
+    },
+    {
+      "id": "xp_req",
+      "label": "升级阅历",
+      "color": "#63C9A5",
+      "x_domain": "level",
+      "max_x": 25.0,
+      "max_y": 600.0,
+      "unit": "阅历",
+      "points": [
+        [1.0, 35.0],
+        [5.0, 95.0],
+        [10.0, 195.0],
+        [15.0, 325.0],
+        [20.0, 460.0],
+        [25.0, 580.0]
+      ]
+    }
+  ],
+  "hero_power_model": {
+    "base_power": 38.0,
+    "per_level_linear": 22.0,
+    "per_level_quad": 1.35,
+    "low_band_mult": 0.76,
+    "high_band_mult": 1.34
+  },
   "scheduled_events": [
     {
       "time_sec": 240.0,
@@ -49,8 +174,8 @@
     }
   ],
   "endless": {
-    "spawn_interval": 0.65,
-    "max_enemies": 85,
-    "hp_scale_per_min": 0.22
+    "spawn_scale_per_min": 0.14,
+    "hp_scale_per_min": 0.24,
+    "max_enemies_cap": 110
   }
 }

@@ -16,7 +16,13 @@ var _result_shown: bool = false
 
 func _ready() -> void:
 	world = BattleWorld.new()
-	world.initialize(RunSession.hero_id, RunSession.stage_id, RunSession.run_seed)
+	world.initialize(
+		RunSession.hero_id,
+		RunSession.stage_id,
+		RunSession.run_seed,
+		RunSession.difficulty_id,
+		RunSession.stage_override
+	)
 
 	codex_bridge = CodexBridge.new()
 	codex_bridge.bind_to_bus(world.bus)
@@ -54,7 +60,7 @@ func _ready() -> void:
 		hud.show_banner("守关名宿现身 · %s" % bname, Color(0.95, 0.36, 0.32), 2.8)
 	)
 	world.bus.boss_phase_broken.connect(func(_bid: String, _phase: int, _lore_id: String) -> void:
-		hud.show_banner("【认知裂隙】画皮剥落一瞬！", Color(0.96, 0.25, 0.28), 2.2)
+		hud.show_banner("墨幕撕裂一瞬——真名乍现！", Color(0.96, 0.25, 0.28), 2.2)
 	)
 	world.bus.run_ended.connect(_on_run_ended)
 

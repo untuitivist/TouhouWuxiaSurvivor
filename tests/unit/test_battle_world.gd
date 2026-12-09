@@ -40,6 +40,7 @@ func _run_all() -> void:
 	_test_decoupled_ultimate_triggers()
 	_test_pool_a_upgrade_roller_and_plug_extensibility()
 	_test_codex_bridge_auto_unlock()
+	_test_curve_model_and_difficulty_scaling()
 
 
 func _test_game_data_and_codex_id_alignment() -> void:
@@ -211,3 +212,27 @@ func _test_codex_bridge_auto_unlock() -> void:
 	w.enemies.apply_damage(boss_idx, 800.0, "test", w.bus)
 	var boss_entry := CodexCatalog.get_entry("boss_reimu")
 	_assert(prog.is_cracked(boss_entry), "CodexBridge auto-cracks boss_reimu upon phase break")
+
+
+func _test_curve_model_and_difficulty_scaling() -> void:
+	var stage := GameData.get_stage("stage_01_bamboo")
+	var hero := GameData.get_character("hero_youmu")
+	var d_norm := CurveModel.get_difficulty(stage, "normal")
+	var d_luna := CurveModel.get_difficulty(stage, "lunatic")
+
+	var a_norm := CurveModel.compute_analytics(stage, d_norm, hero, 31)
+	var a_luna := CurveModel.compute_analytics(stage, d_luna, hero, 31)
+
+	var sm_n: Dictionary = a_norm["summary"]
+	var sm_l: Dictionary = a_luna["summary"]
+	_assert(float(sm_n["lv_15m"]) > float(sm_n["lv_3m"]) and float(sm_n["lv_15m"]) >= 8.0, "Expected level rises monotonically across 15m run")
+	_assert(float(sm_l["peak_pressure"]) > float(sm_n["peak_pressure"]) * 1.3, "Lunatic difficulty yields significantly higher threat pressure than Normal")
+	_assert((a_norm["qi_flow"] as Array).size() == 31, "Extra decoupled qi_flow channel computed across all samples")
+
+	# Verify BattleWorld consumes curve channels cleanly (spawns enemies over 3 seconds)
+	var w := BattleWorld.new()
+	w.initialize("hero_youmu", "stage_01_bamboo", 123, "hard")
+	for _i in 180:
+		w.step(1.0 / 60.0, {"move": Vector2.ZERO, "focus": false, "dash": false})
+	_assert(w.enemies.active_count > 0, "Curve-driven wave director spawns enemies from enemy_channels")
+	_assert(w.xp_to_next == CurveModel.xp_required_for_level(stage, 1), "BattleWorld XP requirement reads xp_req curve channel")

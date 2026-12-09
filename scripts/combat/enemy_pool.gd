@@ -65,8 +65,9 @@ func spawn_enemy(def: Dictionary, pos: Vector2, hp_scale: float, bus: CombatBus)
 	return idx
 
 
-func step(dt: float, player_pos: Vector2, arena_limit: float, bullets: BulletPool) -> void:
+func step(dt: float, player_pos: Vector2, arena_limit: float, bullets: BulletPool, danmaku_rate_mult: float = 1.0) -> void:
 	enemy_hash.clear()
+	var fire_rate := maxf(0.15, danmaku_rate_mult)
 	for i in MAX_ENEMIES:
 		var e := enemies[i]
 		if not e["active"]:
@@ -95,7 +96,7 @@ func step(dt: float, player_pos: Vector2, arena_limit: float, bullets: BulletPoo
 		e["vel"] = move_dir * spd
 		enemy_hash.insert(i, pos)
 
-		var fire_t: float = float(e["fire_timer"]) - dt
+		var fire_t: float = float(e["fire_timer"]) - dt * fire_rate
 		if fire_t <= 0.0 and dist <= 640.0:
 			fire_t = float(e["fire_interval"])
 			BulletPatterns.emit_pattern(
@@ -108,6 +109,15 @@ func step(dt: float, player_pos: Vector2, arena_limit: float, bullets: BulletPoo
 			)
 			e["phase_angle"] = float(e["phase_angle"]) + 0.42
 		e["fire_timer"] = fire_t
+
+
+func count_by_def_id(def_id: String) -> int:
+	var n := 0
+	for i in MAX_ENEMIES:
+		var e := enemies[i]
+		if e["active"] and str(e["def_id"]) == def_id:
+			n += 1
+	return n
 
 
 func apply_damage(idx: int, damage: float, source_tag: String, bus: CombatBus, knockback_vec: Vector2 = Vector2.ZERO) -> bool:

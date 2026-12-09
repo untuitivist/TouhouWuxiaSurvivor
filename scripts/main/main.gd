@@ -11,6 +11,7 @@ var _backdrop: InkTitleBackdrop
 var _settings_overlay: SettingsOverlay
 var _codex_overlay: LoreCodexOverlay
 var _select_overlay: CharacterSelectOverlay
+var _difficulty_overlay: DifficultyCurveOverlay
 var _fps_label: Label
 var _debug_label: Label
 var _bottom_hint_label: Label
@@ -245,8 +246,13 @@ func _build_ui() -> void:
 	# 5. Modal overlays
 	_select_overlay = CharacterSelectOverlay.new()
 	_select_overlay.closed.connect(_restore_title_focus)
-	_select_overlay.start_requested.connect(_on_start_run_requested)
+	_select_overlay.start_requested.connect(_on_character_chosen)
 	add_child(_select_overlay)
+
+	_difficulty_overlay = DifficultyCurveOverlay.new()
+	_difficulty_overlay.back_requested.connect(func() -> void: _select_overlay.open_select())
+	_difficulty_overlay.launch_requested.connect(_on_launch_battle_requested)
+	add_child(_difficulty_overlay)
 
 	_codex_overlay = LoreCodexOverlay.new()
 	_codex_overlay.closed.connect(_restore_title_focus)
@@ -281,18 +287,23 @@ func _restore_title_focus() -> void:
 		_start_btn.call_deferred("grab_focus")
 
 
-func _on_start_run_requested(character_id: String) -> void:
-	RunSession.configure_run(character_id)
+func _on_character_chosen(character_id: String) -> void:
+	_select_overlay.visible = false
+	_difficulty_overlay.open_for_hero(character_id)
+
+
+func _on_launch_battle_requested(hero_id: String, difficulty_id: String, stage_override: Dictionary) -> void:
+	RunSession.configure_run(hero_id, difficulty_id, "stage_01_bamboo", stage_override)
 	var battle_scene := "res://scenes/battle/Battle.tscn"
 	if ResourceLoader.exists(battle_scene):
 		get_tree().change_scene_to_file(battle_scene)
 		return
-	var who := "魂魄妖梦" if character_id == "youmu" else "博丽灵梦"
-	_select_overlay.show_stage_notice("已选定 %s · Stage 1 战境原型接入就绪。" % who)
+	var who := "魂魄妖梦" if hero_id == "hero_youmu" else "博丽灵梦"
+	_select_overlay.show_stage_notice("已选定 %s · 战境场景尚未就绪。" % who)
 
 
 func _on_pause_requested() -> void:
-	if _settings_overlay.visible or _codex_overlay.visible or _select_overlay.visible:
+	if _settings_overlay.visible or _codex_overlay.visible or _select_overlay.visible or _difficulty_overlay.visible:
 		return
 	_title_layer.visible = false
 	_settings_overlay.open_settings(0)

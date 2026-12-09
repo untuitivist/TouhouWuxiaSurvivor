@@ -11,6 +11,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var hero_id: String = "hero_youmu"
 var hero_def: Dictionary = {}
 var stage_def: Dictionary = {}
+var difficulty_def: Dictionary = {}
 var stats: StatBlock = StatBlock.new()
 
 var bullets: BulletPool = BulletPool.new()
@@ -54,20 +55,27 @@ var endless_mode: bool = false
 var waiting_for_upgrade: bool = false
 var pending_choices: Array[Dictionary] = []
 
-# Wave director internal timers
-var _spawn_timer: float = 0.6
+# Wave director internal accumulators (per enemy channel)
+var _channel_accum: Dictionary = {}
 var _fired_events: Dictionary = {}
 var _boss_spawned: bool = false
 var _vital_bonus_stacks: int = 0
 
 
-func initialize(p_hero_id: String, stage_id: String = "stage_01_bamboo", seed_val: int = 0) -> void:
+func initialize(
+	p_hero_id: String,
+	stage_id: String = "stage_01_bamboo",
+	seed_val: int = 0,
+	difficulty_id: String = "normal",
+	stage_override: Dictionary = {}
+) -> void:
 	hero_def = GameData.get_character(p_hero_id)
 	if hero_def.is_empty():
 		hero_def = GameData.get_character("hero_youmu")
 	hero_id = str(hero_def.get("id", "hero_youmu"))
 
-	stage_def = GameData.get_stage(stage_id)
+	stage_def = stage_override.duplicate(true) if not stage_override.is_empty() else GameData.get_stage(stage_id)
+	difficulty_def = CurveModel.get_difficulty(stage_def, difficulty_id)
 	arena_half_size = float(stage_def.get("arena_half_size", 1400.0))
 
 	if seed_val != 0:
@@ -79,11 +87,12 @@ func initialize(p_hero_id: String, stage_id: String = "stage_01_bamboo", seed_va
 	hp = stats.get_value("max_hp", 100.0)
 	qi = 0.0
 	xp = 0.0
-	xp_to_next = 35.0
 	level = 1
+	xp_to_next = CurveModel.xp_required_for_level(stage_def, level)
 	player_pos = Vector2.ZERO
 	player_vel = Vector2.ZERO
 	facing_dir = Vector2.RIGHT
+	_channel_accum.clear()
 
 	bus.bullet_cleared.connect(_on_bullet_cleared_telemetry)
 	bus.enemy_killed.connect(_on_enemy_killed)
@@ -105,7 +114,9 @@ func step(dt: float, input: Dictionary) -> void:
 	stats.tick(safe_dt)
 	_step_player(safe_dt, input)
 	_step_wave_director(safe_dt)
-	enemies.step(safe_dt, player_pos, arena_half_size, bullets)
+	var t_min := elapsed_sec / 60.0
+	var dm_mult := CurveModel.sample_global(stage_def, "danmaku_rate", t_min, 1.0) * float(difficulty_def.get("danmaku_mult", 1.0))
+	enemies.step(safe_dt, player_pos, arena_half_size, bullets, dm_mult)
 	bullets.step_enemy_bullets(safe_dt, arena_half_size + 160.0)
 	bullets.step_player_bullets(safe_dt, arena_half_size + 160.0, enemies, bus)
 	_step_abilities(safe_dt)
@@ -173,8 +184,11 @@ func apply_upgrade_choice(choice: Dictionary) -> void:
 func add_qi(amount: float) -> void:
 	if amount <= 0.0:
 		return
+	var t_min := elapsed_sec / 60.0
+	var qi_curve := CurveModel.sample_global(stage_def, "qi_drop_mult", t_min, 1.0)
+	var qi_diff := float(difficulty_def.get("qi_mult", 1.0))
 	var max_q := stats.get_value("max_qi", 100.0)
-	qi = minf(max_q, qi + amount * stats.get_value("qi_gain_mult", 1.0))
+	qi = minf(max_q, qi + amount * stats.get_value("qi_gain_mult", 1.0) * qi_curve * qi_diff)
 
 
 func grant_invuln(duration: float) -> void:
@@ -395,11 +409,11 @@ func _step_orbs(dt: float) -> void:
 	if float(gained["heal"]) > 0.0:
 		hp = minf(stats.get_value("max_hp", 100.0), hp + float(gained["heal"]))
 	if float(gained["xp"]) > 0.0:
-		xp += float(gained["xp"])
+		xp += float(gained["xp"]) * float(difficulty_def.get("xp_mult", 1.0))
 		if xp >= xp_to_next:
 			xp -= xp_to_next
 			level += 1
-			xp_to_next = round(xp_to_next * 1.28 + 18.0)
+			xp_to_next = CurveModel.xp_required_for_level(stage_def, level)
 			pending_choices = UpgradeRoller.roll_choices(self, 3)
 			waiting_for_upgrade = true
 			bus.level_up_ready.emit(level, pending_choices)
@@ -409,7 +423,20 @@ func _step_wave_director(dt: float) -> void:
 	if stage_def.is_empty():
 		return
 
-	# Check scheduled miniboss/landmark events
+	var dur_min := maxf(1.0, float(stage_def.get("duration_min", 15.0)))
+	var t_min := elapsed_sec / 60.0
+	var smooth := str(stage_def.get("curve_interpolation", "smooth")) == "smooth"
+	var spawn_mult := float(difficulty_def.get("spawn_mult", 1.0))
+	var hp_mult := float(difficulty_def.get("hp_mult", 1.0))
+
+	# Endless scaling beyond duration_min
+	var endless_cfg: Dictionary = stage_def.get("endless", {}) as Dictionary
+	var extra_min := maxf(0.0, t_min - dur_min)
+	var endless_spawn := 1.0 + extra_min * float(endless_cfg.get("spawn_scale_per_min", 0.14))
+	var hp_scale := (CurveModel.sample_global(stage_def, "hp_scale", minf(t_min, dur_min), 1.0) + extra_min * float(endless_cfg.get("hp_scale_per_min", 0.24))) * hp_mult
+	var global_cap := int(endless_cfg.get("max_enemies_cap", 110))
+
+	# Scheduled landmark/miniboss events
 	var events: Variant = stage_def.get("scheduled_events", [])
 	if events is Array:
 		for i in events.size():
@@ -421,7 +448,7 @@ func _step_wave_director(dt: float) -> void:
 				var eid := str(ev.get("enemy_id", ""))
 				if eid != "":
 					var def := GameData.get_enemy(eid)
-					enemies.spawn_enemy(def, _pick_ring_spawn_pos(440.0), 1.0, bus)
+					enemies.spawn_enemy(def, _pick_ring_spawn_pos(440.0), hp_scale, bus)
 
 	# Rival Boss arrival (never mirror-match current hero)
 	var boss_sec := float(stage_def.get("boss_spawn_sec", 780.0))
@@ -430,57 +457,30 @@ func _step_wave_director(dt: float) -> void:
 		var rival_id := str(hero_def.get("rival_boss_id", "boss_reimu"))
 		var bdef := GameData.get_enemy(rival_id)
 		if not bdef.is_empty():
-			enemies.spawn_enemy(bdef, _pick_ring_spawn_pos(460.0), 1.0, bus)
+			enemies.spawn_enemy(bdef, _pick_ring_spawn_pos(460.0), hp_mult, bus)
 
-	# Determine active wave band
-	var interval := 1.2
-	var max_e := 28
-	var hp_scale := 1.0
-	var weights: Array = []
-
-	var waves: Variant = stage_def.get("waves", [])
-	var matched := false
-	if waves is Array:
-		for w in waves:
-			var wd := w as Dictionary
-			if elapsed_sec >= float(wd.get("start_sec", 0.0)) and elapsed_sec < float(wd.get("end_sec", 99999.0)):
-				interval = float(wd.get("spawn_interval", 1.2))
-				max_e = int(wd.get("max_enemies", 28))
-				hp_scale = float(wd.get("hp_scale", 1.0))
-				weights = wd.get("weights", []) as Array
-				matched = true
-				break
-	if not matched:
-		var endless: Dictionary = stage_def.get("endless", {})
-		interval = float(endless.get("spawn_interval", 0.70))
-		max_e = int(endless.get("max_enemies", 80))
-		var extra_min := maxf(0.0, (elapsed_sec - boss_sec) / 60.0)
-		hp_scale = 2.0 + extra_min * float(endless.get("hp_scale_per_min", 0.22))
-		if waves is Array and not (waves as Array).is_empty():
-			weights = ((waves as Array).back() as Dictionary).get("weights", []) as Array
-
-	_spawn_timer -= dt
-	if _spawn_timer <= 0.0:
-		_spawn_timer = interval
-		if enemies.active_count < max_e and not weights.is_empty():
-			var enemy_id := _pick_weighted_enemy(weights)
-			var def := GameData.get_enemy(enemy_id)
-			if not def.is_empty():
-				enemies.spawn_enemy(def, _pick_ring_spawn_pos(rng.randf_range(430.0, 560.0)), hp_scale, bus)
-
-
-func _pick_weighted_enemy(weights: Array) -> String:
-	var total := 0
-	for w in weights:
-		total += maxi(1, int((w as Dictionary).get("weight", 1)))
-	var r := rng.randi_range(1, maxi(1, total))
-	var acc := 0
-	for w in weights:
-		var wd := w as Dictionary
-		acc += maxi(1, int(wd.get("weight", 1)))
-		if r <= acc:
-			return str(wd.get("enemy_id", "enemy_lantern_spirit"))
-	return "enemy_lantern_spirit"
+	# Per-enemy independent curve channels (data-driven: adding a JSON channel spawns automatically)
+	var channels: Variant = stage_def.get("enemy_channels", [])
+	if channels is Array:
+		for ch_raw in channels:
+			var ch := ch_raw as Dictionary
+			var eid := str(ch.get("id", ""))
+			if eid == "":
+				continue
+			var rate := CurveModel.sample_points(ch.get("points", []) as Array, minf(t_min, dur_min), smooth) * spawn_mult * endless_spawn
+			if rate <= 0.0001:
+				continue
+			var acc := float(_channel_accum.get(eid, 0.35)) + rate * dt
+			if acc >= 1.0:
+				var max_conc := int(ch.get("max_concurrent", 48))
+				var cur_same := enemies.count_by_def_id(eid)
+				var edef := GameData.get_enemy(eid)
+				while acc >= 1.0:
+					acc -= 1.0
+					if enemies.active_count < global_cap and cur_same < max_conc and not edef.is_empty():
+						enemies.spawn_enemy(edef, _pick_ring_spawn_pos(rng.randf_range(430.0, 560.0)), hp_scale, bus)
+						cur_same += 1
+			_channel_accum[eid] = acc
 
 
 func _pick_ring_spawn_pos(dist: float) -> Vector2:

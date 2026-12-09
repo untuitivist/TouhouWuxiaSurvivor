@@ -108,6 +108,9 @@ touhou-wuxia-survivor/
    - 敌弹、己方弹体、敌人、灵珠全为纯数组对象池（free-list 复用，无每帧节点开销），所有招式/绝学统一调用空间原语：`clear_bullets_in_arc / circle`、`slow_bullets_in_circle`、`damage_enemies_in_arc / circle / line`、`query_nearest_enemy`。
 6. **全项目单一 ID 体系（对齐《残卷录》）**
    - 战斗配置 ID（如 `hero_youmu`、`tech_youmu_louguan`、`art_counter_breath`、`ult_youmu_eternal`、`enemy_ice_fairy`、`boss_reimu`）与 `data/codex/entries.json` 100% 同名，`CodexBridge` 直接监听遇敌/破防/探碑事件写入 `CodexProgress`，零 ID 映射表。
+7. **玩家文案与策划设计严格分离（Copy vs. Design Isolation）**
+   - 所有玩家可见文本字段（`name`、`subtitle`、`badge`、`summary`、`desc`、`tag`、`mechanics`、`surface_lore`、`rumor_hint`、`crack_note`）必须保持纯正世界观与直觉武学表达，**严禁混入开发/策划术语**（如 `实装`、`规划`、`解耦`、`方案A`、`槽位`、`总线`、`Boss`、`阶段一`、`叙事作用`、`多章节`、`0.25 秒演出` 等）。
+   - 策划定位、排期、对标参考等内部信息统一放入 JSON 的 `_design` 字段或 `docs/` 文档；游戏 UI 层硬性规定永不读取 `_design`。
 
 | 层级 | 职责 | 严禁越界 |
 | :--- | :--- | :--- |
